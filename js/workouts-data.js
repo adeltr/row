@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -41,7 +42,7 @@ async function findOrCreateExerciseId(name) {
 
 export async function startWorkout(programId, sessionId, sessionName) {
   const user_id = await getUserId();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = tzToday();
   const { data, error } = await supabase
     .from('workout_logs')
     .insert({
@@ -86,7 +87,7 @@ export async function deleteWorkout(workoutLogId) {
 
 export async function logExerciseSet(workoutLogId, programExerciseId, exerciseName, setNumber, weightKg, reps, rir, notes) {
   const user_id = await getUserId();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = tzToday();
   const exercise_id = await findOrCreateExerciseId(exerciseName);
 
   const newSet = {

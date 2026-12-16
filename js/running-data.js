@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -122,11 +123,19 @@ export async function addSession(fields) {
     } catch {}
   }
 
-  const { data, error } = await supabase
-    .from('running_sessions')
-    .insert({ user_id, ...enriched })
-    .select()
-    .single();
+  let row = { user_id, ...enriched };
+  let { data, error } = await supabase.from('running_sessions').insert(row).select().single();
+  // Migration 20261215 pas encore exécutée : colonnes intervals/workout_kind
+  // absentes ou type « incline_walk » refusé → on enregistre quand même la course.
+  if (error && (error.code === 'PGRST204' || error.code === '42703' || /column/i.test(error.message || ''))) {
+    const { intervals, workout_kind, ...rest } = row;
+    row = rest;
+    ({ data, error } = await supabase.from('running_sessions').insert(row).select().single());
+  }
+  if (error && error.code === '23514' && row.run_type === 'incline_walk') {
+    row = { ...row, run_type: 'easy', notes: [row.notes, 'Marche inclinée tapis'].filter(Boolean).join(' · ') };
+    ({ data, error } = await supabase.from('running_sessions').insert(row).select().single());
+  }
   if (error) throw error;
   return data;
 }
@@ -152,12 +161,11 @@ export async function deleteSession(id) {
 
 // Load sessions for ACWR calculation (last 28 days)
 export async function loadSessionsForACWR() {
-  const from = new Date();
-  from.setDate(from.getDate() - 28);
+  const fromStr = tzAddDays(tzToday(), -28);
   const { data, error } = await supabase
     .from('running_sessions')
     .select('started_at, distance_km')
-    .gte('started_at', from.toISOString().slice(0, 10))
+    .gte('started_at', fromStr)
     .order('started_at', { ascending: true });
   if (error) throw error;
   return data || [];
@@ -165,12 +173,11 @@ export async function loadSessionsForACWR() {
 
 export async function loadSessionsForCharts() {
   // Last 84 days (12 weeks) for analytics charts
-  const from = new Date();
-  from.setDate(from.getDate() - 84);
+  const fromStr = tzAddDays(tzToday(), -84);
   const { data, error } = await supabase
     .from('running_sessions')
     .select('started_at, distance_km, duration_sec, pace_sec_per_km, run_type, effort')
-    .gte('started_at', from.toISOString().slice(0, 10))
+    .gte('started_at', fromStr)
     .order('started_at', { ascending: true });
   if (error) throw error;
   return data || [];

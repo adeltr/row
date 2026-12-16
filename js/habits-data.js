@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -87,6 +88,66 @@ export async function updateHabitLog(habitId, dateStr, fields) {
     .single();
   if (error) throw error;
   return data;
+}
+
+// ── Habitude RUN / CARDIO 5 km ───────────────────────────────────────────────
+// Le type d'activité (course, natation 1000 m, vélo…) est stocké dans
+// habit_logs.notes, colonne déjà existante : aucune donnée n'est perdue.
+
+export const CARDIO_HABIT_NAME = 'RUN / CARDIO 5 km';
+export const CARDIO_ACTIVITIES = [
+  { key: 'course',   icon: '🏃', label: 'Course 5 km' },
+  { key: 'natation', icon: '🏊', label: 'Natation 1000 m' },
+  { key: 'velo',     icon: '🚴', label: 'Vélo' },
+  { key: 'autre',    icon: '❤️', label: 'Autre cardio' },
+];
+
+export function isCardioHabit(h) {
+  if (!h || !h.name) return false;
+  return /cardio/i.test(h.name) || /^\s*(run|running|course)\b/i.test(h.name);
+}
+
+/** Icône associée au type d'activité noté sur un log. */
+export function cardioIconFor(notes) {
+  const n = (notes || '').toLowerCase();
+  if (/natation|nage|swim|piscine/.test(n)) return '🏊';
+  if (/v[ée]lo|bike|spinning/.test(n)) return '🚴';
+  if (/course|run|tapis|marche|norwegian|4x4/.test(n)) return '🏃';
+  return n ? '❤️' : '';
+}
+
+/** Renomme (une seule fois) l'ancienne habitude « RUN » en « RUN / CARDIO 5 km ». */
+export async function ensureCardioHabitName(habits) {
+  const targets = (habits || []).filter(h => isCardioHabit(h) && !/cardio/i.test(h.name));
+  for (const h of targets) {
+    try {
+      const updated = await updateHabit(h.id, { name: CARDIO_HABIT_NAME, icon: h.icon || '🏃' });
+      Object.assign(h, updated);
+    } catch (e) { console.warn('Rename cardio habit failed', e); }
+  }
+  return habits;
+}
+
+/**
+ * Coche automatiquement l'habitude RUN / CARDIO pour une date (appelé par la
+ * page Gym quand une séance natation ≥ 1000 m ou course ≥ 5 km est enregistrée).
+ * Renvoie le log, ou null si aucune habitude cardio n'existe.
+ */
+export async function markCardioHabit(dateStr, activityNote) {
+  const habits = await loadHabits();
+  await ensureCardioHabitName(habits);
+  const h = habits.find(x => x.active && isCardioHabit(x));
+  if (!h) return null;
+  const { data: existing } = await supabase
+    .from('habit_logs').select('notes, completed')
+    .eq('habit_id', h.id).eq('date', dateStr).maybeSingle();
+  let notes = activityNote || null;
+  if (existing && existing.completed && existing.notes && activityNote && !existing.notes.includes(activityNote)) {
+    notes = existing.notes + ' + ' + activityNote;
+  } else if (existing && existing.notes && !activityNote) {
+    notes = existing.notes;
+  }
+  return updateHabitLog(h.id, dateStr, { completed: true, notes });
 }
 
 // ── Day Notes ─────────────────────────────────────────────────────────────────
@@ -182,9 +243,7 @@ export async function updateChallenge(id, fields) {
 // ── Streak helpers ────────────────────────────────────────────────────────────
 
 export function computeStreak(habitId, logs, strict) {
-  const pad2 = n => String(n).padStart(2, '0');
-  const today = new Date();
-  const todayStr = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
+  const todayStr = tzToday();
 
   const completedDates = new Set(
     logs
@@ -193,15 +252,13 @@ export function computeStreak(habitId, logs, strict) {
   );
 
   let streak = 0;
-  const d = new Date(today);
+  let s = todayStr;
   // allow today to not be checked yet without breaking streak
-  if (!completedDates.has(todayStr)) d.setDate(d.getDate() - 1);
+  if (!completedDates.has(todayStr)) s = tzAddDays(s, -1);
 
-  while (true) {
-    const s = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-    if (!completedDates.has(s)) break;
+  while (completedDates.has(s)) {
     streak++;
-    d.setDate(d.getDate() - 1);
+    s = tzAddDays(s, -1);
   }
   return streak;
 }

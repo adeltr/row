@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -335,7 +336,7 @@ export async function setActiveProgram(programId) {
   const { error } = await supabase
     .from('user_active_programs')
     .upsert(
-      { user_id, program_id: programId, started_at: new Date().toISOString().slice(0, 10), current_week: 1 },
+      { user_id, program_id: programId, started_at: tzToday(), current_week: 1 },
       { onConflict: 'user_id' }
     );
   if (error) throw error;

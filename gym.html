@@ -2457,6 +2457,45 @@ img, video, canvas, svg { max-width: 100%; }
   display: block !important;
   padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
 }
+/* ── Cardio : natation + intervalles running (12/2026) ── */
+.cdo-seg { display:flex; gap:3px; background:var(--overlay-soft); border:1px solid var(--border); border-radius:10px; padding:3px; margin-bottom:12px; overflow-x:auto; }
+.cdo-seg button { flex:1 0 auto; background:transparent; border:none; border-radius:7px; color:var(--text-3); font-family:inherit; font-size:12px; font-weight:600; padding:8px 10px; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+.cdo-seg button.active { background:var(--bg-card, rgba(255,255,255,0.08)); color:var(--text-1); box-shadow:0 1px 4px rgba(0,0,0,0.25); }
+.cdo-block { background:var(--bg-secondary); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+.cdo-block-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.cdo-block-title { font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.12em; color:var(--text-3); text-transform:uppercase; }
+.cdo-block-del { background:transparent; border:none; color:var(--text-3); font-size:18px; cursor:pointer; padding:2px 6px; line-height:1; }
+.cdo-block-del:hover { color:#ef4444; }
+.cdo-grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+.cdo-grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.cdo-grid4 .run-input, .cdo-grid3 .run-input, .cdo-block .run-select { font-size:16px; padding:8px 8px; text-align:center; }
+.cdo-block .run-label { font-size:9px; }
+.cdo-sub { font-size:11px; color:var(--text-3); margin-top:6px; font-family:var(--font-mono); }
+.cdo-add { width:100%; background:transparent; border:1px dashed var(--border-strong, var(--border)); color:var(--text-3); border-radius:10px; padding:10px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; margin-bottom:10px; }
+.cdo-template { width:100%; background:rgba(212,168,83,0.08); border:1px solid rgba(212,168,83,0.35); color:var(--accent-gold, #d4a853); border-radius:10px; padding:10px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; margin-bottom:12px; }
+.cdo-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 14px; }
+.cdo-sum { background:rgba(110,231,183,0.06); border:1px solid rgba(110,231,183,0.15); border-radius:12px; padding:10px 8px; text-align:center; }
+.cdo-sum-val { font-family:var(--font-mono); font-size:18px; font-weight:700; color:var(--good); }
+.cdo-sum-lbl { font-family:var(--font-mono); font-size:9px; color:var(--text-3); margin-top:3px; letter-spacing:0.08em; text-transform:uppercase; }
+.cdo-kcal { font-family:var(--font-mono); font-size:11.5px; color:var(--text-2); text-align:center; margin:-4px 0 12px; }
+.cdo-kcal b { color:var(--good); }
+.cdo-chart-card { background:var(--bg-secondary); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:16px; }
+.cdo-chart-empty { text-align:center; padding:24px 10px; color:var(--text-3); font-size:12px; }
+.cdo-hist-row { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:var(--bg-secondary); }
+.cdo-hist-date { font-family:var(--font-mono); font-size:10px; color:var(--text-3); }
+.cdo-hist-main { font-size:15px; font-weight:700; color:var(--text-1); }
+.cdo-hist-meta { font-family:var(--font-mono); font-size:11px; color:var(--text-2); grid-column:1; }
+.cdo-hist-del { grid-column:2; grid-row:1/4; align-self:center; background:transparent; border:1px solid var(--border); color:var(--text-3); border-radius:8px; padding:6px 9px; cursor:pointer; font-size:12px; }
+.cdo-badge { display:inline-block; margin-left:6px; font-family:var(--font-mono); font-size:9px; font-weight:700; color:var(--good); border:1px solid rgba(110,231,183,0.35); border-radius:5px; padding:1px 5px; vertical-align:middle; }
+.cdo-warn { font-size:12px; color:#fbbf24; background:rgba(251,191,36,0.07); border:1px solid rgba(251,191,36,0.25); border-radius:10px; padding:8px 10px; margin-bottom:12px; }
+@media (max-width: 420px) {
+  .cdo-grid4 { grid-template-columns:repeat(2, 1fr); }
+}
+/* 4 onglets (STRENGTH / STRETCHING / RUNNING / NATATION) sur petit écran */
+@media (max-width: 600px) {
+  .gym-tabs { gap: 2px; }
+  .gym-tab { padding: 7px 3px !important; font-size: 12px !important; letter-spacing: -0.01em !important; }
+}
 </style>
 </head>
 <body>
@@ -2481,6 +2520,7 @@ img, video, canvas, svg { max-width: 100%; }
     <button class="gym-tab active" data-tab="strength" role="tab">STRENGTH</button>
     <button class="gym-tab" data-tab="stretching" role="tab">STRETCHING</button>
     <button class="gym-tab" data-tab="running" role="tab">RUNNING</button>
+    <button class="gym-tab" data-tab="swimming" role="tab">NATATION</button>
   </div>
 
   <!-- ══ STRENGTH ══ -->
@@ -2935,6 +2975,23 @@ img, video, canvas, svg { max-width: 100%; }
 
       <button class="run-quick-same hidden" id="runQuickSame">⚡ QUICK LOG: SAME AS LAST</button>
 
+      <!-- Type de séance : libre / Norwegian 4x4 / marche inclinée / intervalles -->
+      <div class="run-section">
+        <div class="run-section-title">SÉANCE</div>
+        <div class="cdo-seg" id="runKindSeg">
+          <button data-k="free" class="active">Libre</button>
+          <button data-k="norwegian_4x4">Norwegian 4x4</button>
+          <button data-k="incline_walk">Marche inclinée</button>
+          <button data-k="custom_intervals">Intervalles</button>
+        </div>
+        <div id="runIntervalsWrap" hidden>
+          <div id="runIntervals"></div>
+          <button class="cdo-add" id="runAddInterval" type="button">+ Ajouter un segment</button>
+          <div class="cdo-sub" id="runIntervalsTotals"></div>
+        </div>
+      </div>
+
+
       <!-- Core fields -->
       <div class="run-section">
         <div class="run-section-title">RUN DETAILS</div>
@@ -2956,6 +3013,7 @@ img, video, canvas, svg { max-width: 100%; }
               <option value="race">Race</option>
               <option value="fartlek">Fartlek</option>
               <option value="hill_repeats">Hill Repeats</option>
+              <option value="incline_walk">Marche inclinée</option>
             </select>
           </div>
         </div>
@@ -2980,6 +3038,7 @@ img, video, canvas, svg { max-width: 100%; }
           <div class="run-pace-value" id="runPaceVal">—</div>
           <div class="run-pace-label">AVG PACE · AUTO-CALCULATED</div>
         </div>
+        <div class="cdo-kcal" id="runKcalEst"></div>
 
         <!-- Effort slider -->
         <div class="run-field" style="margin-bottom:10px">
@@ -3080,6 +3139,15 @@ img, video, canvas, svg { max-width: 100%; }
       <div id="runRecentList">
         <div class="run-empty">No runs logged yet.</div>
       </div>
+
+      <!-- Progression (distance / temps / allure) -->
+      <div class="run-recent-title">PROGRESSION</div>
+      <div class="cdo-seg" id="runProgSeg">
+        <button data-m="distance" class="active">Distance</button>
+        <button data-m="time">Temps</button>
+        <button data-m="pace">Allure</button>
+      </div>
+      <div class="cdo-chart-card" id="runProgChart"><div class="cdo-chart-empty">Chargement…</div></div>
     </div><!-- /log panel -->
 
     <!-- ── HISTORY (scaffold — Step 4) ── -->
@@ -3098,6 +3166,7 @@ img, video, canvas, svg { max-width: 100%; }
           <option value="race">Race</option>
           <option value="fartlek">Fartlek</option>
           <option value="hill_repeats">Hill Repeats</option>
+              <option value="incline_walk">Marche inclinée</option>
         </select>
         <select class="run-select rh-filter" id="rhFilterShoe" style="flex:1;min-width:0">
           <option value="">All shoes</option>
@@ -3395,6 +3464,66 @@ img, video, canvas, svg { max-width: 100%; }
 
   </div><!-- /running panel -->
 
+  <!-- ══ NATATION ══ -->
+  <div data-gym-panel="swimming" hidden>
+    <div class="cdo-warn" id="swimMigrationWarn" hidden>Table <b>swim_sessions</b> absente : exécute la migration <b>20261215_allin_ameliorations.sql</b> dans Supabase.</div>
+
+    <div class="run-section">
+      <div class="run-section-title">NOUVELLE SÉANCE</div>
+      <div class="run-form-grid" style="margin-bottom:12px">
+        <div class="run-field">
+          <span class="run-label">DATE</span>
+          <input class="run-input" type="date" id="swimDate">
+        </div>
+        <div class="run-field">
+          <span class="run-label">BASSIN (m)</span>
+          <input class="run-input" type="number" id="swimPool" inputmode="numeric" min="10" max="100" step="1" value="25">
+        </div>
+      </div>
+
+      <button class="cdo-template" id="swimTemplateBtn" type="button">⚡ Modèle : 10 × 4 longueurs, pause 30 s (1 000 m)</button>
+
+      <div id="swimBlocks"></div>
+      <button class="cdo-add" id="swimAddBlock" type="button">+ Ajouter des séries</button>
+
+      <div class="run-form-grid" style="margin-bottom:12px">
+        <div class="run-field">
+          <span class="run-label">TEMPS TOTAL</span>
+          <input class="run-input big" type="text" id="swimDuration" inputmode="numeric" placeholder="mm:ss" autocomplete="off" maxlength="9">
+        </div>
+        <div class="run-field">
+          <span class="run-label">POIDS UTILISÉ</span>
+          <div class="run-input big" id="swimWeight" style="color:var(--text-2)">—</div>
+        </div>
+      </div>
+
+      <div class="cdo-summary">
+        <div class="cdo-sum"><div class="cdo-sum-val" id="swimSumDist">0 m</div><div class="cdo-sum-lbl">Distance</div></div>
+        <div class="cdo-sum"><div class="cdo-sum-val" id="swimSumPace">—</div><div class="cdo-sum-lbl">Allure /100 m</div></div>
+        <div class="cdo-sum"><div class="cdo-sum-val" id="swimSumKcal">—</div><div class="cdo-sum-lbl">kcal estimées</div></div>
+      </div>
+      <div class="cdo-sub" id="swimSumNote" style="margin:-6px 0 12px;text-align:center"></div>
+
+      <div class="run-field" style="margin-bottom:12px">
+        <span class="run-label">NOTES</span>
+        <textarea class="run-input" id="swimNotes" style="height:60px;resize:vertical;font-size:16px" placeholder="Sensations, matériel (pull-buoy, palmes)…"></textarea>
+      </div>
+
+      <button class="run-save-btn" id="swimSaveBtn" type="button">ENREGISTRER LA SÉANCE</button>
+    </div>
+
+    <div class="run-recent-title">PROGRESSION</div>
+    <div class="cdo-seg" id="swimProgSeg">
+      <button data-m="distance" class="active">Distance</button>
+      <button data-m="time">Temps</button>
+      <button data-m="pace">Allure</button>
+    </div>
+    <div class="cdo-chart-card" id="swimProgChart"><div class="cdo-chart-empty">Aucune séance pour l’instant.</div></div>
+
+    <div class="run-recent-title">HISTORIQUE NATATION</div>
+    <div id="swimHistList"><div class="run-empty">Aucune séance de natation.</div></div>
+  </div><!-- /swimming panel -->
+
   <!-- PR celebration toast -->
   <div class="run-toast" id="runToast"></div>
 
@@ -3580,6 +3709,7 @@ img, video, canvas, svg { max-width: 100%; }
 import { requireAuth } from './js/auth.js';
 import { initUserMenu } from './js/user-menu.js';
 import * as GymData from './js/gym-data.js';
+import * as TZ from './js/tz.js';
 
 await requireAuth();
 await initUserMenu();
@@ -3624,7 +3754,7 @@ await initUserMenu();
         if (found >= 0) idx = found;
       }
       s.splitAnchor = {
-        date: (CONFIG.splitAnchor && CONFIG.splitAnchor.date) || new Date().toISOString().slice(0, 10),
+        date: (CONFIG.splitAnchor && CONFIG.splitAnchor.date) || TZ.todayStr(),
         index: idx
       };
     }
@@ -4185,7 +4315,7 @@ await initUserMenu();
     if (reps <= 0) { alert('Pick a rep count.'); return; }
     const w = ex.bw ? 0 : (parseFloat($('weightInput').value) || 0);
     if (!ex.bw && w <= 0) { alert('Enter a weight.'); return; }
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = TZ.todayStr();
     const arr = state.logs[ex.id] || [];
     arr.push({ weight: w, reps: reps, date: new Date().toISOString() });
     state.logs[ex.id] = arr;
@@ -4410,7 +4540,7 @@ await initUserMenu();
     if (newTodayIdx >= cleaned.length) newTodayIdx = 0;
     state.splitRotation = cleaned;
     state.splitAnchor = {
-      date: new Date().toISOString().slice(0, 10),
+      date: TZ.todayStr(),
       index: newTodayIdx
     };
     saveState();
@@ -4521,7 +4651,7 @@ await initUserMenu();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'po-coach-data-' + new Date().toISOString().slice(0,10) + '.json';
+    a.href = url; a.download = 'po-coach-data-' + TZ.todayStr() + '.json';
     a.click(); URL.revokeObjectURL(url);
   });
   $('setImport').addEventListener('click', () => $('setImportFile').click());
@@ -5339,6 +5469,7 @@ await initUserMenu();
     });
     if (name === 'stretching') initStretchingTab();
     if (name === 'running') initRunningTab();
+    if (name === 'swimming') initSwimTab().catch(console.error);
   }
 
   function switchStrengthTab(name, animate) {
@@ -5374,7 +5505,19 @@ await initUserMenu();
   let _routeInitDone = false;
   // Constants used synchronously — must be before initGymTabs()
   const EFFORT_LABELS = ['','Recovery','Very easy','Easy','Moderate','Moderate','Comfortably hard','Hard','Very hard','Near max','All-out'];
-  const DONUT_COLORS  = { easy:'#4ade80', long:'#22d3ee', tempo:'#f97316', threshold:'#ef4444', intervals:'#a855f7', recovery:'#64748b', race:'#fbbf24', fartlek:'#ec4899', hill_repeats:'#84cc16' };
+  // Cardio (natation + intervalles running) — état déclaré AVANT initGymTabs() (TDZ)
+  let _cdoMod = null;
+  let _swimInit = false;
+  let _swimBlocks = [];
+  let _swimSessions = [];
+  let _swimMetric = 'distance';
+  let _swimSaving = false;
+  let _cdoWeightKg = null;
+  let _runKind = 'free';
+  let _runIntervals = [];
+  let _runProgMetric = 'distance';
+  let _runCardioInit = false;
+  const DONUT_COLORS  = { easy:'#4ade80', long:'#22d3ee', tempo:'#f97316', threshold:'#ef4444', intervals:'#a855f7', recovery:'#64748b', race:'#fbbf24', fartlek:'#ec4899', hill_repeats:'#84cc16', incline_walk:'#38bdf8' };
 
   (function initGymTabs() {
     document.querySelectorAll('.gym-tab').forEach(btn => {
@@ -6480,10 +6623,9 @@ await initUserMenu();
     return _stchMod;
   }
 
-  function stchToday() { return new Date().toISOString().slice(0, 10); }
+  function stchToday() { return TZ.todayStr(); }
   function stch30DaysAgo() {
-    const d = new Date(); d.setDate(d.getDate() - 29);
-    return d.toISOString().slice(0, 10);
+    return TZ.addDays(TZ.todayStr(), -29);
   }
 
   async function initStretchingTab() {
@@ -6551,19 +6693,15 @@ await initUserMenu();
   }
 
   function stchRenderCalendar() {
-    const todayD = new Date();
+    const todayT = TZ.todayStr();
     const days = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(todayD); d.setDate(d.getDate() - i);
-      days.push(d.toISOString().slice(0, 10));
-    }
+    for (let i = 29; i >= 0; i--) days.push(TZ.addDays(todayT, -i));
     const loggedDates = new Set(_stchLogs.map(l => l.date));
     document.getElementById('stchHistoryCal').innerHTML = `<div class="stch-cal">${
       days.map(date => `<div class="stch-cal-cell${loggedDates.has(date) ? ' logged' : ''}" data-date="${date}" title="${date}">${date.slice(8)}</div>`).join('')
     }</div>`;
 
-    const weekStart = new Date(todayD); weekStart.setDate(weekStart.getDate() - 6);
-    const ws = weekStart.toISOString().slice(0, 10);
+    const ws = TZ.addDays(todayT, -6);
     const weekLogs  = _stchLogs.filter(l => l.date >= ws);
     const monthLogs = _stchLogs;
     document.getElementById('stchHistTotals').innerHTML = `
@@ -6877,7 +7015,7 @@ await initUserMenu();
         const mod = await getStchMod();
         await mod.addStretchingLog({
           routine_id: _sp.routineId,
-          date: new Date().toISOString().slice(0, 10),
+          date: TZ.todayStr(),
           duration_min: Math.max(1, elapsed),
           notes: `${_sp.stretches.length} stretches completed`
         });
@@ -7010,7 +7148,7 @@ await initUserMenu();
     _runInit = true;
 
     // Date default
-    document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('runDate').value = TZ.todayStr();
 
     // Sub-tab switching
     document.querySelectorAll('.run-tab').forEach(btn => {
@@ -7056,6 +7194,12 @@ await initUserMenu();
     // Restore saved sub-tab LAST (after all listeners are attached)
     const savedRunTab = localStorage.getItem('gym:run_tab') || 'log';
     switchRunTab(savedRunTab);
+
+    // Saisie manuelle distance/durée : on n'écrase plus avec les intervalles
+    ['runDistance', 'runDuration'].forEach(id => document.getElementById(id).addEventListener('input', e => {
+      if (e.isTrusted) e.target.dataset.manual = '1';
+    }));
+    initRunCardioExtras().catch(console.error);
 
     await refreshRunData();
   }
@@ -7152,6 +7296,7 @@ await initUserMenu();
     const el = document.getElementById('runPaceVal');
     el.textContent = pace ? mod.formatPace(pace) : '—';
     document.getElementById('runPaceCard').style.opacity = pace ? '1' : '0.5';
+    updateRunKcalEstimate();
   }
 
   function updateEffortLabel(val) {
@@ -7235,7 +7380,7 @@ await initUserMenu();
     const recent = await mod.loadRecentSessions(1);
     if (!recent.length) return;
     const s = recent[0];
-    document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('runDate').value = TZ.todayStr();
     document.getElementById('runDistance').value = s.distance_km || '';
     document.getElementById('runDuration').value = s.duration_sec
       ? mod.formatDuration(s.duration_sec).replace(/^(\d:\d{2}:\d{2})$/, '0$1')
@@ -7280,14 +7425,11 @@ await initUserMenu();
       const route_id = document.getElementById('runRoute').value || null;
       const effort   = parseInt(document.getElementById('runEffort').value) || null;
 
-      // Calories: use nutrition profile weight if available (best-effort)
+      // Calories estimées selon le poids actuel (intervalles : équations ACSM vitesse/pente)
       let calories = null;
       try {
-        const { loadProfile } = await import('./js/nutrition-data.js');
-        const profile = await loadProfile();
-        if (profile && profile.weight_kg) {
-          calories = mod.calcCalories(profile.weight_kg, dist);
-        }
+        await cdoLoadWeight();
+        calories = runKcalEstimate();
       } catch (_) {}
 
       // Build splits array
@@ -7316,7 +7458,11 @@ await initUserMenu();
         shoe_id,
         route_id,
         calories_burned: calories,
+        ...runCardioFields(),
       });
+
+      // Course ≥ 5 km → coche automatique de l'habitude RUN / CARDIO 5 km
+      const cardioChecked = await runAfterSaved(session).catch(e => { console.warn(e); return false; });
 
       // Post-save: shoe mileage + route counter + PR check (parallel)
       const [newPRs] = await Promise.all([
@@ -7342,7 +7488,7 @@ await initUserMenu();
           await new Promise(r => setTimeout(r, 1500));
         }
       } else {
-        showRunToast('Run saved!');
+        showRunToast(cardioChecked ? 'Course enregistrée · ✓ RUN / CARDIO coché' : 'Run saved!');
       }
 
     } catch (e) {
@@ -7356,7 +7502,7 @@ await initUserMenu();
   }
 
   function resetRunForm() {
-    document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('runDate').value = TZ.todayStr();
     document.getElementById('runDistance').value = '';
     document.getElementById('runDuration').value = '';
     document.getElementById('runAvgHR').value = '';
@@ -7648,16 +7794,14 @@ await initUserMenu();
     // Streak: consecutive days with at least one run
     const runDates = new Set([...acwrSessions, ...chartSessions].map(s => s.started_at));
     let streak = 0;
-    const d = new Date(today);
-    d.setHours(0,0,0,0);
-    // Check today or yesterday first
-    const todayStr = d.toISOString().slice(0,10);
-    const yestStr = new Date(d.getTime() - 86400000).toISOString().slice(0,10);
+    // Check today or yesterday first (fuseau America/Toronto)
+    const todayStr = TZ.todayStr();
+    const yestStr = TZ.addDays(todayStr, -1);
     if (runDates.has(todayStr) || runDates.has(yestStr)) {
-      if (!runDates.has(todayStr)) d.setDate(d.getDate() - 1);
-      while (runDates.has(d.toISOString().slice(0,10))) {
+      let cur = runDates.has(todayStr) ? todayStr : yestStr;
+      while (runDates.has(cur)) {
         streak++;
-        d.setDate(d.getDate() - 1);
+        cur = TZ.addDays(cur, -1);
       }
     }
 
@@ -7931,7 +8075,7 @@ await initUserMenu();
 
   async function renderUpcomingRaces() {
     const mod = await getRunMod();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = TZ.todayStr();
     const upcoming = _races.filter(r => r.race_date >= today);
     const el = document.getElementById('raceUpcomingList');
 
@@ -7981,7 +8125,7 @@ await initUserMenu();
   }
 
   function renderPastRaces() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = TZ.todayStr();
     const past  = _races.filter(r => r.race_date < today).sort((a,b) => b.race_date.localeCompare(a.race_date));
     const el = document.getElementById('racePastList');
 
@@ -8598,6 +8742,379 @@ await initUserMenu();
     showRunToast(editId ? 'Route updated.' : 'Route added!');
   }
 
+
+  // ════════════════════════════════════════════════════════════
+  // CARDIO — NATATION + INTERVALLES RUNNING (12/2026)
+  // ════════════════════════════════════════════════════════════
+  async function getCdoMod() {
+    if (!_cdoMod) _cdoMod = await import('./js/cardio-data.js');
+    return _cdoMod;
+  }
+  async function getTZ() { return import('./js/tz.js'); }
+  function cdoNum(v) { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; }
+  function cdoKm(n) { return (Math.round(n * 100) / 100).toString().replace('.', ','); }
+  function cdoColors() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      color: (cs.getPropertyValue('--accent-gold').trim() || '#d4a853'),
+      grid: (cs.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.08)'),
+      text: (cs.getPropertyValue('--text-3').trim() || '#8a8780'),
+    };
+  }
+  function cdoSegActive(segEl, attr, val) {
+    segEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset[attr] === val));
+  }
+  async function cdoLoadWeight() {
+    const mod = await getCdoMod();
+    if (_cdoWeightKg == null) _cdoWeightKg = await mod.getCurrentWeightKg();
+    return _cdoWeightKg;
+  }
+
+  // ── NATATION ──
+  async function initSwimTab() {
+    const mod = await getCdoMod();
+    const TZ = await getTZ();
+    if (!_swimInit) {
+      _swimInit = true;
+      document.getElementById('swimDate').value = TZ.todayStr();
+      document.getElementById('swimDate').max = TZ.todayStr();
+      _swimBlocks = mod.SWIM_TEMPLATE.sets.map(s => ({ ...s }));
+      document.getElementById('swimTemplateBtn').addEventListener('click', () => {
+        _swimBlocks = mod.SWIM_TEMPLATE.sets.map(s => ({ ...s }));
+        document.getElementById('swimPool').value = mod.DEFAULT_POOL_M;
+        renderSwimBlocks(); updateSwimSummary();
+        window.haptic && window.haptic('light');
+      });
+      document.getElementById('swimAddBlock').addEventListener('click', () => {
+        const last = _swimBlocks[_swimBlocks.length - 1];
+        _swimBlocks.push(last ? { ...last } : { series: 4, lengths: 2, stroke: 'crawl', rest_sec: 30 });
+        renderSwimBlocks(); updateSwimSummary();
+      });
+      document.getElementById('swimPool').addEventListener('input', updateSwimSummary);
+      document.getElementById('swimDuration').addEventListener('input', updateSwimSummary);
+      document.getElementById('swimSaveBtn').addEventListener('click', saveSwim);
+      document.getElementById('swimProgSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        _swimMetric = b.dataset.m; cdoSegActive(document.getElementById('swimProgSeg'), 'm', _swimMetric); renderSwimProgress();
+      }));
+      document.getElementById('swimHistList').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-swim-del]');
+        if (!btn) return;
+        if (!confirm('Supprimer cette séance de natation ?')) return;
+        try { await mod.deleteSwimSession(btn.dataset.swimDel); await loadSwimHistory(); }
+        catch (err) { showRunToast('Erreur : ' + err.message, false); }
+      });
+      renderSwimBlocks();
+    }
+    const w = await cdoLoadWeight();
+    document.getElementById('swimWeight').textContent = w ? (Math.round(w * 10) / 10).toString().replace('.', ',') + ' kg' : '—';
+    updateSwimSummary();
+    await loadSwimHistory();
+  }
+
+  function renderSwimBlocks() {
+    const mod = _cdoMod;
+    const wrap = document.getElementById('swimBlocks');
+    wrap.innerHTML = _swimBlocks.map((b, i) => `
+      <div class="cdo-block" data-i="${i}">
+        <div class="cdo-block-head">
+          <span class="cdo-block-title">Bloc ${i + 1}</span>
+          ${_swimBlocks.length > 1 ? `<button class="cdo-block-del" data-del="${i}" aria-label="Supprimer le bloc">×</button>` : ''}
+        </div>
+        <div class="cdo-grid4">
+          <div class="run-field"><span class="run-label">SÉRIES</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="series" value="${b.series}"></div>
+          <div class="run-field"><span class="run-label">LONGUEURS</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="lengths" value="${b.lengths}"></div>
+          <div class="run-field"><span class="run-label">NAGE</span>
+            <select class="run-select" data-f="stroke">${mod.STROKES.map(s => `<option value="${s.key}"${s.key === b.stroke ? ' selected' : ''}>${s.label}</option>`).join('')}</select>
+          </div>
+          <div class="run-field"><span class="run-label">PAUSE (s)</span><input class="run-input" type="number" inputmode="numeric" min="0" step="5" data-f="rest_sec" value="${b.rest_sec}"></div>
+        </div>
+        <div class="cdo-sub" data-sub="${i}"></div>
+      </div>`).join('');
+    wrap.querySelectorAll('.cdo-block').forEach(el => {
+      const i = +el.dataset.i;
+      el.querySelectorAll('[data-f]').forEach(inp => {
+        const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+        inp.addEventListener(ev, () => {
+          _swimBlocks[i][inp.dataset.f] = inp.tagName === 'SELECT' ? inp.value : cdoNum(inp.value);
+          updateSwimSummary();
+        });
+      });
+      const del = el.querySelector('[data-del]');
+      if (del) del.addEventListener('click', () => { _swimBlocks.splice(i, 1); renderSwimBlocks(); updateSwimSummary(); });
+    });
+  }
+
+  function currentSwimCalc() {
+    const mod = _cdoMod;
+    const durStr = document.getElementById('swimDuration').value;
+    return mod.computeSwim({
+      poolM: cdoNum(document.getElementById('swimPool').value) || mod.DEFAULT_POOL_M,
+      sets: _swimBlocks,
+      durationSec: durStr.trim() ? mod.parseDuration(durStr) : null,
+      weightKg: _cdoWeightKg,
+    });
+  }
+
+  function updateSwimSummary() {
+    const mod = _cdoMod;
+    if (!mod) return;
+    const pool = cdoNum(document.getElementById('swimPool').value) || mod.DEFAULT_POOL_M;
+    _swimBlocks.forEach((b, i) => {
+      const sub = document.querySelector(`[data-sub="${i}"]`);
+      if (sub) sub.textContent = `${b.series || 0} × ${b.lengths || 0} × ${pool} m = ${(b.series || 0) * (b.lengths || 0) * pool} m`;
+    });
+    const c = currentSwimCalc();
+    document.getElementById('swimSumDist').textContent = c.distance_m.toLocaleString('fr-CA') + ' m';
+    document.getElementById('swimSumPace').textContent = c.pace_sec_per_100m ? mod.formatDuration(c.pace_sec_per_100m) : '—';
+    document.getElementById('swimSumKcal').textContent = c.calories != null ? c.calories : '—';
+    const notes = [];
+    if (c.duration_estimated && c.distance_m) notes.push(`Temps estimé ${mod.formatDuration(c.total_sec)} (2:30 /100 m) — saisis ton temps réel`);
+    if (c.rest_sec) notes.push(`pauses ${mod.formatDuration(c.rest_sec)}`);
+    if (!_cdoWeightKg) notes.push('poids inconnu : renseigne-le dans Nutrition');
+    if (c.distance_m >= mod.SWIM_HABIT_MIN_M) notes.push('✓ coche RUN / CARDIO');
+    document.getElementById('swimSumNote').textContent = notes.join(' · ');
+  }
+
+  async function saveSwim() {
+    if (_swimSaving) return;
+    const mod = await getCdoMod();
+    const c = currentSwimCalc();
+    if (!c.distance_m) { showRunToast('Ajoute au moins une série.', false); return; }
+    const durStr = document.getElementById('swimDuration').value.trim();
+    const date = document.getElementById('swimDate').value;
+    _swimSaving = true;
+    const btn = document.getElementById('swimSaveBtn');
+    btn.disabled = true; btn.textContent = 'ENREGISTREMENT…';
+    try {
+      await mod.addSwimSession({
+        date,
+        pool_length_m: cdoNum(document.getElementById('swimPool').value) || mod.DEFAULT_POOL_M,
+        sets: c.sets,
+        total_distance_m: c.distance_m,
+        duration_sec: durStr ? c.total_sec : null,
+        pace_sec_per_100m: durStr ? c.pace_sec_per_100m : null,
+        calories_burned: c.calories,
+        notes: document.getElementById('swimNotes').value.trim() || null,
+      });
+      const checked = await mod.autoCheckCardioHabit({ kind: 'swim', dateStr: date, distanceM: c.distance_m });
+      document.getElementById('swimNotes').value = '';
+      document.getElementById('swimDuration').value = '';
+      updateSwimSummary();
+      await loadSwimHistory();
+      window.haptic && window.haptic('success');
+      showRunToast(`Séance enregistrée · ${c.distance_m} m` + (checked ? ' · ✓ RUN / CARDIO coché' : ''), checked);
+    } catch (e) {
+      console.error('saveSwim', e);
+      if (/swim_sessions/.test(e.message || '') || e.code === 'PGRST205' || e.code === '42P01') document.getElementById('swimMigrationWarn').hidden = false;
+      showRunToast('Erreur : ' + e.message, false);
+    } finally {
+      _swimSaving = false; btn.disabled = false; btn.textContent = 'ENREGISTRER LA SÉANCE';
+    }
+  }
+
+  async function loadSwimHistory() {
+    const mod = await getCdoMod();
+    const TZ = await getTZ();
+    const list = document.getElementById('swimHistList');
+    try {
+      _swimSessions = await mod.loadSwimSessions(60);
+      document.getElementById('swimMigrationWarn').hidden = true;
+    } catch (e) {
+      console.warn('loadSwimSessions', e);
+      _swimSessions = [];
+      if (e.code === 'PGRST205' || e.code === '42P01' || /swim_sessions/.test(e.message || '')) document.getElementById('swimMigrationWarn').hidden = false;
+    }
+    if (!_swimSessions.length) {
+      list.innerHTML = '<div class="run-empty">Aucune séance de natation.</div>';
+    } else {
+      const strokeLbl = Object.fromEntries(mod.STROKES.map(s => [s.key, s.label]));
+      list.innerHTML = _swimSessions.slice(0, 15).map(s => {
+        const sets = Array.isArray(s.sets) ? s.sets : [];
+        const desc = sets.map(b => `${b.series}×${b.lengths} ${strokeLbl[b.stroke] || ''}${b.rest_sec ? ' (' + b.rest_sec + ' s)' : ''}`).join(' + ');
+        const meta = [s.duration_sec ? mod.formatDuration(s.duration_sec) : null,
+                      s.pace_sec_per_100m ? mod.formatPacePer100(s.pace_sec_per_100m) : null,
+                      s.calories_burned ? s.calories_burned + ' kcal' : null].filter(Boolean).join(' · ');
+        return `<div class="cdo-hist-row">
+          <div class="cdo-hist-date">${escHtml(TZ.fmtFr(s.date, { weekday:'short', day:'numeric', month:'short' }))} · bassin ${s.pool_length_m} m</div>
+          <div class="cdo-hist-main">${(s.total_distance_m || 0).toLocaleString('fr-CA')} m${s.total_distance_m >= mod.SWIM_HABIT_MIN_M ? '<span class="cdo-badge">CARDIO ✓</span>' : ''}</div>
+          <div class="cdo-hist-meta">${escHtml(desc)}${meta ? '<br>' + escHtml(meta) : ''}</div>
+          <button class="cdo-hist-del" data-swim-del="${escHtml(s.id)}" aria-label="Supprimer">×</button>
+        </div>`;
+      }).join('');
+    }
+    renderSwimProgress();
+  }
+
+  function renderSwimProgress() {
+    const mod = _cdoMod;
+    const box = document.getElementById('swimProgChart');
+    const sess = _swimSessions.slice(0, 20).reverse();
+    let pts, fmt, invert = false;
+    if (_swimMetric === 'distance') { pts = sess.map(s => ({ date: s.date, value: s.total_distance_m || 0 })); fmt = v => Math.round(v) + ' m'; }
+    else if (_swimMetric === 'time') { pts = sess.filter(s => s.duration_sec).map(s => ({ date: s.date, value: s.duration_sec })); fmt = v => mod.formatDuration(v); }
+    else { pts = sess.filter(s => s.pace_sec_per_100m).map(s => ({ date: s.date, value: s.pace_sec_per_100m })); fmt = v => mod.formatDuration(v); invert = true; }
+    box.innerHTML = pts.length
+      ? mod.progressChartSvg(pts, { ...cdoColors(), fmt, invert }) + (invert ? '<div class="cdo-sub" style="text-align:center">Plus haut = plus rapide</div>' : '')
+      : '<div class="cdo-chart-empty">Pas encore de données pour ce graphique.</div>';
+  }
+
+  // ── RUNNING : type de séance, intervalles, calories, progression ──
+  async function initRunCardioExtras() {
+    const mod = await getCdoMod();
+    if (!_runCardioInit) {
+      _runCardioInit = true;
+      document.getElementById('runKindSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setRunKind(b.dataset.k)));
+      document.getElementById('runAddInterval').addEventListener('click', () => {
+        const last = _runIntervals[_runIntervals.length - 1];
+        _runIntervals.push(last ? { ...last } : { label: 'Segment', reps: 1, work_sec: 300, speed_kmh: 10, incline_pct: 1, rest_sec: 0, rest_speed_kmh: 0 });
+        renderRunIntervals(); applyIntervalsToForm();
+      });
+      document.getElementById('runDistance').addEventListener('input', updateRunKcalEstimate);
+      document.getElementById('runProgSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        _runProgMetric = b.dataset.m; cdoSegActive(document.getElementById('runProgSeg'), 'm', _runProgMetric); renderRunProgress();
+      }));
+    }
+    await cdoLoadWeight();
+    updateRunKcalEstimate();
+    renderRunProgress();
+  }
+
+  function setRunKind(kind) {
+    const mod = _cdoMod;
+    _runKind = kind;
+    cdoSegActive(document.getElementById('runKindSeg'), 'k', kind);
+    const preset = mod.RUN_PRESETS[kind] || mod.RUN_PRESETS.free;
+    _runIntervals = preset.intervals.map(s => ({ ...s }));
+    document.getElementById('runIntervalsWrap').hidden = kind === 'free';
+    if (preset.run_type) {
+      const sel = document.getElementById('runType');
+      if ([...sel.options].some(o => o.value === preset.run_type)) sel.value = preset.run_type;
+    }
+    document.getElementById('runDistance').dataset.manual = '';
+    document.getElementById('runDuration').dataset.manual = '';
+    renderRunIntervals();
+    applyIntervalsToForm(true);
+  }
+
+  function secToMmss(sec) { sec = Math.round(sec || 0); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function mmssToSec(str) { const s = String(str || '').trim(); if (!s) return 0; if (s.includes(':')) { const [m, x] = s.split(':'); return (parseInt(m, 10) || 0) * 60 + (parseInt(x, 10) || 0); } return Math.round(cdoNum(s) * 60); }
+
+  function renderRunIntervals() {
+    const wrap = document.getElementById('runIntervals');
+    wrap.innerHTML = _runIntervals.map((s, i) => `
+      <div class="cdo-block" data-i="${i}">
+        <div class="cdo-block-head">
+          <input class="run-input" data-f="label" value="${escHtml(s.label || '')}" style="font-size:16px;padding:6px 8px;flex:1;text-align:left" aria-label="Nom du segment">
+          <button class="cdo-block-del" data-del="${i}" aria-label="Supprimer">×</button>
+        </div>
+        <div class="cdo-grid4">
+          <div class="run-field"><span class="run-label">RÉPÉT.</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="reps" value="${s.reps}"></div>
+          <div class="run-field"><span class="run-label">DURÉE</span><input class="run-input" type="text" inputmode="numeric" data-f="work_sec" data-t="mmss" value="${secToMmss(s.work_sec)}"></div>
+          <div class="run-field"><span class="run-label">KM/H</span><input class="run-input" type="number" inputmode="decimal" step="0.1" min="0" data-f="speed_kmh" value="${s.speed_kmh}"></div>
+          <div class="run-field"><span class="run-label">PENTE %</span><input class="run-input" type="number" inputmode="decimal" step="0.5" min="0" max="30" data-f="incline_pct" value="${s.incline_pct}"></div>
+        </div>
+        <div class="cdo-grid3" style="margin-top:8px">
+          <div class="run-field"><span class="run-label">RÉCUP.</span><input class="run-input" type="text" inputmode="numeric" data-f="rest_sec" data-t="mmss" value="${secToMmss(s.rest_sec)}"></div>
+          <div class="run-field"><span class="run-label">KM/H RÉCUP.</span><input class="run-input" type="number" inputmode="decimal" step="0.1" min="0" data-f="rest_speed_kmh" value="${s.rest_speed_kmh}"></div>
+          <div class="run-field"><span class="run-label">&nbsp;</span><div class="cdo-sub" style="margin:0;padding-top:10px" data-isub="${i}"></div></div>
+        </div>
+      </div>`).join('');
+    wrap.querySelectorAll('.cdo-block').forEach(el => {
+      const i = +el.dataset.i;
+      el.querySelectorAll('[data-f]').forEach(inp => inp.addEventListener('input', () => {
+        const f = inp.dataset.f;
+        _runIntervals[i][f] = f === 'label' ? inp.value : inp.dataset.t === 'mmss' ? mmssToSec(inp.value) : cdoNum(inp.value);
+        applyIntervalsToForm();
+      }));
+      el.querySelector('[data-del]').addEventListener('click', () => { _runIntervals.splice(i, 1); renderRunIntervals(); applyIntervalsToForm(); });
+    });
+    updateIntervalSubs();
+  }
+
+  function updateIntervalSubs() {
+    _runIntervals.forEach((s, i) => {
+      const el = document.querySelector(`[data-isub="${i}"]`);
+      if (el) el.textContent = `${s.reps}× ${secToMmss(s.work_sec)}` + (s.rest_sec ? ` / ${secToMmss(s.rest_sec)}` : '');
+    });
+  }
+
+  // Remplit distance + durée depuis les intervalles (modifiable ensuite à la main)
+  function applyIntervalsToForm(force) {
+    const mod = _cdoMod;
+    updateIntervalSubs();
+    const tot = mod.intervalsTotals(_runIntervals);
+    document.getElementById('runIntervalsTotals').textContent = _runIntervals.length
+      ? `Total : ${mod.formatDuration(tot.duration_sec)} · ${cdoKm(tot.distance_km)} km (calculé depuis vitesses et durées)`
+      : '';
+    if (_runKind !== 'free' && _runIntervals.length) {
+      const dEl = document.getElementById('runDistance'), tEl = document.getElementById('runDuration');
+      if (force || !dEl.dataset.manual) dEl.value = tot.distance_km || '';
+      if (force || !tEl.dataset.manual) {
+        const h = Math.floor(tot.duration_sec / 3600), m = Math.floor((tot.duration_sec % 3600) / 60), s = tot.duration_sec % 60;
+        tEl.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      updatePaceDisplay();
+    }
+    updateRunKcalEstimate();
+  }
+
+  function runKcalEstimate() {
+    const mod = _cdoMod;
+    if (!mod) return null;
+    const dist = cdoNum(document.getElementById('runDistance').value);
+    return mod.estimateRunKcal({ weightKg: _cdoWeightKg, distanceKm: dist, intervals: _runKind === 'free' ? [] : _runIntervals });
+  }
+
+  function updateRunKcalEstimate() {
+    const el = document.getElementById('runKcalEst');
+    if (!el || !_cdoMod) return;
+    const kcal = runKcalEstimate();
+    const dist = cdoNum(document.getElementById('runDistance').value);
+    const parts = [];
+    if (kcal != null) parts.push(`≈ <b>${kcal} kcal</b> (poids ${cdoKm(_cdoWeightKg)} kg)`);
+    else if (!_cdoWeightKg) parts.push('Calories : poids inconnu (à saisir dans Nutrition)');
+    if (dist >= _cdoMod.RUN_HABIT_MIN_KM) parts.push('✓ coche RUN / CARDIO');
+    el.innerHTML = parts.join(' · ');
+  }
+
+  async function renderRunProgress() {
+    const box = document.getElementById('runProgChart');
+    if (!box) return;
+    const mod = await getCdoMod();
+    const runMod = await getRunMod();
+    let sess = [];
+    try { sess = (await runMod.loadRecentSessions(20)).slice().reverse(); } catch (e) { console.warn(e); }
+    let pts, fmt, invert = false;
+    if (_runProgMetric === 'distance') { pts = sess.map(s => ({ date: s.started_at, value: Number(s.distance_km) || 0 })); fmt = v => cdoKm(v) + ' km'; }
+    else if (_runProgMetric === 'time') { pts = sess.filter(s => s.duration_sec).map(s => ({ date: s.started_at, value: s.duration_sec })); fmt = v => mod.formatDuration(v); }
+    else { pts = sess.filter(s => s.pace_sec_per_km).map(s => ({ date: s.started_at, value: s.pace_sec_per_km })); fmt = v => mod.formatDuration(v); invert = true; }
+    box.innerHTML = pts.length
+      ? mod.progressChartSvg(pts, { ...cdoColors(), fmt, invert }) + (invert ? '<div class="cdo-sub" style="text-align:center">Allure /km — plus haut = plus rapide</div>' : '')
+      : '<div class="cdo-chart-empty">Pas encore de course enregistrée.</div>';
+  }
+
+  /** Champs supplémentaires envoyés avec une course (intervalles + type de séance). */
+  function runCardioFields() {
+    return {
+      intervals: _runKind === 'free' ? [] : _runIntervals.map(s => ({ ...s })),
+      workout_kind: _runKind,
+    };
+  }
+
+  async function runAfterSaved(session) {
+    const mod = await getCdoMod();
+    const km = Number(session.distance_km) || 0;
+    const label = _runKind === 'incline_walk' ? `Marche inclinée ${cdoKm(km)} km`
+      : _runKind === 'norwegian_4x4' ? `Norwegian 4x4 · ${cdoKm(km)} km`
+      : `Course ${cdoKm(km)} km`;
+    const checked = await mod.autoCheckCardioHabit({ kind: 'run', dateStr: session.started_at, distanceKm: km, label });
+    // remise à zéro du type de séance
+    document.getElementById('runDistance').dataset.manual = '';
+    document.getElementById('runDuration').dataset.manual = '';
+    setRunKind('free');
+    renderRunProgress();
+    return checked;
+  }
 
 </script>
 

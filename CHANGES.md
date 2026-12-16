@@ -1,3 +1,53 @@
+# Améliorations All In — 15 déc. 2026
+
+**⚠️ À faire une fois : exécuter `supabase/migrations/20261215_allin_ameliorations.sql` dans Supabase → SQL Editor.**
+Migration idempotente : elle ajoute des colonnes/tables, ne supprime rien. Sans elle, l'app continue de
+fonctionner (pesées, repas, courses s'enregistrent), mais la cible adaptative, les favoris et la natation
+ne sont pas sauvegardés — une bannière le signale.
+
+## 1. Poids automatique (Nutrition)
+- Carte « Poids actuel » : valeur, date de dernière mise à jour, variation sur 7 j, mini-graphique (60 dernières pesées, ligne pointillée à 90 kg), saisie date + kg, historique avec suppression.
+- Profil nutrition : champ « Poids actuel » + date de mise à jour + mini-graphique + historique.
+- Les pesées utilisent `body_weight_logs` (déjà alimentée par la page Gym). La pesée la plus récente devient `nutrition_profile.weight_kg` (+ `weight_updated_at`) → la cible est recalculée immédiatement. Une pesée antidatée ne remplace pas le poids actuel.
+
+## 2. Cible adaptative (chaque dimanche)
+- Au premier chargement suivant un dimanche : moyenne des pesées de la semaine finissant ce dimanche vs la semaine précédente. Perte > 1 kg → +150 kcal ; perte < 0,3 kg → −150 kcal ; sinon inchangé. Jusqu'à 4 dimanches rattrapés.
+- Cumul stocké dans `calorie_adjust_kcal`, historique (26 semaines) dans `adaptive_history`.
+- Protéines fixes à 200 g/jour, lipides 25 % (ou valeur perso), glucides = le reste.
+- « Raisonnement du calcul » détaille BMR (formule chiffrée), activité, objectif, ajustement adaptatif semaine par semaine, sport du jour, plancher 1200 kcal, macros.
+
+## 3. Fuseau horaire
+- Nouveau `js/tz.js` (America/Toronto) utilisé par Nutrition, Eau, Stack, Routine, habitudes, Gym (running, natation, stretching, séances), time-blocking et topbar. À 19 h à Montréal, le jour affiché reste le bon.
+
+## 4. Aliments
+- 0 kcal accepté (aliments perso) + 8 aliments 0 kcal ajoutés (Coca Zéro, Pepsi Zéro, eau, café, thé…).
+- Recherche Open Food Facts (bouton 🌍 dans les résultats, API publique) → le produit est importé comme aliment perso.
+- Favoris (☆) et Récents (dernière quantité mémorisée) : ajout en 2 clics via une feuille rapide (repas pré-choisi selon l'heure à Montréal).
+
+## 5. Habitude « RUN / CARDIO 5 km »
+- L'ancienne habitude « RUN… » est renommée (migration + au chargement). En la cochant : type d'activité optionnel (Course 5 km, Natation 1000 m, Vélo, Autre + texte libre), stocké dans `habit_logs.notes`, icône dans la grille.
+
+## 6. Bug profil Nutrition
+- `loadProfile()` lève une erreur au lieu de renvoyer `null` en cas d'échec réseau → plus de faux « profil vide ».
+- Tant que le profil n'est pas chargé : état « Chargement du profil… », bouton profil/Enregistrer/pesée désactivés, cible affichée « — » (plus de 2000 kcal par défaut). En cas d'erreur : message + « Réessayer », aucune écriture.
+- Correction d'un bug latent : l'onglet mémorisé était initialisé avant la déclaration des variables Nutrition.
+
+## 7. Récap « Semaine » (onglet Intake → SEMAINE)
+- Poids début/fin, variation, calories et protéines moyennes, jours loggés, habitudes cochées par jour (+ détail cardio), projection de la date d'atteinte de 90 kg (tendance des 28 derniers jours), explication de l'ajustement du dimanche. Navigation semaine par semaine.
+
+## 8. Gym : Natation + Running
+- Onglet **NATATION** : bassin (25 m par défaut), blocs séries × longueurs, nage par bloc, pause, temps total, distance/allure /100 m/calories (MET par nage × poids actuel), modèle « 10 × 4 longueurs, pause 30 s », historique + graphique de progression (distance / temps / allure).
+- **Running** : type de séance Libre / Norwegian 4x4 / Marche inclinée tapis / Intervalles ; segments (répétitions, durée, vitesse, pente, récup) qui pré-remplissent distance et durée ; calories estimées selon le poids (ACSM vitesse + pente) ; graphique de progression.
+- Coche automatique de RUN / CARDIO pour une séance natation ≥ 1000 m ou course ≥ 5 km.
+
+## Divers
+- Modales Intake au-dessus de la barre de navigation (le bouton Enregistrer était masqué).
+- Toast non cliquable (il bloquait les clics une fois invisible).
+- index.html : variables des objectifs déclarées avant le boot (erreur `_monthlyObjs` au chargement).
+- Service worker `allin-v6` (nouveaux fichiers en cache, Open Food Facts jamais mis en cache).
+
+---
+
 # UX Overhaul — iOS-native Design System (2026-08-14)
 
 No SQL changes. No new JS modules. Pure CSS/HTML/JS UI layer.

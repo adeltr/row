@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v5';
+const CACHE_NAME = 'allin-v6';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,8 @@ const SHELL_ASSETS = [
   '/icons/logo.svg',
   '/icons/logo-small.svg',
   '/js/auth.js',
+  '/js/cardio-data.js',
+  '/js/tz.js',
   '/js/config.js',
   '/js/finance-data.js',
   '/js/goals-data.js',
@@ -58,6 +60,7 @@ self.addEventListener('fetch', e => {
     url.includes('fonts.googleapis.com') ||
     url.includes('fonts.gstatic.com') ||
     url.includes('esm.sh') ||
+    url.includes('openfoodfacts.org') ||
     e.request.method !== 'GET'
   ) {
     e.respondWith(fetch(e.request));

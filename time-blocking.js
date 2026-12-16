@@ -27,6 +27,9 @@
   function pad2(n) { return String(n).padStart(2, '0'); }
 
   function getTodayStr() {
+    // Fuseau America/Toronto (js/tz.js) si disponible
+    var TZ = window.AllInTZ;
+    if (TZ) { var t = TZ.todayStr(); return TZ.nowParts().hour < 6 ? TZ.addDays(t, -1) : t; }
     var now = new Date();
     if (now.getHours() < 6) now.setDate(now.getDate() - 1);
     return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());

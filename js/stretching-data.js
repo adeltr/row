@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -213,7 +214,7 @@ export async function loadStretchingLogs(startDate, endDate) {
 
 export async function addStretchingLog({ routine_id = null, date, duration_min = null, notes = '' }) {
   const user_id = await getUserId();
-  const logDate = date || new Date().toISOString().slice(0, 10);
+  const logDate = date || tzToday();
   const { data, error } = await supabase
     .from('stretching_logs')
     .insert({ user_id, routine_id, date: logDate, duration_min, notes })
@@ -243,8 +244,8 @@ export function computeCurrentStreak(logs) {
   // Collect unique dates, sorted descending
   const dates = [...new Set(logs.map(l => l.date))].sort((a, b) => b.localeCompare(a));
 
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const today = tzToday();
+  const yesterday = tzAddDays(today, -1);
 
   // Streak must include today or yesterday to be "active"
   if (dates[0] !== today && dates[0] !== yesterday) return 0;

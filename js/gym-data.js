@@ -186,16 +186,12 @@ export async function logWeight(dateStr, weight, unit) {
     );
   if (error) throw error;
 
-  // Keep nutrition_profile.weight_kg in sync so calorie targets stay accurate.
-  const weight_kg = unit === 'lbs'
-    ? Math.round(weight * 0.453592 * 10) / 10
-    : weight;
+  // Garde nutrition_profile.weight_kg (+ date de mise à jour) aligné sur la
+  // pesée la plus récente → la cible calorique se recalcule automatiquement.
   try {
-    await supabase
-      .from('nutrition_profile')
-      .update({ weight_kg })
-      .eq('user_id', user.id);
-  } catch {}
+    const { syncProfileWeight } = await import('./nutrition-data.js');
+    await syncProfileWeight();
+  } catch (e) { console.warn('syncProfileWeight failed', e); }
 }
 
 // ── Split rotation ─────────────────────────────────────────────

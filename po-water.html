@@ -673,6 +673,7 @@ html, body {
 import { requireAuth } from './js/auth.js';
 import { initUserMenu } from './js/user-menu.js';
 import * as WaterData from './js/water-data.js';
+import { dateStr as tzDateStr } from './js/tz.js';
 
 await requireAuth();
 await initUserMenu();
@@ -765,9 +766,7 @@ await initUserMenu();
   $('appTitle').textContent = CONFIG.appTitle || 'Water Coach';
 
   // Helpers
-  function dateKey(d) {
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  }
+  function dateKey(d) { return tzDateStr(d); } // jour à Toronto
   function todayKey() { return dateKey(new Date()); }
   function todayCount() { return state.logs[todayKey()] || 0; }
   function setTodayCount(n) {

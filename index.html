@@ -1162,6 +1162,7 @@ body.tb-no-scroll { overflow: hidden; }
   border: 1.5px solid var(--border-strong); background: var(--bg-input); border-radius: 6px;
   cursor: pointer; transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
 }
+.rt-cardio-tag { position: absolute; right: 1px; bottom: 1px; font-size: 10px; line-height: 1; cursor: pointer; }
 .rt-hb-check:checked { background: var(--success); border-color: var(--success); box-shadow: 0 0 8px var(--accent-gold-glow); }
 /* Habit/challenge modal */
 .rt-modal-bg {
@@ -1624,6 +1625,7 @@ import * as GoalsData from './js/goals-data.js';
 import * as ObjData from './js/objectives-data.js';
 import * as HabitsData from './js/habits-data.js';
 import * as LibData from './js/library-data.js';
+import * as TZ from './js/tz.js';
 import { supabase } from './js/supabase.js';
 
 // ── Boot ──────────────────────────────────────────────────────
@@ -1663,21 +1665,19 @@ const ANTHROPIC_API_KEY = '';
   const WAKE_HOUR  = 8;
   const SLEEP_HOUR = 24;
   const _now = new Date();
-  const currentYear  = _now.getFullYear();
-  const currentMonth = _now.getMonth() + 1;
+  const currentYear  = TZ.nowParts().year;
+  const currentMonth = TZ.nowParts().month;
 
   // ── Date helpers ─────────────────────────────────────────────
   function pad2(n) { return String(n).padStart(2, '0'); }
-  function dateToKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  // Toutes les dates « jour » sont calculées dans le fuseau America/Toronto
+  function dateToKey(d) { return TZ.dateStr(d); }
   function getActiveDateString() {
-    const now = new Date();
-    if (now.getHours() < 6) { const d = new Date(now); d.setDate(d.getDate() - 1); return dateToKey(d); }
-    return dateToKey(now);
+    const today = TZ.todayStr();
+    return TZ.nowParts().hour < 6 ? TZ.addDays(today, -1) : today;
   }
   function getTomorrowDateString() {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return dateToKey(d);
+    return TZ.addDays(TZ.todayStr(), 1);
   }
   function formatDate(yyyy_mm_dd) {
     const parts = yyyy_mm_dd.split('-').map(Number);
@@ -2181,6 +2181,14 @@ const ANTHROPIC_API_KEY = '';
     btn.textContent = (open ? '▾' : '▸') + ' Link to objective';
   });
 
+  // État des objectifs — déclaré avant le boot (loadToday → loadObjectives)
+  let _monthlyObjs = [];
+  let _yearlyObjs  = [];
+  let _monthlyLinked = {}; // { id: [goal,...] }
+  let _yearlyLinked  = {}; // { id: [goal,...] }
+  let _monthlyBooks  = {}; // { id: [book,...] }
+  let _yearlyBooks   = {}; // { id: [book,...] }
+
   // ── Realtime ──────────────────────────────────────────────────
   GoalsData.subscribeGoals(() => { loadToday(); });
   ObjData.subscribeMonthlyObjectives(() => { loadObjectives(); });
@@ -2201,12 +2209,6 @@ const ANTHROPIC_API_KEY = '';
 
   // ── Objectives ────────────────────────────────────────────────
 
-  let _monthlyObjs = [];
-  let _yearlyObjs  = [];
-  let _monthlyLinked = {}; // { id: [goal,...] }
-  let _yearlyLinked  = {}; // { id: [goal,...] }
-  let _monthlyBooks  = {}; // { id: [book,...] }
-  let _yearlyBooks   = {}; // { id: [book,...] }
 
   async function loadObjectives() {
     [_monthlyObjs, _yearlyObjs] = await Promise.all([
@@ -2497,16 +2499,14 @@ const ANTHROPIC_API_KEY = '';
   let _rtDays        = [];
 
   function getRtDays(n) {
-    const days = [];
-    const d = new Date();
-    for (let i = 0; i < n; i++) { days.push(dateToKey(d)); d.setDate(d.getDate() - 1); }
-    return days;
+    return TZ.lastNDays(n, TZ.todayStr());
   }
 
   async function loadRoutineTracker() {
     const skeleton = document.getElementById('rtGridSkeleton');
     try {
       _habits = await HabitsData.loadHabits();
+      await HabitsData.ensureCardioHabitName(_habits);   // « RUN » → « RUN / CARDIO 5 km »
       _rtDays = getRtDays(_rtLoadedDays);
       if (_rtDays.length) {
         const start = _rtDays[_rtDays.length - 1];
@@ -2539,17 +2539,13 @@ const ANTHROPIC_API_KEY = '';
     wrap.innerHTML = '';
     if (!_activeChallenges.length) return;
     const ch = _activeChallenges[0];
-    const startD = new Date(ch.start_date + 'T00:00:00');
-    const today  = new Date();
-    today.setHours(0,0,0,0);
-    const elapsed  = Math.max(0, Math.floor((today - startD) / 86400000) + 1);
+    const elapsed  = Math.max(0, TZ.diffDays(ch.start_date, TZ.todayStr()) + 1);
     const remaining = Math.max(0, ch.duration_days - elapsed);
     const chHabits  = _habits.filter(h => ch.habit_ids.includes(h.id));
 
     let streak = 0, successDays = 0;
     for (let i = elapsed - 1; i >= 0; i--) {
-      const d = new Date(startD); d.setDate(d.getDate() + i);
-      const ds = dateToKey(d);
+      const ds = TZ.addDays(ch.start_date, i);
       const allDone = chHabits.every(h => (_habitLogs[h.id+':'+ds] || {}).completed);
       if (i === elapsed - 1 || (ch.mode === 'lenient' && allDone) || (ch.mode === 'strict' && allDone)) {
         if (allDone) { streak++; successDays++; }
@@ -2657,12 +2653,35 @@ const ANTHROPIC_API_KEY = '';
 
         const cb = document.createElement('input');
         cb.type = 'checkbox'; cb.className = 'rt-hb-check'; cb.checked = completed;
+        const isCardio = HabitsData.isCardioHabit(h);
         cb.addEventListener('change', async () => {
           if (typeof window.haptic === 'function') window.haptic(cb.checked ? 'success' : 'light');
-          await HabitsData.toggleHabitLog(h.id, ds, cb.checked);
+          if (isCardio && cb.checked) {
+            // Champ optionnel : type d'activité (course, natation 1000 m, vélo…)
+            const notes = await openCardioActivityPicker(ds, log && log.notes);
+            if (notes === undefined) { cb.checked = false; return; }   // annulé
+            await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
+          } else {
+            await HabitsData.toggleHabitLog(h.id, ds, cb.checked);
+          }
           loadRoutineTracker();
         });
         cell.appendChild(cb);
+        if (isCardio && completed && log && log.notes) {
+          const tag = document.createElement('span');
+          tag.className = 'rt-cardio-tag';
+          tag.textContent = HabitsData.cardioIconFor(log.notes);
+          tag.title = log.notes;
+          tag.addEventListener('click', async e => {
+            e.stopPropagation();
+            const notes = await openCardioActivityPicker(ds, log.notes);
+            if (notes === undefined) return;
+            await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
+            loadRoutineTracker();
+          });
+          cell.appendChild(tag);
+          cell.title = log.notes;
+        }
         grid.appendChild(cell);
       });
 
@@ -2675,6 +2694,51 @@ const ANTHROPIC_API_KEY = '';
       grid.appendChild(pctCell);
     });
   }
+
+  // Sélecteur (optionnel) du type d'activité pour l'habitude RUN / CARDIO 5 km.
+  // Résout avec : texte de l'activité, '' (sans précision) ou undefined (annulé).
+  function openCardioActivityPicker(dateStr, current) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div');
+      bg.className = 'rt-modal-bg';
+      const acts = HabitsData.CARDIO_ACTIVITIES;
+      bg.innerHTML = `<div class="rt-modal" role="dialog" aria-modal="true">
+        <div class="rt-modal-hd">
+          <span class="rt-modal-ttl">RUN / CARDIO — ${formatDateFr(dateStr)}</span>
+          <button class="rt-modal-x" type="button" aria-label="Fermer">×</button>
+        </div>
+        <div class="rt-field"><label class="rt-label">Type d'activité (optionnel)</label>
+          <div class="rt-chal-habits" id="rcaOpts">
+            ${acts.map(a => `<div class="rt-chal-habit-opt" data-label="${esc(a.label)}">${a.icon} ${esc(a.label)}</div>`).join('')}
+          </div>
+        </div>
+        <div class="rt-field"><label class="rt-label">Précision</label>
+          <input class="rt-input" id="rcaText" type="text" maxlength="80" placeholder="ex. Course 5,2 km · Natation 1000 m · Vélo 45 min" value="${esc(current || '')}">
+        </div>
+        <div class="rt-modal-actions">
+          <button class="rt-mbtn rt-mbtn-sec" id="rcaSkip" type="button">Cocher sans préciser</button>
+          <button class="rt-mbtn rt-mbtn-pri" id="rcaSave" type="button">Valider</button>
+        </div>
+      </div>`;
+      document.body.appendChild(bg);
+      document.body.classList.add('tb-no-scroll');
+      let done = false;
+      const close = (val) => { if (done) return; done = true; bg.remove(); document.body.classList.remove('tb-no-scroll'); resolve(val); };
+      const input = bg.querySelector('#rcaText');
+      bg.querySelectorAll('.rt-chal-habit-opt').forEach(opt => {
+        if (current && current.startsWith(opt.dataset.label)) opt.classList.add('selected');
+        opt.addEventListener('click', () => {
+          bg.querySelectorAll('.rt-chal-habit-opt').forEach(o => o.classList.toggle('selected', o === opt));
+          input.value = opt.dataset.label;
+        });
+      });
+      bg.querySelector('.rt-modal-x').addEventListener('click', () => close(undefined));
+      bg.addEventListener('click', e => { if (e.target === bg) close(undefined); });
+      bg.querySelector('#rcaSkip').addEventListener('click', () => close(''));
+      bg.querySelector('#rcaSave').addEventListener('click', () => close(input.value.trim()));
+    });
+  }
+  function formatDateFr(ds) { return TZ.fmtFr(ds, { weekday: 'short', day: 'numeric', month: 'short' }); }
 
   function openHabitModal(existingHabit) {
     const isNew = !existingHabit;
@@ -3183,6 +3247,7 @@ import { supabase } from './js/supabase.js';
   const PRESET_HABITS = [
     { icon: '💧', name: 'Drink water' },
     { icon: '🏋️', name: 'Work out' },
+    { icon: '🏃', name: 'RUN / CARDIO 5 km' },
     { icon: '📚', name: 'Read 30 min' },
     { icon: '🧘', name: 'Stretch' },
     { icon: '😴', name: 'Sleep 8h' },

@@ -217,6 +217,9 @@ body.topbar-modal-open {
 
   // -------- Active-date helpers (match the goals page 6 AM rollover) --------
   function activeDateKey() {
+    // Fuseau America/Toronto (js/tz.js) si disponible
+    const TZ = window.AllInTZ;
+    if (TZ) { const t = TZ.todayStr(); return TZ.nowParts().hour < 6 ? TZ.addDays(t, -1) : t; }
     const now = new Date();
     const d = new Date(now);
     if (now.getHours() < 6) d.setDate(d.getDate() - 1);

@@ -467,6 +467,88 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
 /* ── STACK CHECK ANIMATION ── */
 .stack-check { transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1) !important; }
 .stack-check.checked { transform: scale(1.08); }
+/* ── All In 12/2026 : poids, cible adaptative, favoris, semaine ── */
+/* Les feuilles modales passent au-dessus de la barre de navigation (z-index 9000) */
+.modal-bg { z-index: 9500 !important; }
+.nut-state { display: flex; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--text-secondary); }
+.nut-state[hidden] { display: none; }
+.nut-state.error { border-color: rgba(255,138,138,0.35); color: var(--bad); }
+.nut-state button { margin-left: auto; background: transparent; border: 1px solid var(--border-strong); color: var(--text-primary); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.nut-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent-gold); animation: nut-spin 0.8s linear infinite; flex-shrink: 0; }
+@keyframes nut-spin { to { transform: rotate(360deg); } }
+.nut-ring-card.is-loading .nut-ring-area, .nut-ring-card.is-loading .nut-macros { opacity: 0.35; filter: saturate(0.4); }
+.nut-gear-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.nut-banner { font-size: 11.5px; line-height: 1.45; color: var(--warn); background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
+.nut-adapt-line { font-size: 11.5px; color: var(--text-tertiary); margin-top: 10px; line-height: 1.45; }
+.nut-adapt-line b { color: var(--text-secondary); font-weight: 600; }
+.nut-bd-note { font-size: 11px; color: var(--text-tertiary); line-height: 1.45; padding: 2px 0 6px 10px; border-left: 2px solid var(--border); margin: 2px 0 6px; }
+.nut-bd-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-quaternary); margin: 10px 0 4px; }
+
+.nut-wt-card { background: var(--bg-card); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; border: 1px solid var(--border-soft); }
+.nut-wt-updated { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.nut-wt-updated.stale { color: var(--warn); }
+.nut-wt-main { display: flex; align-items: baseline; gap: 10px; margin: -4px 0 8px; }
+.nut-wt-val { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.nut-wt-val small { font-size: 13px; color: var(--text-tertiary); font-weight: 600; margin-left: 3px; }
+.nut-wt-delta { font-size: 12px; font-family: var(--font-mono); color: var(--text-tertiary); }
+.nut-wt-delta.down { color: var(--good); }
+.nut-wt-delta.up { color: var(--bad); }
+.nut-wt-svg { width: 100%; height: 70px; display: block; overflow: visible; margin-bottom: 10px; }
+.nut-wt-empty { font-size: 12px; color: var(--text-quaternary); font-style: italic; padding: 14px 0; text-align: center; }
+.nut-wt-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.nut-wt-form input { background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-primary); font-family: var(--font-mono); font-size: 16px; padding: 9px 10px; border-radius: 10px; outline: none; width: 100%; min-width: 0; }
+.nut-wt-form button { padding: 9px 14px; border: none; background: var(--btn-primary); color: var(--btn-primary-color); border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.nut-wt-form button:disabled { opacity: 0.45; cursor: not-allowed; }
+.nut-wt-hist { margin-top: 10px; }
+.nut-wt-hist summary { list-style: none; cursor: pointer; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); padding: 6px 0; }
+.nut-wt-hist summary::-webkit-details-marker { display: none; }
+.nut-wt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.nut-wt-row:last-child { border-bottom: none; }
+.nut-wt-row-date { color: var(--text-secondary); }
+.nut-wt-row-kg { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); margin-left: auto; }
+
+.nut-fav-chip.fav::before { content: '★ '; color: var(--accent-gold); }
+.nut-star { background: transparent; border: 1px solid var(--border); color: var(--text-tertiary); width: 38px; height: 38px; border-radius: 10px; font-size: 18px; cursor: pointer; flex-shrink: 0; line-height: 1; }
+.nut-star.on { color: var(--accent-gold); border-color: var(--accent-gold); }
+.nut-portion-row.with-star { grid-template-columns: 1fr 80px auto auto; }
+.nut-qa-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nut-qa-head h3 { margin: 0; }
+.nut-qa-meta { font-size: 12px; color: var(--text-tertiary); font-family: var(--font-mono); margin: 4px 0 14px; }
+.nut-qa-kcal { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 10px; font-size: 22px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.nut-qa-kcal small { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+.nut-food-section-head { padding: 8px 11px 4px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-quaternary); }
+.nut-food-tag { margin-left: 6px; font-size: 9px; font-family: var(--font-mono); font-weight: 700; }
+.nut-food-tag.custom { color: var(--accent); }
+.nut-food-tag.off { color: var(--info); }
+.nut-food-tag.zero { color: var(--accent-gold); }
+.nut-food-off-row { color: var(--info) !important; }
+
+/* Semaine */
+.wk-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+.wk-nav-label { font-size: 13px; font-weight: 700; color: var(--text-primary); min-width: 190px; text-align: center; }
+.wk-card { background: var(--bg-card); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; border: 1px solid var(--border-soft); }
+.wk-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wk-kpi { background: var(--bg-secondary); border-radius: 10px; padding: 10px 11px; }
+.wk-kpi-label { font-size: 9.5px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 4px; }
+.wk-kpi-val { font-size: 17px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wk-kpi-sub { font-size: 10.5px; color: var(--text-tertiary); margin-top: 3px; }
+.wk-kpi-val.good { color: var(--good); } .wk-kpi-val.bad { color: var(--bad); } .wk-kpi-val.warn { color: var(--warn); }
+.wk-habits { width: 100%; border-collapse: collapse; font-size: 12px; }
+.wk-habits th { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; color: var(--text-tertiary); padding: 4px 2px 8px; text-align: center; }
+.wk-habits th:first-child, .wk-habits td:first-child { text-align: left; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.wk-habits td { text-align: center; padding: 6px 2px; border-top: 1px solid var(--border-soft); }
+.wk-dot { display: inline-flex; width: 20px; height: 20px; border-radius: 6px; align-items: center; justify-content: center; font-size: 11px; background: var(--bg-secondary); color: var(--text-quaternary); }
+.wk-dot.on { background: rgba(110,231,183,0.16); color: var(--good); font-weight: 700; }
+.wk-habits tr.wk-total td { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-tertiary); }
+.wk-proj { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.wk-proj strong { color: var(--text-primary); font-size: 18px; display: block; margin-bottom: 2px; }
+.wk-note { font-size: 11.5px; color: var(--text-tertiary); line-height: 1.45; margin-top: 8px; }
+@media (max-width: 400px) {
+  .wk-kpis { grid-template-columns: repeat(2, 1fr); }
+  .nut-wt-form { grid-template-columns: 1fr 1fr; }
+  .nut-wt-form button { grid-column: span 2; }
+}
 </style>
 </head>
 <body>
@@ -481,6 +563,7 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
     <button class="intake-tab" data-tab="stack" role="tab">STACK</button>
     <button class="intake-tab" data-tab="water" role="tab">WATER</button>
     <button class="intake-tab" data-tab="nutrition" role="tab">NUTRITION</button>
+    <button class="intake-tab" data-tab="semaine" role="tab">SEMAINE</button>
   </div>
 
   <!-- ══ STACK TAB ══ -->
@@ -558,18 +641,22 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
   <!-- ══ NUTRITION TAB ══ -->
   <div data-tab-panel="nutrition" hidden>
 
-    <!-- Date navigation -->
+    <!-- État de chargement du profil (bloque l'édition tant que Supabase n'a pas répondu) -->
+    <div class="nut-state" id="nutProfileState"><span class="nut-spinner"></span><span>Chargement du profil…</span></div>
+    <div class="nut-banner" id="nutLegacyBanner" hidden>La migration <b>20261215_allin_ameliorations.sql</b> n’a pas encore été exécutée dans Supabase : la cible adaptative et les favoris ne seront pas enregistrés.</div>
+
+    <!-- Date navigation (fuseau America/Toronto) -->
     <div class="nut-date-bar">
-      <button class="nut-date-btn" id="nutPrevDay" aria-label="Previous day">‹</button>
-      <span class="nut-date-label" id="nutDateLabel">Today</span>
-      <button class="nut-date-btn" id="nutNextDay" aria-label="Next day" disabled>›</button>
+      <button class="nut-date-btn" id="nutPrevDay" aria-label="Jour précédent">‹</button>
+      <span class="nut-date-label" id="nutDateLabel">Aujourd’hui</span>
+      <button class="nut-date-btn" id="nutNextDay" aria-label="Jour suivant" disabled>›</button>
     </div>
 
     <!-- Calorie ring + macros -->
-    <div class="nut-ring-card">
+    <div class="nut-ring-card is-loading">
       <div class="nut-ring-topbar">
-        <div class="sf-eyebrow">Daily target</div>
-        <button class="nut-gear-btn" id="nutProfileBtn" title="Nutrition profile" aria-label="Edit nutrition profile">
+        <div class="sf-eyebrow">Cible du jour</div>
+        <button class="nut-gear-btn" id="nutProfileBtn" title="Profil nutrition" aria-label="Modifier le profil nutrition" disabled>
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -587,43 +674,72 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
         </div>
         <div class="nut-ring-stats">
           <div>
-            <div class="nut-ring-stat-label">Target</div>
+            <div class="nut-ring-stat-label">Cible</div>
             <div class="nut-ring-stat-val" id="nutStatTarget">—</div>
           </div>
           <div>
-            <div class="nut-ring-stat-label">Remaining</div>
+            <div class="nut-ring-stat-label" id="nutStatRemainingLabel">Restant</div>
             <div class="nut-ring-stat-val good" id="nutStatRemaining">—</div>
           </div>
         </div>
       </div>
       <div class="nut-macros">
         <div class="nut-macro">
-          <div class="nut-macro-label">Protein</div>
+          <div class="nut-macro-label">Protéines</div>
           <div class="nut-macro-val" id="nutMacroProtein">0 g</div>
           <div class="nut-macro-bar-track"><div class="nut-macro-bar-fill protein" id="nutBarProtein" style="width:0%"></div></div>
         </div>
         <div class="nut-macro">
-          <div class="nut-macro-label">Carbs</div>
+          <div class="nut-macro-label">Glucides</div>
           <div class="nut-macro-val" id="nutMacroCarbs">0 g</div>
           <div class="nut-macro-bar-track"><div class="nut-macro-bar-fill carbs" id="nutBarCarbs" style="width:0%"></div></div>
         </div>
         <div class="nut-macro">
-          <div class="nut-macro-label">Fat</div>
+          <div class="nut-macro-label">Lipides</div>
           <div class="nut-macro-val" id="nutMacroFat">0 g</div>
           <div class="nut-macro-bar-track"><div class="nut-macro-bar-fill fat" id="nutBarFat" style="width:0%"></div></div>
         </div>
       </div>
+      <div class="nut-adapt-line" id="nutAdaptLine"></div>
       <button class="nut-breakdown-toggle" id="nutBreakdownToggle">
-        <span>Target breakdown</span><span>▾</span>
+        <span>Raisonnement du calcul</span><span>▾</span>
       </button>
       <div class="nut-breakdown-body" id="nutBreakdownBody"></div>
     </div>
 
-    <!-- Quick favorites -->
+    <!-- Poids -->
+    <div class="nut-wt-card" id="nutWtCard">
+      <div class="nut-ring-topbar">
+        <div class="sf-eyebrow">Poids actuel</div>
+        <span class="nut-wt-updated" id="nutWtUpdated">—</span>
+      </div>
+      <div class="nut-wt-main">
+        <div class="nut-wt-val" id="nutWtVal">—<small>kg</small></div>
+        <div class="nut-wt-delta" id="nutWtDelta"></div>
+      </div>
+      <svg class="nut-wt-svg" id="nutWtSvg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Historique des pesées"></svg>
+      <div class="nut-wt-form">
+        <input type="date" id="nutWtDate" aria-label="Date de la pesée">
+        <input type="number" id="nutWtInput" inputmode="decimal" step="0.1" min="30" max="300" placeholder="kg" aria-label="Poids en kg">
+        <button id="nutWtSave" disabled>Enregistrer</button>
+      </div>
+      <details class="nut-wt-hist">
+        <summary>Historique des pesées ▾</summary>
+        <div id="nutWtHist"></div>
+      </details>
+    </div>
+
+    <!-- Favoris & récents -->
     <div class="nut-section">
-      <div class="nut-section-head">Quick add · most used</div>
+      <div class="nut-section-head">★ Favoris</div>
       <div class="nut-favs" id="nutFavs">
-        <span class="nut-favs-empty">Log a few foods to see your top picks here.</span>
+        <span class="nut-favs-empty">Touche ☆ sur un aliment pour l’ajouter ici.</span>
+      </div>
+    </div>
+    <div class="nut-section">
+      <div class="nut-section-head">Récents · ajout en 2 clics</div>
+      <div class="nut-favs" id="nutRecents">
+        <span class="nut-favs-empty">Tes derniers aliments apparaîtront ici.</span>
       </div>
     </div>
 
@@ -632,7 +748,7 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
 
     <!-- Weekly summary -->
     <details class="nut-weekly" id="nutWeekly">
-      <summary>Weekly summary <span class="nut-weekly-caret">▾</span></summary>
+      <summary>Résumé de la semaine <span class="nut-weekly-caret">▾</span></summary>
       <div class="nut-weekly-body">
         <svg class="nut-weekly-svg" id="nutWeeklySvg" viewBox="0 0 300 80" preserveAspectRatio="none"></svg>
         <div class="nut-weekly-days" id="nutWeeklyDays"></div>
@@ -640,6 +756,16 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
       </div>
     </details>
 
+  </div>
+
+  <!-- ══ SEMAINE (récap hebdo) ══ -->
+  <div data-tab-panel="semaine" hidden>
+    <div class="wk-nav">
+      <button class="nut-date-btn" id="wkPrev" aria-label="Semaine précédente">‹</button>
+      <span class="wk-nav-label" id="wkLabel">—</span>
+      <button class="nut-date-btn" id="wkNext" aria-label="Semaine suivante" disabled>›</button>
+    </div>
+    <div id="wkBody"><div class="nut-state"><span class="nut-spinner"></span><span>Chargement de la semaine…</span></div></div>
   </div>
 </main>
 
@@ -723,56 +849,63 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
 <!-- Nutrition profile modal -->
 <div class="modal-bg" id="nutProfileModalBg">
   <div class="modal">
-    <h3>Nutrition profile</h3>
+    <h3>Profil nutrition</h3>
     <div class="modal-section">
-      <h4>Body</h4>
+      <h4>Poids actuel</h4>
       <div class="field-row">
-        <div class="field"><label>Weight (kg)</label><input type="number" id="nutProfWeight" step="0.5" min="30" max="300" placeholder="70"></div>
-        <div class="field"><label>Height (cm)</label><input type="number" id="nutProfHeight" step="1" min="100" max="250" placeholder="170"></div>
+        <div class="field"><label>Poids actuel (kg)</label><input type="number" id="nutProfWeight" step="0.1" min="30" max="300" inputmode="decimal" placeholder="—"></div>
+        <div class="field"><label>Dernière mise à jour</label><div id="nutProfWeightDate" style="font-size:13px;color:var(--text-secondary);padding:11px 0">—</div></div>
       </div>
+      <div style="font-size:11px;color:var(--text-tertiary);margin:-4px 0 8px;line-height:1.45">Modifier le poids enregistre une pesée datée d’aujourd’hui et recalcule la cible.</div>
+      <svg class="nut-wt-svg" id="nutProfWtSvg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Historique des pesées"></svg>
+      <details class="nut-wt-hist"><summary>Historique des pesées ▾</summary><div id="nutProfWtHist"></div></details>
+    </div>
+    <div class="modal-section">
+      <h4>Corps</h4>
       <div class="field-row">
-        <div class="field"><label>Age</label><input type="number" id="nutProfAge" min="13" max="100" placeholder="30"></div>
-        <div class="field"><label>Sex</label>
-          <div class="seg" id="nutProfSex">
-            <button data-v="male">Male</button>
-            <button data-v="female">Female</button>
-            <button data-v="other">Other</button>
-          </div>
+        <div class="field"><label>Taille (cm)</label><input type="number" id="nutProfHeight" step="1" min="100" max="250" placeholder="—"></div>
+        <div class="field"><label>Âge</label><input type="number" id="nutProfAge" min="13" max="100" placeholder="—"></div>
+      </div>
+      <div class="field"><label>Sexe</label>
+        <div class="seg" id="nutProfSex">
+          <button data-v="male">Homme</button>
+          <button data-v="female">Femme</button>
+          <button data-v="other">Autre</button>
         </div>
       </div>
     </div>
     <div class="modal-section">
-      <h4>Activity level</h4>
+      <h4>Niveau d’activité</h4>
       <div class="field">
-        <select id="nutProfActivity" class="field input" style="background:rgba(0,0,0,0.28);border:1px solid var(--border);color:var(--text-primary);font-family:inherit;font-size:14px;padding:10px 12px;border-radius:10px;outline:none;width:100%">
-          <option value="sedentary">Sedentary (desk job, no exercise)</option>
-          <option value="light">Light (1–3 days/week)</option>
-          <option value="moderate" selected>Moderate (3–5 days/week)</option>
-          <option value="active">Active (6–7 days/week)</option>
-          <option value="very_active">Very active (2× / day)</option>
+        <select id="nutProfActivity" class="field input" style="background:rgba(0,0,0,0.28);border:1px solid var(--border);color:var(--text-primary);font-family:inherit;font-size:16px;padding:10px 12px;border-radius:10px;outline:none;width:100%">
+          <option value="sedentary">Sédentaire (bureau, pas de sport)</option>
+          <option value="light">Léger (1–3 j/sem)</option>
+          <option value="moderate" selected>Modéré (3–5 j/sem)</option>
+          <option value="active">Actif (6–7 j/sem)</option>
+          <option value="very_active">Très actif (2× / jour)</option>
         </select>
       </div>
     </div>
     <div class="modal-section">
-      <h4>Goal</h4>
+      <h4>Objectif</h4>
       <div class="seg" id="nutProfGoal">
-        <button data-v="lose">Lose −500</button>
-        <button data-v="maintain">Maintain</button>
-        <button data-v="gain">Gain +300</button>
+        <button data-v="lose">Perte −500</button>
+        <button data-v="maintain">Maintien</button>
+        <button data-v="gain">Prise +300</button>
       </div>
-      <div style="font-size:11px;color:var(--text-tertiary);margin-top:8px;line-height:1.5">Adjustment in kcal/day vs your TDEE. Gym activity adds a bonus on top.</div>
+      <div style="font-size:11px;color:var(--text-tertiary);margin-top:8px;line-height:1.5">Ajustement en kcal/jour par rapport à ta dépense (TDEE). Chaque dimanche, la cible s’adapte à ta perte réelle (±150 kcal). Le sport du jour ajoute un bonus.</div>
     </div>
     <div class="modal-section">
-      <h4>Macro overrides <span style="font-weight:500;opacity:0.6">(optional)</span></h4>
+      <h4>Macros</h4>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">Protéines : <b>200 g/jour</b> (fixe).</div>
       <div class="field-row">
-        <div class="field"><label>Protein (g/day)</label><input type="number" id="nutProfProtein" placeholder="auto" min="0" max="500"></div>
-        <div class="field"><label>Carbs (g/day)</label><input type="number" id="nutProfCarbs" placeholder="auto" min="0" max="1000"></div>
+        <div class="field"><label>Glucides (g/jour)</label><input type="number" id="nutProfCarbs" placeholder="auto" min="0" max="1000"></div>
+        <div class="field"><label>Lipides (g/jour)</label><input type="number" id="nutProfFat" placeholder="auto" min="0" max="500"></div>
       </div>
-      <div class="field" style="max-width:50%"><label>Fat (g/day)</label><input type="number" id="nutProfFat" placeholder="auto" min="0" max="500"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn-secondary" id="nutProfCancel">Cancel</button>
-      <button class="btn-primary" id="nutProfSave">Save</button>
+      <button class="btn-secondary" id="nutProfCancel">Annuler</button>
+      <button class="btn-primary" id="nutProfSave" disabled>Enregistrer</button>
     </div>
   </div>
 </div>
@@ -780,20 +913,48 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
 <!-- Add custom food modal -->
 <div class="modal-bg" id="nutCustomFoodModalBg">
   <div class="modal">
-    <h3>Add custom food</h3>
-    <div class="field"><label>Name</label><input type="text" id="nutCfName" placeholder="e.g. Homemade granola" autocomplete="off"></div>
+    <h3>Nouvel aliment</h3>
+    <div class="field"><label>Nom</label><input type="text" id="nutCfName" placeholder="ex. Coca Zéro" autocomplete="off"></div>
     <div class="field-row">
-      <div class="field"><label>Calories / 100g</label><input type="number" id="nutCfKcal" placeholder="0" min="0" step="0.1"></div>
-      <div class="field"><label>Protein (g / 100g)</label><input type="number" id="nutCfProtein" placeholder="0" min="0" step="0.1"></div>
+      <div class="field"><label>Calories / 100 g</label><input type="number" id="nutCfKcal" placeholder="0" min="0" step="0.1"></div>
+      <div class="field"><label>Protéines (g / 100 g)</label><input type="number" id="nutCfProtein" placeholder="0" min="0" step="0.1"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>Carbs (g / 100g)</label><input type="number" id="nutCfCarbs" placeholder="0" min="0" step="0.1"></div>
-      <div class="field"><label>Fat (g / 100g)</label><input type="number" id="nutCfFat" placeholder="0" min="0" step="0.1"></div>
+      <div class="field"><label>Glucides (g / 100 g)</label><input type="number" id="nutCfCarbs" placeholder="0" min="0" step="0.1"></div>
+      <div class="field"><label>Lipides (g / 100 g)</label><input type="number" id="nutCfFat" placeholder="0" min="0" step="0.1"></div>
     </div>
-    <div class="field" style="max-width:50%"><label>Default portion (g)</label><input type="number" id="nutCfPortion" value="100" min="1" step="5"></div>
+    <div class="field" style="max-width:50%"><label>Portion par défaut (g/ml)</label><input type="number" id="nutCfPortion" value="100" min="1" step="5"></div>
+    <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px">0 kcal accepté (boissons zéro, café, thé…).</div>
     <div class="modal-actions">
-      <button class="btn-secondary" id="nutCfCancel">Cancel</button>
-      <button class="btn-primary" id="nutCfSave">Save food</button>
+      <button class="btn-secondary" id="nutCfCancel">Annuler</button>
+      <button class="btn-primary" id="nutCfSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ajout rapide (favoris / récents) -->
+<div class="modal-bg" id="nutQaBg">
+  <div class="modal">
+    <div class="nut-qa-head">
+      <h3 id="nutQaName">—</h3>
+      <button class="nut-star" id="nutQaStar" aria-label="Favori">☆</button>
+    </div>
+    <div class="nut-qa-meta" id="nutQaMeta"></div>
+    <div class="field"><label>Repas</label>
+      <div class="seg" id="nutQaMeal">
+        <button data-v="breakfast">Déj.</button>
+        <button data-v="lunch">Dîner</button>
+        <button data-v="dinner">Souper</button>
+        <button data-v="snacks">Collation</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Portion (g / ml)</label><input type="number" id="nutQaPortion" min="1" step="5" inputmode="decimal"></div>
+      <div class="nut-qa-kcal" id="nutQaKcal">0 <small>kcal</small></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="nutQaCancel">Annuler</button>
+      <button class="btn-primary" id="nutQaAdd">Ajouter</button>
     </div>
   </div>
 </div>
@@ -804,6 +965,7 @@ import { initUserMenu } from './js/user-menu.js';
 import * as StackData from './js/stack-data.js';
 import * as WaterData from './js/water-data.js';
 import * as NutData from './js/nutrition-data.js';
+import * as TZ from './js/tz.js';
 
 await requireAuth();
 await initUserMenu();
@@ -811,6 +973,7 @@ await initUserMenu();
 // ── TAB SYSTEM ────────────────────────────────────────────────
 let _waterInited = false;
 let _nutInited = false;
+let _wkInited = false;
 
 function switchTab(name, animate) {
   localStorage.setItem('intake:active_tab', name);
@@ -825,22 +988,21 @@ function switchTab(name, animate) {
   });
   if (name === 'water' && !_waterInited) { _waterInited = true; initWaterTab().catch(console.error); }
   if (name === 'nutrition' && !_nutInited) { _nutInited = true; initNutritionTab().catch(console.error); }
+  if (name === 'semaine') { if (!_wkInited) { _wkInited = true; } initWeekTab().catch(console.error); }
 }
 document.querySelectorAll('.intake-tab').forEach(btn => btn.addEventListener('click', () => {
   window.haptic && window.haptic('light');
   switchTab(btn.dataset.tab, true);
 }));
-const _savedTab = localStorage.getItem('intake:active_tab') || 'stack';
-switchTab(_savedTab);
 
 // ════════════════════════════════════════════════════════════
 // STACK TAB
 // ════════════════════════════════════════════════════════════
 
 function getActiveDate() {
-  const now = new Date();
-  if (now.getHours() < 6) now.setDate(now.getDate() - 1);
-  return now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  // Fuseau America/Toronto — la journée « stack » bascule à 6 h
+  const today = TZ.todayStr();
+  return TZ.nowParts().hour < 6 ? TZ.addDays(today, -1) : today;
 }
 
 const STACK_DEFAULTS = [
@@ -914,7 +1076,7 @@ async function renderStack() {
 
   const groupsEl = document.getElementById('stackGroups');
   groupsEl.innerHTML = '';
-  const nowHour = new Date().getHours() + new Date().getMinutes()/60;
+  const nowHour = TZ.nowHour();
 
   STACK_WINDOWS.forEach(win => {
     const winItems = _sItems.filter(i => (i.intake_window||'anytime') === win.key);
@@ -950,7 +1112,7 @@ async function renderStack() {
 
 let _tickIdx=0, _tickInterval=null, _tickIssues=[];
 function getStackIssues() {
-  const nowHour = new Date().getHours() + new Date().getMinutes()/60;
+  const nowHour = TZ.nowHour();
   const missed=[], low=[];
   _sItems.forEach(item => {
     const win = STACK_WINDOWS.find(w => w.key===(item.intake_window||'anytime'));
@@ -1117,7 +1279,7 @@ function wSave() {
   }).catch(console.error);
 }
 
-function wDk(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function wDk(d) { return TZ.dateStr(d); } // jour à Toronto
 function wToday() { return wDk(new Date()); }
 function wCount() { return wState.logs[wToday()]||0; }
 function wSetCount(n) { const k=wToday(); const c=Math.max(0,n); if(c===0) delete wState.logs[k]; else wState.logs[k]=c; WaterData.setLogCount(k,c).catch(console.error); }
@@ -1268,56 +1430,116 @@ async function initWaterTab() {
 // ════════════════════════════════════════════════════════════
 // NUTRITION TAB
 // ════════════════════════════════════════════════════════════
+// Toutes les dates « jour » sont en America/Toronto (js/tz.js).
 
 let _nutProfile = null;
-let _nutTargets = { calories: 2000, protein_g: 150, carbs_g: 250, fat_g: 67, breakdown: null };
+let _nutProfileState = 'loading';   // 'loading' | 'ready' | 'error'  (bug profil : on n'enregistre que si 'ready')
+let _nutTargets = NutData.computeDailyTargets(null);
 let _nutLogs = [];
-let _nutDate = nutTodayStr();
+let _nutDate = TZ.todayStr();
+let _nutWeighIns = [];
+let _nutFavs = [];
+let _nutFavIds = new Set();
+let _nutRecents = [];
 let _nutPickerFood = null;
 let _nutPickerMeal = null;
 let _nutProfSexVal = 'male';
 let _nutProfGoalVal = 'maintain';
+let _actGymKcal = 0, _actRunKcal = 0, _actSwimKcal = 0;
 
-function nutTodayStr() { return new Date().toISOString().slice(0, 10); }
+function nutTodayStr() { return TZ.todayStr(); }
 function nutEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nutR(n, d=0) { return Number(n||0).toFixed(d); }
+function nutKg(n, d=1) { return n == null ? '—' : Number(n).toFixed(d).replace('.', ','); }
+function nutInt(n) { return n == null ? '—' : Math.round(n).toLocaleString('fr-CA'); }
 
-function nutFmtDate(str) {
-  const d = new Date(str + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
-}
+function nutFmtDate(str) { return TZ.fmtFr(str, { weekday:'short', day:'numeric', month:'short' }); }
 function nutDateLabel(str) {
   const today = nutTodayStr();
-  const yd = new Date(today); yd.setDate(yd.getDate()-1);
-  if (str === today) return 'Today · ' + nutFmtDate(str);
-  if (str === yd.toISOString().slice(0,10)) return 'Yesterday · ' + nutFmtDate(str);
+  if (str === today) return 'Aujourd’hui · ' + nutFmtDate(str);
+  if (str === TZ.addDays(today, -1)) return 'Hier · ' + nutFmtDate(str);
   return nutFmtDate(str);
+}
+function nutAgo(dateStr) {
+  const d = TZ.diffDays(dateStr, nutTodayStr());
+  if (d <= 0) return 'aujourd’hui';
+  if (d === 1) return 'hier';
+  return 'il y a ' + d + ' j';
+}
+function nutDefaultMeal() {
+  const h = TZ.nowHour();
+  if (h < 11) return 'breakfast';
+  if (h < 15) return 'lunch';
+  if (h >= 17 && h < 21.5) return 'dinner';
+  return 'snacks';
+}
+function nutToast(msg) {
+  let t = document.getElementById('nutToast');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'nutToast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:90vw;text-align:center;transition:opacity .25s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 2600);
 }
 
 // ── Date navigation ──
 document.getElementById('nutPrevDay').addEventListener('click', () => {
-  const d = new Date(_nutDate); d.setDate(d.getDate()-1);
-  _nutDate = d.toISOString().slice(0,10);
+  _nutDate = TZ.addDays(_nutDate, -1);
   nutRefreshDate(); nutLoad();
 });
 document.getElementById('nutNextDay').addEventListener('click', () => {
-  const d = new Date(_nutDate); d.setDate(d.getDate()+1);
-  _nutDate = d.toISOString().slice(0,10);
+  if (_nutDate >= nutTodayStr()) return;
+  _nutDate = TZ.addDays(_nutDate, 1);
   nutRefreshDate(); nutLoad();
 });
 function nutRefreshDate() {
   document.getElementById('nutDateLabel').textContent = nutDateLabel(_nutDate);
   document.getElementById('nutNextDay').disabled = _nutDate >= nutTodayStr();
 }
+// Si l'onglet reste ouvert après minuit (heure de Montréal), on suit le nouveau jour.
+let _nutLastToday = nutTodayStr();
+setInterval(() => {
+  const t = nutTodayStr();
+  if (t !== _nutLastToday) {
+    const wasToday = _nutDate === _nutLastToday;
+    _nutLastToday = t;
+    if (wasToday && _nutInited) { _nutDate = t; nutRefreshDate(); nutLoad(); }
+  }
+}, 60000);
+
+// ── État du profil (chargement / erreur / prêt) ──
+function nutSetProfileState(state, err) {
+  _nutProfileState = state;
+  const box = document.getElementById('nutProfileState');
+  document.getElementById('nutProfileBtn').disabled = state !== 'ready';
+  document.getElementById('nutProfSave').disabled = state !== 'ready';
+  document.getElementById('nutWtSave').disabled = state !== 'ready';
+  document.querySelector('.nut-ring-card').classList.toggle('is-loading', state !== 'ready');
+  box.classList.toggle('error', state === 'error');
+  if (state === 'loading') {
+    box.hidden = false;
+    box.innerHTML = '<span class="nut-spinner"></span><span>Chargement du profil… (modification bloquée)</span>';
+  } else if (state === 'error') {
+    box.hidden = false;
+    box.innerHTML = '<span>Profil non chargé — rien n’a été modifié.' + (err && err.message ? ' (' + nutEsc(err.message) + ')' : '') + '</span><button id="nutRetry">Réessayer</button>';
+    box.querySelector('#nutRetry').addEventListener('click', () => nutLoadProfile());
+  } else {
+    box.hidden = true;
+    box.innerHTML = '';
+  }
+}
 
 // ── Init ──
 async function initNutritionTab() {
   nutRefreshDate();
-  _nutProfile = await NutData.loadProfile();
-  if (!_nutProfile) { nutOpenProfileModal(true); }
-  else { _nutTargets = NutData.computeDailyTargets(_nutProfile, 0); }
+  document.getElementById('nutWtDate').value = nutTodayStr();
+  document.getElementById('nutWtDate').max = nutTodayStr();
+  nutRenderAll();
+  await nutLoadProfile();
   await nutLoad();
-  nutLoadFavs();
+  nutLoadFoodShortcuts();
   nutLoadWeekly();
   NutData.subscribeNutrition(async () => {
     _nutLogs = await NutData.loadDailyLogs(_nutDate);
@@ -1326,45 +1548,71 @@ async function initNutritionTab() {
   });
 }
 
-let _actGymKcal = 0, _actRunKcal = 0;
+async function nutLoadProfile() {
+  nutSetProfileState('loading');
+  try {
+    const [profile, weighIns] = await Promise.all([
+      NutData.loadProfile(),
+      NutData.loadWeighIns(180).catch(e => { console.warn('weigh-ins', e); return []; }),
+    ]);
+    _nutWeighIns = weighIns;
+    let p = profile;
+    // Une pesée plus récente que la dernière mise à jour du profil → elle devient le poids actuel.
+    const last = weighIns[weighIns.length - 1];
+    if (p && last && p.weight_updated_at && last.date > p.weight_updated_at) {
+      await NutData.syncProfileWeight();
+      p = await NutData.loadProfile();
+    }
+    // Cible adaptative : traite les dimanches non encore calculés.
+    if (p && NutData.isProfileComplete(p)) p = await NutData.runWeeklyAdaptiveCheck(p, weighIns);
+    _nutProfile = p;
+    nutSetProfileState('ready');
+    document.getElementById('nutLegacyBanner').hidden = !(p && !('calorie_adjust_kcal' in p)) && !NutData.isLegacySchema();
+    nutRecomputeTargets();
+    nutRenderWeight();
+    if (!p) nutOpenProfileModal(true);
+    else if (!NutData.isProfileComplete(p)) nutOpenProfileModal(false);
+  } catch (e) {
+    console.error('loadProfile failed', e);
+    _nutProfile = null;
+    nutSetProfileState('error', e);
+    nutRecomputeTargets();
+  }
+}
 
 async function nutLoad() {
-  _nutLogs = await NutData.loadDailyLogs(_nutDate);
+  const dateAtCall = _nutDate;
+  const logs = await NutData.loadDailyLogs(dateAtCall);
+  if (dateAtCall !== _nutDate) return; // navigation rapide : on ignore une réponse périmée
+  _nutLogs = logs;
 
-  _actGymKcal = 0;
-  _actRunKcal = 0;
-
+  _actGymKcal = 0; _actRunKcal = 0; _actSwimKcal = 0;
+  const sb = window.__supabase;
   try {
-    // Gym workout calories (new workout player)
-    const { data: wl } = await window.__supabase
-      .from('workout_logs')
-      .select('calories_burned')
-      .eq('date', _nutDate);
+    const { data: wl } = await sb.from('workout_logs').select('calories_burned').eq('date', dateAtCall);
     if (wl) wl.forEach(r => { _actGymKcal += r.calories_burned || 0; });
-
-    // Legacy gym: exercise_logs sets × 50 kcal (pre-workout-player data)
     if (_actGymKcal === 0) {
-      const { data: el } = await window.__supabase
-        .from('exercise_logs')
-        .select('sets')
-        .eq('date', _nutDate);
-      if (el) el.forEach(r => { _actGymKcal += (r.sets || 0) * 50; });
+      const { data: el } = await sb.from('exercise_logs').select('sets').eq('date', dateAtCall);
+      if (el) el.forEach(r => { _actGymKcal += (Array.isArray(r.sets) ? r.sets.length : (r.sets || 0)) * 50; });
     }
-
-    // Running calories
-    const nextDay = new Date(_nutDate);
-    nextDay.setDate(nextDay.getDate() + 1);
-    const nextDayStr = nextDay.toISOString().slice(0, 10);
-    const { data: rl } = await window.__supabase
-      .from('running_sessions')
-      .select('calories_burned')
-      .gte('started_at', _nutDate)
-      .lt('started_at', nextDayStr);
+  } catch {}
+  try {
+    const { data: rl } = await sb.from('running_sessions').select('calories_burned').eq('started_at', dateAtCall);
     if (rl) rl.forEach(r => { _actRunKcal += r.calories_burned || 0; });
   } catch {}
+  try {
+    const { data: sl, error } = await sb.from('swim_sessions').select('calories_burned').eq('date', dateAtCall);
+    if (!error && sl) sl.forEach(r => { _actSwimKcal += r.calories_burned || 0; });
+  } catch {}
 
-  if (_nutProfile) _nutTargets = NutData.computeDailyTargets(_nutProfile, _actGymKcal + _actRunKcal);
-  nutRenderAll();
+  if (dateAtCall !== _nutDate) return;
+  nutRecomputeTargets();
+  nutRenderMeals();
+}
+
+function nutRecomputeTargets() {
+  _nutTargets = NutData.computeDailyTargets(_nutProfile, _actGymKcal + _actRunKcal + _actSwimKcal);
+  nutRenderRing();
 }
 
 function nutTotals() {
@@ -1379,6 +1627,9 @@ function nutTotals() {
 
 // ── Ring + macros ──
 const NUT_C = 314; // 2π×50, matches SVG stroke-dasharray
+const NUT_ACT_LABEL = { sedentary:'sédentaire', light:'léger', moderate:'modéré', active:'actif', very_active:'très actif' };
+const NUT_GOAL_LABEL = { lose:'perte', maintain:'maintien', gain:'prise' };
+const NUT_SEX_LABEL = { male:'homme', female:'femme', other:'autre' };
 
 function nutRenderAll() { nutRenderRing(); nutRenderMeals(); }
 
@@ -1386,8 +1637,9 @@ function nutRenderRing() {
   const t = nutTotals();
   const target = _nutTargets.calories;
   const consumed = Math.round(t.calories);
-  const remaining = target - consumed;
-  const pct = target > 0 ? consumed / target : 0;
+  const ready = _nutProfileState === 'ready' && target != null;
+  const remaining = ready ? target - consumed : null;
+  const pct = ready && target > 0 ? consumed / target : 0;
 
   const ringColor = pct > 1.05 ? 'var(--bad)' : pct > 0.9 ? 'var(--warn)' : 'var(--accent-gold)';
   const fill = document.getElementById('nutRingFill');
@@ -1395,39 +1647,84 @@ function nutRenderRing() {
   fill.setAttribute('stroke', ringColor);
 
   document.getElementById('nutRingKcal').textContent = consumed;
-  document.getElementById('nutStatTarget').textContent = target;
+  // Jamais de « 2000 » par défaut : tant que le profil n'est pas chargé, on affiche —
+  document.getElementById('nutStatTarget').textContent = ready ? nutInt(target) : '—';
 
   const remEl = document.getElementById('nutStatRemaining');
-  remEl.textContent = Math.abs(remaining);
-  remEl.className = 'nut-ring-stat-val ' + (remaining < 0 ? 'bad' : remaining < 200 ? 'warn' : 'good');
+  document.getElementById('nutStatRemainingLabel').textContent = remaining != null && remaining < 0 ? 'Dépassé' : 'Restant';
+  remEl.textContent = remaining == null ? '—' : nutInt(Math.abs(remaining));
+  remEl.className = 'nut-ring-stat-val ' + (remaining == null ? '' : remaining < 0 ? 'bad' : remaining < 200 ? 'warn' : 'good');
 
-  const pPct = _nutTargets.protein_g > 0 ? Math.min(100, (t.protein_g/_nutTargets.protein_g)*100) : 0;
-  const cPct = _nutTargets.carbs_g   > 0 ? Math.min(100, (t.carbs_g/_nutTargets.carbs_g)*100)   : 0;
-  const fPct = _nutTargets.fat_g     > 0 ? Math.min(100, (t.fat_g/_nutTargets.fat_g)*100)       : 0;
-  document.getElementById('nutMacroProtein').textContent = nutR(t.protein_g) + ' g';
-  document.getElementById('nutMacroCarbs').textContent   = nutR(t.carbs_g)   + ' g';
-  document.getElementById('nutMacroFat').textContent     = nutR(t.fat_g)     + ' g';
+  const tg = _nutTargets;
+  const pPct = tg.protein_g > 0 ? Math.min(100, (t.protein_g/tg.protein_g)*100) : 0;
+  const cPct = tg.carbs_g   > 0 ? Math.min(100, (t.carbs_g/tg.carbs_g)*100)   : 0;
+  const fPct = tg.fat_g     > 0 ? Math.min(100, (t.fat_g/tg.fat_g)*100)       : 0;
+  document.getElementById('nutMacroProtein').textContent = nutR(t.protein_g) + ' / ' + (tg.protein_g || '—') + ' g';
+  document.getElementById('nutMacroCarbs').textContent   = nutR(t.carbs_g)   + ' / ' + (ready ? tg.carbs_g : '—') + ' g';
+  document.getElementById('nutMacroFat').textContent     = nutR(t.fat_g)     + ' / ' + (ready ? tg.fat_g : '—') + ' g';
   document.getElementById('nutBarProtein').style.width = pPct + '%';
   document.getElementById('nutBarCarbs').style.width   = cPct + '%';
   document.getElementById('nutBarFat').style.width     = fPct + '%';
 
+  nutRenderAdaptLine();
+  nutRenderBreakdown();
+}
+
+function nutLastAdaptStep() {
+  const h = _nutProfile && Array.isArray(_nutProfile.adaptive_history) ? _nutProfile.adaptive_history : [];
+  return h.length ? h[h.length - 1] : null;
+}
+
+function nutRenderAdaptLine() {
+  const el = document.getElementById('nutAdaptLine');
+  if (!_nutProfile || _nutProfileState !== 'ready' || !('calorie_adjust_kcal' in _nutProfile)) { el.innerHTML = ''; return; }
+  const adj = Number(_nutProfile.calorie_adjust_kcal) || 0;
+  const step = nutLastAdaptStep();
+  const nextSun = TZ.addDays(NutData.lastSundayStr(), 7);
+  let txt = `<b>Cible adaptative</b> : ${adj >= 0 ? '+' : '−'}${Math.abs(adj)} kcal cumulés`;
+  if (step) txt += ` · dimanche dernier : ${step.delta > 0 ? '+150' : step.delta < 0 ? '−150' : 'inchangé'}`;
+  txt += ` · prochain calcul ${TZ.fmtFr(nextSun, { weekday:'long', day:'numeric', month:'long' })}`;
+  el.innerHTML = txt;
+}
+
+function nutRenderBreakdown() {
+  const body = document.getElementById('nutBreakdownBody');
   const bd = _nutTargets.breakdown;
-  if (bd) {
-    let h = `
-      <div class="nut-bd-row"><span class="nut-bd-label">BMR (${_nutProfile?.sex||'—'})</span><span class="nut-bd-val">${bd.bmr} kcal</span></div>
-      <div class="nut-bd-row"><span class="nut-bd-label">TDEE × activity multiplier</span><span class="nut-bd-val">${bd.tdee} kcal</span></div>
-      <div class="nut-bd-row"><span class="nut-bd-label">Goal (${_nutProfile?.goal||'—'})</span><span class="nut-bd-val">${bd.goalAdj>=0?'+':''}${bd.goalAdj} kcal</span></div>`;
-    if (_actGymKcal > 0) {
-      const gymBonus = _nutProfile?.goal === 'lose' ? Math.round(_actGymKcal * 0.5) : _actGymKcal;
-      h += `<div class="nut-bd-row"><span class="nut-bd-label">Gym (today${_nutProfile?.goal==='lose'?' ×50%':''})</span><span class="nut-bd-val">+${gymBonus} kcal</span></div>`;
-    }
-    if (_actRunKcal > 0) {
-      const runBonus = _nutProfile?.goal === 'lose' ? Math.round(_actRunKcal * 0.5) : _actRunKcal;
-      h += `<div class="nut-bd-row"><span class="nut-bd-label">Running (today${_nutProfile?.goal==='lose'?' ×50%':''})</span><span class="nut-bd-val">+${runBonus} kcal</span></div>`;
-    }
-    h += `<div class="nut-bd-row total"><span class="nut-bd-label">Daily target</span><span class="nut-bd-val">${_nutTargets.calories} kcal</span></div>`;
-    document.getElementById('nutBreakdownBody').innerHTML = h;
+  const p = _nutProfile;
+  if (!bd || !p) {
+    body.innerHTML = `<div class="nut-bd-note">${_nutProfileState === 'ready' ? 'Complète ton profil (poids, taille, âge) pour calculer ta cible.' : 'En attente du profil…'}</div>`;
+    return;
   }
+  const sexK = p.sex === 'male' ? '+ 5' : '− 161';
+  const row = (l, v, cls='') => `<div class="nut-bd-row ${cls}"><span class="nut-bd-label">${l}</span><span class="nut-bd-val">${v}</span></div>`;
+  const sign = n => (n >= 0 ? '+' : '−') + nutInt(Math.abs(n));
+  let h = '';
+  h += `<div class="nut-bd-sub">1 · Métabolisme de base</div>`;
+  h += row(`BMR Mifflin-St Jeor (${NUT_SEX_LABEL[p.sex] || '—'})`, nutInt(bd.bmr) + ' kcal');
+  h += `<div class="nut-bd-note">10 × ${nutKg(p.weight_kg)} kg + 6,25 × ${p.height_cm} cm − 5 × ${p.age} ans ${sexK}. Poids mis à jour ${p.weight_updated_at ? nutAgo(p.weight_updated_at) : '(date inconnue)'} → la cible suit chaque nouvelle pesée.</div>`;
+  h += row(`× activité ${NUT_ACT_LABEL[p.activity_level] || ''} (${String(bd.multiplier).replace('.', ',')})`, nutInt(bd.tdee) + ' kcal');
+  h += `<div class="nut-bd-sub">2 · Objectif & adaptation</div>`;
+  h += row(`Objectif ${NUT_GOAL_LABEL[p.goal] || '—'}`, sign(bd.goalAdj) + ' kcal');
+  if ('calorie_adjust_kcal' in p) {
+    h += row('Ajustement adaptatif cumulé', sign(bd.adaptAdj) + ' kcal');
+    const hist = Array.isArray(p.adaptive_history) ? p.adaptive_history.slice(-4).reverse() : [];
+    if (hist.length) {
+      hist.forEach(s => {
+        h += `<div class="nut-bd-note"><b>${TZ.fmtFr(s.week_end, { day:'numeric', month:'short' })}</b> (${s.delta > 0 ? '+150' : s.delta < 0 ? '−150' : '±0'} kcal) — ${nutEsc(NutData.explainAdaptiveStep(s))}</div>`;
+      });
+    } else {
+      h += `<div class="nut-bd-note">Premier calcul dimanche, à partir de la moyenne de tes pesées sur 7 jours. Règle : perte &gt; 1 kg/sem → +150 kcal ; perte &lt; 0,3 kg/sem → −150 kcal ; sinon inchangé.</div>`;
+    }
+  }
+  h += `<div class="nut-bd-sub">3 · Sport du jour</div>`;
+  const lose = p.goal === 'lose';
+  const actRow = (label, kcal) => { if (kcal > 0) h += row(`${label}${lose ? ' (×50 %)' : ''}`, '+' + nutInt(lose ? Math.round(kcal*0.5) : kcal) + ' kcal'); };
+  actRow('Musculation', _actGymKcal); actRow('Course', _actRunKcal); actRow('Natation', _actSwimKcal);
+  if (!(_actGymKcal + _actRunKcal + _actSwimKcal)) h += `<div class="nut-bd-note">Aucune séance enregistrée ce jour.</div>`;
+  if (bd.floored) h += `<div class="nut-bd-note">Plancher de sécurité appliqué : ${NutData.KCAL_FLOOR} kcal minimum.</div>`;
+  h += row('Cible du jour', nutInt(_nutTargets.calories) + ' kcal', 'total');
+  h += `<div class="nut-bd-note" style="margin-top:8px">Protéines fixes <b>${_nutTargets.protein_g} g</b> (${_nutTargets.protein_g*4} kcal) · lipides ${p.fat_target_g ? 'perso' : '25 %'} = ${_nutTargets.fat_g} g · glucides ${p.carbs_target_g ? 'perso' : '= le reste'} = ${_nutTargets.carbs_g} g.</div>`;
+  body.innerHTML = h;
 }
 
 // ── Breakdown toggle ──
@@ -1435,12 +1732,117 @@ document.getElementById('nutBreakdownToggle').addEventListener('click', () => {
   document.getElementById('nutBreakdownBody').classList.toggle('show');
 });
 
+// ── Poids : mini-graphique + pesées ──
+function nutWeightSvg(svgEl, weighIns, goalKg) {
+  if (!svgEl) return;
+  const pts = weighIns.slice(-60);
+  if (pts.length < 1) { svgEl.innerHTML = ''; svgEl.style.display = 'none'; return; }
+  svgEl.style.display = '';
+  const W = 300, H = 70, padX = 4, padY = 8;
+  const ys = pts.map(p => p.kg);
+  let min = Math.min(...ys), max = Math.max(...ys);
+  const showGoal = goalKg && goalKg >= min - 3 && goalKg <= max + 3;
+  if (showGoal) { min = Math.min(min, goalKg); max = Math.max(max, goalKg); }
+  if (max - min < 1) { min -= 0.5; max += 0.5; }
+  const first = pts[0].date, span = Math.max(1, TZ.diffDays(first, pts[pts.length-1].date));
+  const x = d => padX + (TZ.diffDays(first, d) / span) * (W - padX*2);
+  const y = v => padY + (1 - (v - min) / (max - min)) * (H - padY*2);
+  const cs = getComputedStyle(document.documentElement);
+  const gold = cs.getPropertyValue('--accent-gold').trim() || '#d4a853';
+  const border = cs.getPropertyValue('--border').trim() || '#333';
+  const good = cs.getPropertyValue('--good').trim() || '#6ee7b7';
+  let html = '';
+  if (showGoal) html += `<line x1="0" x2="${W}" y1="${y(goalKg).toFixed(1)}" y2="${y(goalKg).toFixed(1)}" stroke="${good}" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity="0.7"/>`;
+  html += `<line x1="0" x2="${W}" y1="${H-1}" y2="${H-1}" stroke="${border}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  if (pts.length > 1) {
+    const line = pts.map(p => `${x(p.date).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+    html += `<polyline points="${line}" fill="none" stroke="${gold}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  pts.forEach((p, i) => {
+    const last = i === pts.length - 1;
+    html += `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="${last ? 3.5 : 2}" fill="${gold}" vector-effect="non-scaling-stroke"><title>${TZ.fmtFr(p.date, {day:'numeric', month:'short'})} : ${nutKg(p.kg)} kg</title></circle>`;
+  });
+  svgEl.innerHTML = html;
+}
+
+function nutWeightHistHtml(weighIns, withDelete) {
+  if (!weighIns.length) return '<div class="nut-wt-empty">Aucune pesée enregistrée.</div>';
+  return weighIns.slice().reverse().slice(0, 30).map(w => `
+    <div class="nut-wt-row">
+      <span class="nut-wt-row-date">${TZ.fmtFr(w.date, { weekday:'short', day:'numeric', month:'short', year:'numeric' })}</span>
+      <span class="nut-wt-row-kg">${nutKg(w.kg)} kg</span>
+      ${withDelete ? `<button class="nut-entry-del" data-wt-del="${w.date}" aria-label="Supprimer">×</button>` : ''}
+    </div>`).join('');
+}
+
+function nutRenderWeight() {
+  const p = _nutProfile;
+  const last = _nutWeighIns[_nutWeighIns.length - 1] || null;
+  const cur = p && p.weight_kg != null ? Number(p.weight_kg) : (last ? last.kg : null);
+  const updated = (p && p.weight_updated_at) || (last && p && last.kg === Number(p.weight_kg) ? last.date : null);
+  document.getElementById('nutWtVal').innerHTML = nutKg(cur) + '<small>kg</small>';
+  const upEl = document.getElementById('nutWtUpdated');
+  upEl.textContent = updated ? 'Mis à jour ' + nutAgo(updated) : (cur != null ? 'Date inconnue' : 'Aucune pesée');
+  upEl.classList.toggle('stale', !!updated && TZ.diffDays(updated, nutTodayStr()) > 7);
+
+  // Variation sur ~7 jours
+  const dEl = document.getElementById('nutWtDelta');
+  dEl.className = 'nut-wt-delta'; dEl.textContent = '';
+  if (last) {
+    const ref = _nutWeighIns.filter(w => w.date <= TZ.addDays(last.date, -7)).pop();
+    if (ref) {
+      const d = last.kg - ref.kg;
+      dEl.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + nutKg(Math.abs(d)) + ' kg / 7 j';
+      dEl.classList.add(d < 0 ? 'down' : d > 0 ? 'up' : '');
+    }
+  }
+  const goal = (p && p.goal_weight_kg) || NutData.DEFAULT_GOAL_WEIGHT_KG;
+  nutWeightSvg(document.getElementById('nutWtSvg'), _nutWeighIns, goal);
+  const hist = document.getElementById('nutWtHist');
+  hist.innerHTML = nutWeightHistHtml(_nutWeighIns, true);
+  hist.querySelectorAll('[data-wt-del]').forEach(btn => btn.addEventListener('click', async () => {
+    if (_nutProfileState !== 'ready') return;
+    if (!confirm('Supprimer la pesée du ' + TZ.fmtFr(btn.dataset.wtDel, { day:'numeric', month:'long' }) + ' ?')) return;
+    try {
+      await NutData.deleteWeighIn(btn.dataset.wtDel);
+      await nutAfterWeightChange();
+    } catch (e) { console.error(e); nutToast('Suppression impossible.'); }
+  }));
+  if (!document.getElementById('nutWtInput').value && cur != null) document.getElementById('nutWtInput').placeholder = nutKg(cur) + ' kg';
+}
+
+async function nutAfterWeightChange() {
+  _nutWeighIns = await NutData.loadWeighIns(180);
+  _nutProfile = await NutData.loadProfile();
+  nutRecomputeTargets();
+  nutRenderWeight();
+}
+
+document.getElementById('nutWtSave').addEventListener('click', async () => {
+  if (_nutProfileState !== 'ready') { nutToast('Profil en cours de chargement…'); return; }
+  const kg = parseFloat(String(document.getElementById('nutWtInput').value).replace(',', '.'));
+  const date = document.getElementById('nutWtDate').value || nutTodayStr();
+  if (!kg || kg < 30 || kg > 300) { nutToast('Entre un poids valide (kg).'); return; }
+  if (date > nutTodayStr()) { nutToast('Date dans le futur.'); return; }
+  const btn = document.getElementById('nutWtSave');
+  btn.disabled = true;
+  try {
+    await NutData.logWeighIn(date, kg);
+    document.getElementById('nutWtInput').value = '';
+    await nutAfterWeightChange();
+    window.haptic && window.haptic('success');
+    nutToast('Pesée enregistrée · cible recalculée : ' + nutInt(_nutTargets.calories) + ' kcal');
+  } catch (e) {
+    console.error(e); nutToast('Erreur : pesée non enregistrée.');
+  } finally { btn.disabled = _nutProfileState !== 'ready'; }
+});
+
 // ── Meal slots ──
 const NUT_MEALS = [
-  { key:'breakfast', icon:'🌅', label:'Breakfast' },
-  { key:'lunch',     icon:'🍽️', label:'Lunch'      },
-  { key:'dinner',    icon:'🍳', label:'Dinner'     },
-  { key:'snacks',    icon:'🍎', label:'Snacks'     },
+  { key:'breakfast', icon:'🌅', label:'Déjeuner' },
+  { key:'lunch',     icon:'🍽️', label:'Dîner'    },
+  { key:'dinner',    icon:'🍳', label:'Souper'   },
+  { key:'snacks',    icon:'🍎', label:'Collations' },
 ];
 
 function nutRenderMeals() {
@@ -1462,10 +1864,10 @@ function nutRenderMeals() {
       <div class="nut-entry">
         <div class="nut-entry-info">
           <div class="nut-entry-name">${nutEsc(e.custom_name||'—')}</div>
-          <div class="nut-entry-meta">${nutR(e.quantity_g)} g · P${nutR(e.protein_g)}g · C${nutR(e.carbs_g)}g · F${nutR(e.fat_g)}g</div>
+          <div class="nut-entry-meta">${nutR(e.quantity_g)} g · P${nutR(e.protein_g)}g · G${nutR(e.carbs_g)}g · L${nutR(e.fat_g)}g</div>
         </div>
         <span class="nut-entry-kcal">${Math.round(e.calories||0)}</span>
-        <button class="nut-entry-del" data-log-id="${e.id}" aria-label="Remove">×</button>
+        <button class="nut-entry-del" data-log-id="${e.id}" aria-label="Supprimer">×</button>
       </div>`).join('');
 
     el.innerHTML = `
@@ -1473,7 +1875,7 @@ function nutRenderMeals() {
         <span class="nut-meal-icon">${mt.icon}</span>
         <div class="nut-meal-info">
           <div class="nut-meal-name">${mt.label}</div>
-          <div class="nut-meal-sub">${entries.length ? Math.round(mKcal)+' kcal · '+entries.length+' item'+(entries.length!==1?'s':'') : 'Nothing logged yet'}</div>
+          <div class="nut-meal-sub">${entries.length ? Math.round(mKcal)+' kcal · '+entries.length+' aliment'+(entries.length!==1?'s':'') : 'Rien pour l’instant'}</div>
         </div>
         <span class="nut-meal-caret">▾</span>
       </div>
@@ -1481,21 +1883,22 @@ function nutRenderMeals() {
         ${entriesHtml}
         <div class="nut-add-panel">
           <button class="nut-add-food-btn" data-meal="${mt.key}">
-            <span style="font-size:17px;line-height:1;margin-right:2px">+</span> Add food
+            <span style="font-size:17px;line-height:1;margin-right:2px">+</span> Ajouter un aliment
           </button>
           <div class="nut-food-picker" id="nutPicker_${mt.key}">
             <div class="nut-food-search-wrap">
-              <input type="text" class="nut-food-search-input" placeholder="Search foods…" data-meal="${mt.key}" autocomplete="off" spellcheck="false">
+              <input type="text" class="nut-food-search-input" placeholder="Rechercher (base locale + Open Food Facts)…" data-meal="${mt.key}" autocomplete="off" spellcheck="false">
               <div class="nut-food-dropdown" id="nutDrop_${mt.key}"></div>
             </div>
-            <div class="nut-portion-row" id="nutPortionRow_${mt.key}" style="display:none">
+            <div class="nut-portion-row with-star" id="nutPortionRow_${mt.key}" style="display:none">
               <div class="nut-portion-preview" id="nutPortionPreview_${mt.key}"><strong>—</strong>0 kcal</div>
-              <input type="number" class="nut-portion-input" id="nutPortionInput_${mt.key}" value="100" min="1" step="5">
+              <input type="number" class="nut-portion-input" id="nutPortionInput_${mt.key}" value="100" min="1" step="5" inputmode="decimal">
               <span class="nut-portion-unit">g</span>
+              <button class="nut-star" id="nutPickStar_${mt.key}" data-meal="${mt.key}" aria-label="Favori">☆</button>
             </div>
             <div class="nut-picker-actions">
-              <button class="nut-picker-cancel" data-meal="${mt.key}">Cancel</button>
-              <button class="nut-picker-confirm" data-meal="${mt.key}" id="nutConfirm_${mt.key}" disabled>Add</button>
+              <button class="nut-picker-cancel" data-meal="${mt.key}">Annuler</button>
+              <button class="nut-picker-confirm" data-meal="${mt.key}" id="nutConfirm_${mt.key}" disabled>Ajouter</button>
             </div>
           </div>
         </div>
@@ -1503,7 +1906,6 @@ function nutRenderMeals() {
     container.appendChild(el);
   });
 
-  // Toggle meal open/close
   container.querySelectorAll('.nut-meal-header').forEach(hdr => {
     hdr.addEventListener('click', e => {
       if (e.target.closest('.nut-add-panel')) return;
@@ -1511,17 +1913,15 @@ function nutRenderMeals() {
     });
   });
 
-  // Delete entry
   container.querySelectorAll('.nut-entry-del').forEach(btn => {
     btn.addEventListener('click', async e => {
       e.stopPropagation();
       await NutData.deleteMealLog(btn.dataset.logId);
       _nutLogs = await NutData.loadDailyLogs(_nutDate);
-      nutRenderAll(); nutLoadFavs(); nutLoadWeekly();
+      nutRenderAll(); nutLoadFoodShortcuts(); nutLoadWeekly();
     });
   });
 
-  // Open food picker
   container.querySelectorAll('.nut-add-food-btn').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1538,14 +1938,12 @@ function nutRenderMeals() {
     });
   });
 
-  // Food search (debounced)
   container.querySelectorAll('.nut-food-search-input').forEach(inp => {
     let _t = null;
     inp.addEventListener('input', () => { clearTimeout(_t); _t = setTimeout(() => nutDoSearch(inp), 220); });
     inp.addEventListener('focus', () => { if (inp.value.trim()) nutDoSearch(inp); });
   });
 
-  // Cancel picker
   container.querySelectorAll('.nut-picker-cancel').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1554,35 +1952,31 @@ function nutRenderMeals() {
     });
   });
 
-  // Confirm add
+  container.querySelectorAll('.nut-star[id^="nutPickStar_"]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      if (!_nutPickerFood || !_nutPickerFood.id) return;
+      await nutToggleFav(_nutPickerFood);
+      nutPaintStar(btn, _nutPickerFood.id);
+    });
+  });
+
   container.querySelectorAll('.nut-picker-confirm').forEach(btn => {
     btn.addEventListener('click', async e => {
       e.stopPropagation();
       if (!_nutPickerFood) return;
       const meal = btn.dataset.meal;
-      const portionInput = document.getElementById('nutPortionInput_' + meal);
-      const portion = parseFloat(portionInput.value) || 100;
-      const f = _nutPickerFood;
-      const factor = portion / 100;
-      await NutData.addMealLog({
-        date: _nutDate, meal_type: meal,
-        food_id: f.id || null,
-        custom_name: f.name,
-        quantity_g: portion,
-        calories:  Math.round((f.calories_per_100g||0) * factor),
-        protein_g: Math.round((f.protein_g||0) * factor * 10) / 10,
-        carbs_g:   Math.round((f.carbs_g||0)   * factor * 10) / 10,
-        fat_g:     Math.round((f.fat_g||0)     * factor * 10) / 10,
-        fiber_g:   Math.round((f.fiber_g||0)   * factor * 10) / 10,
-      });
+      const portion = parseFloat(document.getElementById('nutPortionInput_' + meal).value) || 100;
+      btn.disabled = true;
+      try {
+        await NutData.addMealLog(NutData.mealLogFields(_nutPickerFood, portion, _nutDate, meal));
+      } catch (err) { console.error(err); nutToast('Ajout impossible.'); btn.disabled = false; return; }
       nutResetPicker(meal);
       _nutPickerFood = null; _nutPickerMeal = null;
       _nutLogs = await NutData.loadDailyLogs(_nutDate);
-      nutRenderAll(); nutLoadFavs(); nutLoadWeekly();
+      nutRenderAll(); nutLoadFoodShortcuts(); nutLoadWeekly();
     });
   });
-
-  // Portion input live preview (delegated via oninput, set in nutSelectFood)
 }
 
 function nutResetPicker(meal) {
@@ -1599,37 +1993,55 @@ function nutResetPicker(meal) {
   if (confirm) confirm.disabled = true;
 }
 
+function nutFoodOptHtml(food, tag) {
+  const portion = food.default_portion_g || 100;
+  const portionKcal = Math.round((food.calories_per_100g||0) * portion / 100);
+  const zero = Number(food.calories_per_100g) < 5 ? '<span class="nut-food-tag zero">0 KCAL</span>' : '';
+  const tagHtml = tag === 'off' ? '<span class="nut-food-tag off">OFF</span>'
+    : food.is_custom ? `<span class="nut-food-tag custom">${food.source === 'openfoodfacts' ? 'OFF' : 'PERSO'}</span>` : '';
+  const fav = food.id && _nutFavIds.has(food.id) ? '★ ' : '';
+  return `
+    <div class="nut-food-opt-left">
+      <div class="nut-food-opt-name">${fav}${nutEsc(food.name)}${tagHtml}${zero}</div>
+      <div class="nut-food-opt-meta">${nutR(food.calories_per_100g, food.calories_per_100g < 10 ? 1 : 0)} kcal · P${food.protein_g}g · G${food.carbs_g}g · L${food.fat_g}g / 100 g</div>
+    </div>
+    <span class="nut-food-opt-kcal">${portion} g → ${portionKcal}</span>`;
+}
+
 async function nutDoSearch(inp) {
   const meal = inp.dataset.meal;
   const q = inp.value.trim();
   const drop = document.getElementById('nutDrop_' + meal);
   if (!q) { drop.classList.remove('show'); drop.innerHTML = ''; return; }
 
-  const results = await NutData.loadFoods(q, 8);
+  let results = [];
+  try { results = await NutData.loadFoods(q, 8); } catch (e) { console.error(e); }
+  if (inp.value.trim() !== q) return; // réponse périmée
   drop.innerHTML = '';
 
   if (results.length) {
+    drop.insertAdjacentHTML('beforeend', '<div class="nut-food-section-head">Base locale</div>');
     results.forEach(food => {
-      const portionKcal = Math.round((food.calories_per_100g||0) * (food.default_portion_g||100) / 100);
       const opt = document.createElement('div');
       opt.className = 'nut-food-opt';
-      opt.innerHTML = `
-        <div class="nut-food-opt-left">
-          <div class="nut-food-opt-name">${nutEsc(food.name)}${food.is_custom ? '<span style="margin-left:6px;font-size:9px;color:var(--accent);font-family:var(--font-mono);font-weight:700">CUSTOM</span>' : ''}</div>
-          <div class="nut-food-opt-meta">${food.calories_per_100g} kcal · P${food.protein_g}g · C${food.carbs_g}g · F${food.fat_g}g per 100g</div>
-        </div>
-        <span class="nut-food-opt-kcal">${food.default_portion_g}g → ${portionKcal}</span>`;
+      opt.innerHTML = nutFoodOptHtml(food);
       opt.addEventListener('click', () => nutSelectFood(food, meal));
       drop.appendChild(opt);
     });
   } else {
-    drop.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--text-tertiary)">No results — try a different term.</div>';
+    drop.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--text-tertiary)">Rien dans la base locale.</div>';
   }
 
-  // Add custom food row
+  // Recherche Open Food Facts (au clic : l'API publique limite les recherches/minute)
+  const offRow = document.createElement('div');
+  offRow.className = 'nut-food-custom-row nut-food-off-row';
+  offRow.innerHTML = `<span style="font-size:14px;line-height:1">🌍</span> Chercher « <strong>${nutEsc(q)}</strong> » sur Open Food Facts`;
+  offRow.addEventListener('click', e => { e.stopPropagation(); nutSearchOff(q, meal, offRow); });
+  drop.appendChild(offRow);
+
   const cr = document.createElement('div');
   cr.className = 'nut-food-custom-row';
-  cr.innerHTML = `<span style="font-size:15px;line-height:1">+</span> Add "<strong>${nutEsc(q)}</strong>" as a custom food`;
+  cr.innerHTML = `<span style="font-size:15px;line-height:1">+</span> Créer « <strong>${nutEsc(q)}</strong> » (aliment perso)`;
   cr.addEventListener('click', () => {
     drop.classList.remove('show');
     document.getElementById('nutCfName').value = q;
@@ -1640,15 +2052,48 @@ async function nutDoSearch(inp) {
   drop.classList.add('show');
 }
 
+async function nutSearchOff(q, meal, rowEl) {
+  rowEl.innerHTML = '<span class="nut-spinner"></span> Recherche sur Open Food Facts…';
+  let items = [];
+  try { items = await NutData.searchOpenFoodFacts(q, 10); }
+  catch (e) {
+    console.error(e);
+    rowEl.innerHTML = '⚠️ Open Food Facts ne répond pas — réessaie dans un instant.';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  const head = document.createElement('div');
+  head.className = 'nut-food-section-head';
+  head.textContent = items.length ? `Open Food Facts · ${items.length} résultat${items.length > 1 ? 's' : ''}` : 'Open Food Facts : aucun résultat';
+  frag.appendChild(head);
+  items.forEach(item => {
+    const opt = document.createElement('div');
+    opt.className = 'nut-food-opt';
+    opt.innerHTML = nutFoodOptHtml(item, 'off');
+    opt.addEventListener('click', async e => {
+      e.stopPropagation();
+      opt.style.opacity = '0.5';
+      try {
+        const food = await NutData.importOffFood(item);
+        nutSelectFood(food, meal);
+      } catch (err) { console.error(err); nutToast('Import impossible.'); opt.style.opacity = ''; }
+    });
+    frag.appendChild(opt);
+  });
+  rowEl.replaceWith(frag);
+}
+
 function nutSelectFood(food, meal) {
   _nutPickerFood = food;
   _nutPickerMeal = meal;
   document.getElementById('nutDrop_' + meal).classList.remove('show');
 
   const portionInput = document.getElementById('nutPortionInput_' + meal);
-  portionInput.value = food.default_portion_g || 100;
+  portionInput.value = food.last_qty_g || food.default_portion_g || 100;
   document.getElementById('nutPortionRow_' + meal).style.display = 'grid';
   document.getElementById('nutConfirm_' + meal).disabled = false;
+  const star = document.getElementById('nutPickStar_' + meal);
+  if (star) { star.style.display = food.id ? '' : 'none'; nutPaintStar(star, food.id); }
 
   nutUpdatePreview(meal);
   portionInput.oninput = () => nutUpdatePreview(meal);
@@ -1663,56 +2108,124 @@ function nutUpdatePreview(meal) {
   prev.innerHTML = `<strong>${nutEsc(_nutPickerFood.name)}</strong>${kcal} kcal · ${portion} g`;
 }
 
-// Close dropdowns on outside click
 document.addEventListener('click', e => {
   if (!e.target.closest('.nut-food-search-wrap') && !e.target.closest('.nut-add-food-btn')) {
     document.querySelectorAll('.nut-food-dropdown.show').forEach(d => d.classList.remove('show'));
   }
 });
 
-// ── Quick favorites ──
-async function nutLoadFavs() {
-  const favs = await NutData.getTopUsedFoods(10);
-  const el = document.getElementById('nutFavs');
-  if (!el) return;
-  if (!favs.length) {
-    el.innerHTML = '<span class="nut-favs-empty">Log a few foods to see your top picks here.</span>';
-    return;
-  }
-  el.innerHTML = favs.map(f => {
-    const portKcal = Math.round((f.calories_per_100g||0)*(f.default_portion_g||100)/100);
-    return `<button class="nut-fav-chip" data-food-id="${f.id}">${nutEsc(f.name)}<span class="nut-fav-kcal">${portKcal}</span></button>`;
-  }).join('');
-  el.querySelectorAll('.nut-fav-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const food = favs.find(f => f.id === btn.dataset.foodId);
-      if (!food) return;
-      // Find first open meal, fallback to snacks
-      const openMeal = document.querySelector('.nut-meal.open');
-      const mealKey = openMeal ? openMeal.dataset.meal : 'snacks';
-      if (!openMeal) {
-        const target = document.querySelector(`[data-meal="${mealKey}"].nut-meal`);
-        if (target) target.classList.add('open');
-      }
-      document.querySelectorAll('.nut-food-picker.show').forEach(p => p.classList.remove('show'));
-      const picker = document.getElementById('nutPicker_' + mealKey);
-      if (picker) { picker.classList.add('show'); nutSelectFood(food, mealKey); _nutPickerMeal = mealKey; }
-    });
-  });
+// ── Favoris & récents (ajout en 2 clics) ──
+function nutPaintStar(btn, foodId) {
+  const on = !!foodId && _nutFavIds.has(foodId);
+  btn.textContent = on ? '★' : '☆';
+  btn.classList.toggle('on', on);
 }
+
+async function nutToggleFav(food) {
+  if (!food || !food.id) return;
+  const on = !_nutFavIds.has(food.id);
+  try {
+    await NutData.setFavorite(food.id, on);
+    if (on) { _nutFavIds.add(food.id); _nutFavs.unshift(food); }
+    else { _nutFavIds.delete(food.id); _nutFavs = _nutFavs.filter(f => f.id !== food.id); }
+    nutRenderShortcuts();
+    nutToast(on ? '★ Ajouté aux favoris' : 'Retiré des favoris');
+  } catch (e) {
+    console.error(e);
+    nutToast('Favoris indisponibles (migration Supabase à exécuter).');
+  }
+}
+
+async function nutLoadFoodShortcuts() {
+  const [favs, recents] = await Promise.all([
+    NutData.loadFavoriteFoods().catch(e => { console.warn(e); return []; }),
+    NutData.loadRecentFoods(10).catch(e => { console.warn(e); return []; }),
+  ]);
+  _nutFavs = favs; _nutFavIds = new Set(favs.map(f => f.id));
+  _nutRecents = recents;
+  nutRenderShortcuts();
+  if (NutData.isLegacySchema()) document.getElementById('nutLegacyBanner').hidden = false;
+}
+
+function nutChipHtml(f) {
+  const portion = f.last_qty_g || f.default_portion_g || 100;
+  const kcal = Math.round((f.calories_per_100g||0) * portion / 100);
+  return `<button class="nut-fav-chip${_nutFavIds.has(f.id) ? ' fav' : ''}" data-food-id="${f.id}">${nutEsc(f.name)}<span class="nut-fav-kcal">${kcal}</span></button>`;
+}
+
+function nutRenderShortcuts() {
+  const favEl = document.getElementById('nutFavs');
+  const recEl = document.getElementById('nutRecents');
+  const recentById = Object.fromEntries(_nutRecents.map(r => [r.id, r]));
+  favEl.innerHTML = _nutFavs.length
+    ? _nutFavs.map(f => nutChipHtml(recentById[f.id] || f)).join('')
+    : '<span class="nut-favs-empty">Touche ☆ sur un aliment pour l’ajouter ici.</span>';
+  const recOnly = _nutRecents.filter(r => !_nutFavIds.has(r.id));
+  recEl.innerHTML = recOnly.length
+    ? recOnly.map(nutChipHtml).join('')
+    : '<span class="nut-favs-empty">' + (_nutRecents.length ? 'Tous tes récents sont en favoris.' : 'Tes derniers aliments apparaîtront ici.') + '</span>';
+  const all = [..._nutFavs, ..._nutRecents];
+  [favEl, recEl].forEach(el => el.querySelectorAll('.nut-fav-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const food = recentById[btn.dataset.foodId] || all.find(f => f.id === btn.dataset.foodId);
+      if (food) nutOpenQuickAdd(food);
+    });
+  }));
+}
+
+let _nutQaFood = null, _nutQaMealVal = 'snacks';
+function nutOpenQuickAdd(food) {
+  _nutQaFood = food;
+  _nutQaMealVal = nutDefaultMeal();
+  document.getElementById('nutQaName').textContent = food.name;
+  document.getElementById('nutQaMeta').textContent = `${nutR(food.calories_per_100g, food.calories_per_100g < 10 ? 1 : 0)} kcal · P${food.protein_g}g · G${food.carbs_g}g · L${food.fat_g}g / 100 g` + (_nutDate !== nutTodayStr() ? ' · ' + nutFmtDate(_nutDate) : '');
+  document.getElementById('nutQaPortion').value = food.last_qty_g || food.default_portion_g || 100;
+  nutSegActive('nutQaMeal', _nutQaMealVal);
+  nutPaintStar(document.getElementById('nutQaStar'), food.id);
+  nutQaPreview();
+  document.getElementById('nutQaBg').classList.add('show');
+}
+function nutQaPreview() {
+  if (!_nutQaFood) return;
+  const g = parseFloat(document.getElementById('nutQaPortion').value) || 0;
+  document.getElementById('nutQaKcal').innerHTML = Math.round((_nutQaFood.calories_per_100g||0) * g / 100) + ' <small>kcal</small>';
+}
+document.getElementById('nutQaPortion').addEventListener('input', nutQaPreview);
+document.getElementById('nutQaMeal').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  _nutQaMealVal = b.dataset.v; nutSegActive('nutQaMeal', _nutQaMealVal);
+}));
+document.getElementById('nutQaStar').addEventListener('click', async () => {
+  await nutToggleFav(_nutQaFood);
+  nutPaintStar(document.getElementById('nutQaStar'), _nutQaFood && _nutQaFood.id);
+});
+document.getElementById('nutQaCancel').addEventListener('click', () => document.getElementById('nutQaBg').classList.remove('show'));
+document.getElementById('nutQaBg').addEventListener('click', e => { if (e.target.id === 'nutQaBg') e.target.classList.remove('show'); });
+document.getElementById('nutQaAdd').addEventListener('click', async () => {
+  if (!_nutQaFood) return;
+  const g = parseFloat(document.getElementById('nutQaPortion').value);
+  if (!g || g <= 0) { nutToast('Portion invalide.'); return; }
+  const btn = document.getElementById('nutQaAdd');
+  btn.disabled = true;
+  try {
+    await NutData.addMealLog(NutData.mealLogFields(_nutQaFood, g, _nutDate, _nutQaMealVal));
+    document.getElementById('nutQaBg').classList.remove('show');
+    window.haptic && window.haptic('success');
+    const meal = NUT_MEALS.find(m => m.key === _nutQaMealVal);
+    nutToast(`${_nutQaFood.name} ajouté · ${meal ? meal.label : ''}`);
+    _nutLogs = await NutData.loadDailyLogs(_nutDate);
+    nutRenderAll(); nutLoadFoodShortcuts(); nutLoadWeekly();
+  } catch (e) { console.error(e); nutToast('Ajout impossible.'); }
+  finally { btn.disabled = false; }
+});
 
 // ── Weekly summary ──
 async function nutLoadWeekly() {
-  const today = new Date(_nutDate + 'T00:00:00');
-  const mon = new Date(today);
-  mon.setDate(today.getDate() - ((today.getDay()+6) % 7));
-  const weekStart = mon.toISOString().slice(0,10);
+  const weekStart = TZ.mondayOf(_nutDate);
   const days = await NutData.loadWeeklyTotals(weekStart);
-  const target = _nutTargets.calories;
+  const target = _nutTargets.calories || 0;
   const todayStr = nutTodayStr();
 
-  // Day labels
-  const DAY_LABELS = ['M','T','W','T','F','S','S'];
+  const DAY_LABELS = ['L','M','M','J','V','S','D'];
   const daysEl = document.getElementById('nutWeeklyDays');
   if (daysEl) {
     daysEl.innerHTML = days.map((d, i) => {
@@ -1721,7 +2234,6 @@ async function nutLoadWeekly() {
     }).join('');
   }
 
-  // SVG bar chart
   const svg = document.getElementById('nutWeeklySvg');
   if (svg) {
     const W=300, H=80, pad=6;
@@ -1734,13 +2246,13 @@ async function nutLoadWeekly() {
     const clrBad = cs.getPropertyValue('--bad').trim();
     const clrGold = cs.getPropertyValue('--accent-gold').trim();
     const clrInfo = cs.getPropertyValue('--info').trim();
-    let html = `<line stroke="${clrBorder}" stroke-width="1" stroke-dasharray="3 3" x1="0" x2="${W}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}"/>`;
+    let html = target ? `<line stroke="${clrBorder}" stroke-width="1" stroke-dasharray="3 3" x1="0" x2="${W}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}"/>` : '';
     days.forEach((d, i) => {
       const x = pad + i*colW + (colW-bW)/2;
       const h = d.calories>0 ? (d.calories/maxV)*(H-pad*2) : 2;
       const y = H - pad - h;
-      const over = d.calories > target*1.1;
-      const hit  = d.calories >= target*0.85 && d.calories <= target*1.1;
+      const over = target && d.calories > target*1.1;
+      const hit  = target && d.calories >= target*0.85 && d.calories <= target*1.1;
       const empty = d.calories === 0;
       const color = empty ? clrBorder : over ? clrBad : hit ? clrGold : clrInfo;
       html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bW.toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="2" fill="${color}"/>`;
@@ -1748,36 +2260,40 @@ async function nutLoadWeekly() {
     svg.innerHTML = html;
   }
 
-  // Averages
   const logged = days.filter(d => d.calories > 0);
   const avg = (arr, key) => arr.length ? Math.round(arr.reduce((s,d)=>s+(d[key]||0),0)/arr.length) : 0;
   const avgK = avg(logged,'calories'), avgP = avg(logged,'protein_g'), avgC = avg(logged,'carbs_g'), avgF = avg(logged,'fat_g');
   const avgEl = document.getElementById('nutWeeklyAvg');
   if (avgEl) {
     avgEl.innerHTML = `
-      <div><span class="nut-weekly-avg-label">Avg kcal</span><span class="nut-weekly-avg-val">${avgK||'—'}</span></div>
-      <div><span class="nut-weekly-avg-label">Protein</span><span class="nut-weekly-avg-val">${avgP?avgP+'g':'—'}</span></div>
-      <div><span class="nut-weekly-avg-label">Carbs</span><span class="nut-weekly-avg-val">${avgC?avgC+'g':'—'}</span></div>
-      <div><span class="nut-weekly-avg-label">Fat</span><span class="nut-weekly-avg-val">${avgF?avgF+'g':'—'}</span></div>`;
+      <div><span class="nut-weekly-avg-label">Moy. kcal</span><span class="nut-weekly-avg-val">${avgK||'—'}</span></div>
+      <div><span class="nut-weekly-avg-label">Protéines</span><span class="nut-weekly-avg-val">${avgP?avgP+'g':'—'}</span></div>
+      <div><span class="nut-weekly-avg-label">Glucides</span><span class="nut-weekly-avg-val">${avgC?avgC+'g':'—'}</span></div>
+      <div><span class="nut-weekly-avg-label">Lipides</span><span class="nut-weekly-avg-val">${avgF?avgF+'g':'—'}</span></div>`;
   }
 }
 
 // ── Profile modal ──
+// Bug corrigé : la modale ne s'ouvre (et n'enregistre) que lorsque le profil
+// Supabase est réellement chargé. Plus aucune valeur par défaut (70 kg / 170 cm)
+// ne peut écraser le vrai profil.
 function nutOpenProfileModal(required = false) {
+  if (_nutProfileState !== 'ready') { nutToast('Profil en cours de chargement…'); return; }
   document.getElementById('nutProfCancel').style.display = required ? 'none' : '';
-  if (_nutProfile) {
-    document.getElementById('nutProfWeight').value   = _nutProfile.weight_kg   || '';
-    document.getElementById('nutProfHeight').value   = _nutProfile.height_cm   || '';
-    document.getElementById('nutProfAge').value      = _nutProfile.age         || '';
-    document.getElementById('nutProfActivity').value = _nutProfile.activity_level || 'moderate';
-    document.getElementById('nutProfProtein').value  = _nutProfile.protein_target_g || '';
-    document.getElementById('nutProfCarbs').value    = _nutProfile.carbs_target_g   || '';
-    document.getElementById('nutProfFat').value      = _nutProfile.fat_target_g     || '';
-    _nutProfSexVal  = _nutProfile.sex  || 'male';
-    _nutProfGoalVal = _nutProfile.goal || 'maintain';
-  } else {
-    _nutProfSexVal = 'male'; _nutProfGoalVal = 'maintain';
-  }
+  const p = _nutProfile;
+  document.getElementById('nutProfWeight').value   = p?.weight_kg   ?? '';
+  document.getElementById('nutProfHeight').value   = p?.height_cm   ?? '';
+  document.getElementById('nutProfAge').value      = p?.age         ?? '';
+  document.getElementById('nutProfActivity').value = p?.activity_level || 'moderate';
+  document.getElementById('nutProfCarbs').value    = p?.carbs_target_g || '';
+  document.getElementById('nutProfFat').value      = p?.fat_target_g   || '';
+  _nutProfSexVal  = p?.sex  || 'male';
+  _nutProfGoalVal = p?.goal || 'maintain';
+  document.getElementById('nutProfWeightDate').textContent = p?.weight_updated_at
+    ? TZ.fmtFr(p.weight_updated_at, { day:'numeric', month:'long', year:'numeric' }) + ' (' + nutAgo(p.weight_updated_at) + ')'
+    : (p?.weight_kg ? 'Date inconnue' : '—');
+  nutWeightSvg(document.getElementById('nutProfWtSvg'), _nutWeighIns, p?.goal_weight_kg || NutData.DEFAULT_GOAL_WEIGHT_KG);
+  document.getElementById('nutProfWtHist').innerHTML = nutWeightHistHtml(_nutWeighIns, false);
   nutSegActive('nutProfSex', _nutProfSexVal);
   nutSegActive('nutProfGoal', _nutProfGoalVal);
   document.getElementById('nutProfileModalBg').classList.add('show');
@@ -1799,33 +2315,52 @@ document.getElementById('nutProfCancel').addEventListener('click', () => {
   document.getElementById('nutProfileModalBg').classList.remove('show');
 });
 document.getElementById('nutProfSave').addEventListener('click', async () => {
-  const w = parseFloat(document.getElementById('nutProfWeight').value);
+  if (_nutProfileState !== 'ready') { nutToast('Profil pas encore chargé — enregistrement bloqué.'); return; }
+  const w = parseFloat(String(document.getElementById('nutProfWeight').value).replace(',', '.'));
   const h = parseFloat(document.getElementById('nutProfHeight').value);
   const a = parseInt(document.getElementById('nutProfAge').value, 10);
-  if (!w || !h || !a) { alert('Weight, height, and age are required.'); return; }
-  await NutData.upsertProfile({
-    weight_kg: w, height_cm: h, age: a,
-    sex: _nutProfSexVal,
-    activity_level: document.getElementById('nutProfActivity').value,
-    goal: _nutProfGoalVal,
-    protein_target_g: parseFloat(document.getElementById('nutProfProtein').value) || null,
-    carbs_target_g:   parseFloat(document.getElementById('nutProfCarbs').value)   || null,
-    fat_target_g:     parseFloat(document.getElementById('nutProfFat').value)     || null,
-  });
-  _nutProfile = await NutData.loadProfile();
-  _nutTargets = NutData.computeDailyTargets(_nutProfile, 0);
-  document.getElementById('nutProfileModalBg').classList.remove('show');
-  nutRenderRing(); nutLoadWeekly();
+  if (!w || !h || !a) { alert('Poids, taille et âge sont requis.'); return; }
+  const btn = document.getElementById('nutProfSave');
+  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  try {
+    const today = nutTodayStr();
+    const weightChanged = !_nutProfile || _nutProfile.weight_kg == null || Math.abs(Number(_nutProfile.weight_kg) - w) >= 0.05;
+    const fields = {
+      weight_kg: w, height_cm: h, age: a,
+      sex: _nutProfSexVal,
+      activity_level: document.getElementById('nutProfActivity').value,
+      goal: _nutProfGoalVal,
+      carbs_target_g:   parseFloat(document.getElementById('nutProfCarbs').value)   || null,
+      fat_target_g:     parseFloat(document.getElementById('nutProfFat').value)     || null,
+    };
+    if (weightChanged) fields.weight_updated_at = today;
+    await NutData.upsertProfile(fields);
+    if (weightChanged) await NutData.logWeighIn(today, w);   // nouvelle pesée → historique
+    _nutWeighIns = await NutData.loadWeighIns(180);
+    _nutProfile = await NutData.loadProfile();
+    if (_nutProfile && NutData.isProfileComplete(_nutProfile)) {
+      _nutProfile = await NutData.runWeeklyAdaptiveCheck(_nutProfile, _nutWeighIns);
+    }
+    document.getElementById('nutProfileModalBg').classList.remove('show');
+    nutRecomputeTargets(); nutRenderWeight(); nutLoadWeekly();
+  } catch (e) {
+    console.error(e); alert('Enregistrement impossible : ' + (e.message || e));
+  } finally {
+    btn.textContent = 'Enregistrer';
+    btn.disabled = _nutProfileState !== 'ready';
+  }
 });
 
-// ── Custom food modal ──
+// ── Custom food modal (0 kcal accepté) ──
 document.getElementById('nutCfCancel').addEventListener('click', () => {
   document.getElementById('nutCustomFoodModalBg').classList.remove('show');
 });
 document.getElementById('nutCfSave').addEventListener('click', async () => {
   const name = document.getElementById('nutCfName').value.trim();
-  const kcal = parseFloat(document.getElementById('nutCfKcal').value);
-  if (!name || !kcal) { alert('Name and calories are required.'); return; }
+  const rawKcal = document.getElementById('nutCfKcal').value.trim();
+  const kcal = rawKcal === '' ? 0 : parseFloat(rawKcal.replace(',', '.'));
+  if (!name) { alert('Le nom est requis.'); return; }
+  if (!Number.isFinite(kcal) || kcal < 0) { alert('Calories invalides (0 ou plus).'); return; }
   const food = await NutData.addCustomFood({
     name,
     calories_per_100g: kcal,
@@ -1838,12 +2373,10 @@ document.getElementById('nutCfSave').addEventListener('click', async () => {
   document.getElementById('nutCustomFoodModalBg').classList.remove('show');
   ['nutCfName','nutCfKcal','nutCfProtein','nutCfCarbs','nutCfFat'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('nutCfPortion').value = '100';
-  // Open picker with newly created food pre-selected
   const picker = document.getElementById('nutPicker_' + meal);
   if (picker) { picker.classList.add('show'); nutSelectFood(food, meal); _nutPickerMeal = meal; }
 });
 
-// Close modals on background click
 document.getElementById('nutProfileModalBg').addEventListener('click', e => {
   if (e.target === document.getElementById('nutProfileModalBg')) {
     if (document.getElementById('nutProfCancel').style.display !== 'none') {
@@ -1855,6 +2388,112 @@ document.getElementById('nutCustomFoodModalBg').addEventListener('click', e => {
   if (e.target === document.getElementById('nutCustomFoodModalBg'))
     document.getElementById('nutCustomFoodModalBg').classList.remove('show');
 });
+
+// ════════════════════════════════════════════════════════════
+// SEMAINE — récap hebdo
+// ════════════════════════════════════════════════════════════
+let _wkMonday = TZ.mondayOf(TZ.todayStr());
+let _wkReqId = 0;
+
+document.getElementById('wkPrev').addEventListener('click', () => { _wkMonday = TZ.addDays(_wkMonday, -7); wkLoad(); });
+document.getElementById('wkNext').addEventListener('click', () => {
+  if (_wkMonday >= TZ.mondayOf(TZ.todayStr())) return;
+  _wkMonday = TZ.addDays(_wkMonday, 7); wkLoad();
+});
+
+async function initWeekTab() { await wkLoad(); }
+
+async function wkLoad() {
+  const req = ++_wkReqId;
+  const sun = TZ.addDays(_wkMonday, 6);
+  const cur = _wkMonday === TZ.mondayOf(TZ.todayStr());
+  document.getElementById('wkLabel').textContent = (cur ? 'Cette semaine · ' : '') +
+    TZ.fmtFr(_wkMonday, { day:'numeric', month:'short' }) + ' → ' + TZ.fmtFr(sun, { day:'numeric', month:'short' });
+  document.getElementById('wkNext').disabled = cur;
+  const body = document.getElementById('wkBody');
+  body.innerHTML = '<div class="nut-state"><span class="nut-spinner"></span><span>Chargement de la semaine…</span></div>';
+  let r, profile = null;
+  try {
+    [r, profile] = await Promise.all([NutData.loadWeekRecap(_wkMonday), NutData.loadProfile().catch(() => null)]);
+  } catch (e) {
+    if (req !== _wkReqId) return;
+    body.innerHTML = `<div class="nut-state error"><span>Impossible de charger la semaine.</span><button id="wkRetry">Réessayer</button></div>`;
+    body.querySelector('#wkRetry').addEventListener('click', wkLoad);
+    return;
+  }
+  if (req !== _wkReqId) return;
+  body.innerHTML = wkHtml(r, profile);
+}
+
+function wkHtml(r, profile) {
+  const kpi = (label, val, sub='', cls='') => `<div class="wk-kpi"><div class="wk-kpi-label">${label}</div><div class="wk-kpi-val ${cls}">${val}</div>${sub ? `<div class="wk-kpi-sub">${sub}</div>` : ''}</div>`;
+  const dShort = d => TZ.fmtFr(d, { weekday:'short', day:'numeric' });
+  const start = r.startW, end = r.endW;
+  const delta = start && end && start.date !== end.date ? end.kg - start.kg : null;
+  const target = profile ? NutData.computeDailyTargets(profile).calories : null;
+  const pAvg = r.avgProtein;
+
+  let h = `<div class="wk-card"><div class="sf-eyebrow" style="margin-bottom:10px">Bilan</div><div class="wk-kpis">`;
+  h += kpi('Poids début', start ? nutKg(start.kg) + ' kg' : '—', start ? dShort(start.date) + (start.date < r.monday ? ' (sem. préc.)' : '') : 'aucune pesée');
+  h += kpi('Poids fin', end ? nutKg(end.kg) + ' kg' : '—', end ? dShort(end.date) : 'aucune pesée');
+  h += kpi('Variation', delta == null ? '—' : (delta > 0 ? '+' : delta < 0 ? '−' : '±') + nutKg(Math.abs(delta)) + ' kg', r.inWeek.length + ' pesée' + (r.inWeek.length > 1 ? 's' : ''), delta == null ? '' : delta < 0 ? 'good' : delta > 0 ? 'bad' : '');
+  h += kpi('Calories moy.', r.avgKcal != null ? nutInt(r.avgKcal) : '—', target ? 'cible ' + nutInt(target) : (r.loggedDays + ' j loggés'));
+  h += kpi('Protéines moy.', pAvg != null ? pAvg + ' g' : '—', 'objectif 200 g', pAvg == null ? '' : pAvg >= 190 ? 'good' : pAvg >= 150 ? 'warn' : 'bad');
+  h += kpi('Jours loggés', r.loggedDays + ' / 7', 'repas saisis');
+  h += `</div></div>`;
+
+  // Projection 90 kg
+  const pr = r.projection;
+  let proj = '';
+  if (pr.status === 'ok') {
+    const weeks = Math.round(pr.days / 7);
+    proj = `<strong>${TZ.fmtFr(pr.date, { day:'numeric', month:'long', year:'numeric' })}</strong>Au rythme actuel (${pr.perWeek < 0 ? '−' : '+'}${nutKg(Math.abs(pr.perWeek), 2)} kg/sem sur 28 j), tu atteindras 90 kg dans environ ${weeks} semaine${weeks > 1 ? 's' : ''} (${nutKg(pr.current)} kg aujourd’hui).`;
+  } else if (pr.status === 'reached') {
+    proj = `<strong>Objectif atteint 🎉</strong>Tu es à ${nutKg(pr.current)} kg, sous la barre des 90 kg.`;
+  } else if (pr.status === 'not_losing') {
+    proj = `<strong>Pas de date estimable</strong>Tendance sur 28 j : ${pr.perWeek >= 0 ? '+' : '−'}${nutKg(Math.abs(pr.perWeek), 2)} kg/sem — il faut une tendance à la baisse pour projeter 90 kg.`;
+  } else if (pr.status === 'not_enough') {
+    proj = `<strong>Pas encore assez de données</strong>Pèse-toi sur au moins une semaine pour estimer la date d’atteinte de 90 kg.`;
+  } else {
+    proj = `<strong>Aucune pesée</strong>Enregistre ton poids dans l’onglet Nutrition.`;
+  }
+  h += `<div class="wk-card"><div class="sf-eyebrow" style="margin-bottom:8px">Projection 90 kg</div><div class="wk-proj">${proj}</div></div>`;
+
+  // Ajustement adaptatif du dimanche de cette semaine
+  const step = profile && Array.isArray(profile.adaptive_history) ? profile.adaptive_history.find(s => s.week_end === r.sunday) : null;
+  if (step) {
+    h += `<div class="wk-card"><div class="sf-eyebrow" style="margin-bottom:8px">Cible adaptative · dimanche</div><div class="wk-proj" style="font-size:13px">${nutEsc(NutData.explainAdaptiveStep(step))}</div><div class="wk-note">Ajustement cumulé après ce calcul : ${step.adjust_after >= 0 ? '+' : '−'}${Math.abs(step.adjust_after)} kcal.</div></div>`;
+  }
+
+  // Habitudes cochées par jour
+  const days = r.habitDays;
+  const L = ['L','M','M','J','V','S','D'];
+  h += `<div class="wk-card"><div class="sf-eyebrow" style="margin-bottom:8px">Habitudes cochées</div>`;
+  if (!r.habits.length) {
+    h += `<div class="wk-note">Aucune habitude active.</div>`;
+  } else {
+    h += `<table class="wk-habits"><thead><tr><th></th>${days.map((d, i) => `<th title="${TZ.fmtFr(d.date, { weekday:'long', day:'numeric' })}">${L[i]}<br>${Number(d.date.slice(8))}</th>`).join('')}</tr></thead><tbody>`;
+    r.habits.forEach(hb => {
+      h += `<tr><td title="${nutEsc(hb.name)}">${nutEsc(hb.icon || '●')} ${nutEsc(hb.name)}</td>`;
+      days.forEach(d => {
+        const on = d.done.includes(hb.id);
+        const log = on ? r.habitLogs.find(l => l.habit_id === hb.id && l.date === d.date) : null;
+        h += `<td><span class="wk-dot${on ? ' on' : ''}" ${log && log.notes ? `title="${nutEsc(log.notes)}"` : ''}>${on ? '✓' : '·'}</span></td>`;
+      });
+      h += `</tr>`;
+    });
+    h += `<tr class="wk-total"><td>Total</td>${days.map(d => `<td>${d.done.length}/${r.habits.length}</td>`).join('')}</tr></tbody></table>`;
+    const cardio = r.habitLogs.filter(l => l.notes && r.habits.some(hb => hb.id === l.habit_id && /cardio|run/i.test(hb.name)));
+    if (cardio.length) h += `<div class="wk-note">Cardio : ${cardio.map(l => TZ.fmtFr(l.date, { weekday:'short' }) + ' — ' + nutEsc(l.notes)).join(' · ')}</div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+// Onglet initial : à la toute fin du module, pour que toutes les variables
+// (let/const) des onglets soient déjà initialisées.
+const _savedTab = localStorage.getItem('intake:active_tab') || 'stack';
+switchTab(_savedTab);
 </script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');</script>
 </body>

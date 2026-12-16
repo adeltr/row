@@ -467,8 +467,9 @@ main     { padding-top: 8px; }
 `;
 
   // ─── Greeting ────────────────────────────────────────────────
+  // Heure et date affichées dans le fuseau de l'app (America/Toronto)
   function greeting() {
-    const h = new Date().getHours();
+    const h = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', hour: 'numeric', hourCycle: 'h23' }).format(new Date()), 10);
     if (h < 12) return 'Good morning';
     if (h < 17) return 'Good afternoon';
     return 'Good evening';
@@ -476,7 +477,7 @@ main     { padding-top: 8px; }
 
   function todayStr() {
     return new Date().toLocaleDateString('en-US', {
-      weekday: 'long', month: 'long', day: 'numeric'
+      weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Toronto'
     });
   }
 
