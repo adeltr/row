@@ -1455,6 +1455,21 @@ body.tb-no-scroll { overflow: hidden; }
 
 /* Ensure hidden panels stay hidden */
 [data-goals-panel][hidden] { display: none !important; }
+
+/* ── Routine : progression, chargement, erreur, feedback (21/12) ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.rt-grid { min-height: 120px; }
+.rt-progress { margin: 0 0 12px; }
+.rt-progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); }
+.rt-progress-num b { font-size: 22px; color: var(--text-primary); font-weight: 800; }
+.rt-progress-track { height: 8px; border-radius: 999px; background: var(--overlay-active, rgba(255,255,255,.13)); overflow: hidden; }
+.rt-progress-fill { height: 100%; border-radius: 999px; background: var(--success, #30d158); transition: width .35s cubic-bezier(.22,1,.36,1); }
+.rt-error { display: flex; align-items: center; gap: 10px; padding: 14px; font-size: 13px; color: var(--danger-text, #fca5a5); background: rgba(239,68,68,0.08); border-radius: 10px; margin: 4px; flex-wrap: wrap; }
+.rt-retry-btn { margin-left: auto; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+@keyframes rt-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.rt-hb-check.rt-pop { animation: rt-pop .28s cubic-bezier(.22,1,.36,1); }
+.rt-hb-check:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+@media (max-width: 640px) { .rt-hb-check { width: 26px; height: 26px; } }
 </style>
 </head>
 <body>
@@ -1519,6 +1534,7 @@ body.tb-no-scroll { overflow: hidden; }
       <div class="section-title">Routine Tracker</div>
       <div class="gm-card">
         <div id="rtChallengeWrap"></div>
+        <div class="rt-progress" id="rtProgress" hidden></div>
         <div class="rt-toolbar">
           <button type="button" class="rt-add-habit-btn" id="rtAddHabitBtn">+ Add Habit</button>
           <button type="button" class="rt-start-btn"     id="rtStartChallengeBtn">🏆 Start Challenge</button>
@@ -1529,7 +1545,7 @@ body.tb-no-scroll { overflow: hidden; }
           </div>
         </div>
         <div class="rt-pager" id="rtPager">
-          <button type="button" class="rt-load-more" id="rtLoadMore">Load more ▾</button>
+          <button type="button" class="rt-load-more" id="rtLoadMore">Jours précédents ▾</button>
           <button type="button" class="rt-load-less" id="rtLoadLess" style="display:none">↑ Last 10 days</button>
         </div>
       </div>
@@ -2189,6 +2205,19 @@ const ANTHROPIC_API_KEY = '';
   let _monthlyBooks  = {}; // { id: [book,...] }
   let _yearlyBooks   = {}; // { id: [book,...] }
 
+  // État de la routine — déclaré AVANT le boot et les abonnements realtime.
+  // Avant : la grille n'était chargée qu'à la toute fin du boot, un seul essai,
+  // et un callback realtime reçu pendant le boot pouvait toucher ces variables
+  // encore en « zone morte » (ReferenceError). En cas d'échec du 1er chargement,
+  // rien ne s'affichait jusqu'au clic sur « Load more » (2e chargement).
+  let _habits        = [];
+  let _habitLogs     = {}; // 'habitId:date' → log
+  let _dayNotes      = {}; // date → note
+  let _activeChallenges = [];
+  let _rtLoadedDays  = 10;
+  let _rtDays        = [];
+  let _rtReqId       = 0;
+
   // ── Realtime ──────────────────────────────────────────────────
   GoalsData.subscribeGoals(() => { loadToday(); });
   ObjData.subscribeMonthlyObjectives(() => { loadObjectives(); });
@@ -2197,15 +2226,19 @@ const ANTHROPIC_API_KEY = '';
   HabitsData.subscribeChallenges(() => { loadRoutineTracker(); });
 
   // ── Boot ──────────────────────────────────────────────────────
-  await rollover();
-  await processStreak();
-  await loadToday();
-  await renderStreak();
+  // La routine se charge en premier, en parallèle (plus d'attente derrière
+  // rollover / streak / to-do). Chaque étape est isolée : une erreur ne bloque
+  // plus le reste de la page.
+  loadRoutineTracker();
+  const bootStep = async (name, fn) => { try { await fn(); } catch (e) { console.error('boot:' + name, e); } };
+  await bootStep('rollover', rollover);
+  await bootStep('processStreak', processStreak);
+  await bootStep('loadToday', loadToday);
+  await bootStep('renderStreak', renderStreak);
   updateDayRing();
   setInterval(updateDayRing, 60 * 1000);
   startTicker();
   loadObjectives();
-  loadRoutineTracker();
 
   // ── Objectives ────────────────────────────────────────────────
 
@@ -2490,48 +2523,76 @@ const ANTHROPIC_API_KEY = '';
   document.getElementById('objNewYearBtn').addEventListener('click',  () => openObjModal(null, 'year'));
 
   // ── Routine Tracker ───────────────────────────────────────────
-
-  let _habits        = [];
-  let _habitLogs     = {}; // 'habitId:date' → log
-  let _dayNotes      = {}; // date → note
-  let _activeChallenges = [];
-  let _rtLoadedDays  = 10;
-  let _rtDays        = [];
+  // (état déclaré avant le boot — voir plus haut)
 
   function getRtDays(n) {
     return TZ.lastNDays(n, TZ.todayStr());
   }
 
-  async function loadRoutineTracker() {
-    const skeleton = document.getElementById('rtGridSkeleton');
+  function rtShowLoading() {
+    const grid = document.getElementById('rtGrid');
+    if (grid && !grid.querySelector('.rt-hb-check')) {
+      grid.style.display = 'block';
+      grid.innerHTML = '<div class="rt-skel" role="status" aria-live="polite"><span class="sr-only">Chargement des habitudes…</span>' +
+        '<div class="skeleton" style="height:34px;border-radius:8px;margin:6px"></div>'.repeat(4) + '</div>';
+    }
+  }
+  function rtShowError(err) {
+    const grid = document.getElementById('rtGrid');
+    grid.style.display = 'block';
+    grid.innerHTML = `<div class="rt-error" role="alert"><span>Impossible de charger la routine${err && err.message ? ' (' + esc(err.message) + ')' : ''}.</span>
+      <button type="button" class="rt-retry-btn" id="rtRetryBtn">Réessayer</button></div>`;
+    document.getElementById('rtRetryBtn').addEventListener('click', () => loadRoutineTracker());
+  }
+
+  async function loadRoutineTracker(_attempt = 0) {
+    const req = ++_rtReqId;
+    rtShowLoading();
     try {
-      _habits = await HabitsData.loadHabits();
-      await HabitsData.ensureCardioHabitName(_habits);   // « RUN » → « RUN / CARDIO 5 km »
-      _rtDays = getRtDays(_rtLoadedDays);
-      if (_rtDays.length) {
-        const start = _rtDays[_rtDays.length - 1];
-        const end   = _rtDays[0];
-        const [logs, notes, challenges] = await Promise.all([
-          HabitsData.loadHabitLogs(start, end),
-          HabitsData.loadDayNotes(start, end),
-          HabitsData.loadActiveChallenges(),
-        ]);
-        _habitLogs = {};
-        logs.forEach(l => { _habitLogs[l.habit_id + ':' + l.date] = l; });
-        _dayNotes = {};
-        notes.forEach(n => { _dayNotes[n.date] = n; });
-        _activeChallenges = challenges;
-      }
+      const habits = await HabitsData.loadHabits();
+      await HabitsData.ensureCardioHabitName(habits);   // « RUN » → « RUN / CARDIO 5 km »
+      const days = getRtDays(_rtLoadedDays);
+      const start = days[days.length - 1];
+      const end   = days[0];
+      const [logs, notes, challenges] = await Promise.all([
+        HabitsData.loadHabitLogs(start, end),
+        HabitsData.loadDayNotes(start, end),
+        HabitsData.loadActiveChallenges(),
+      ]);
+      if (req !== _rtReqId) return;            // un chargement plus récent a pris le relais
+      _habits = habits || [];
+      _rtDays = days;
+      _habitLogs = {};
+      (logs || []).forEach(l => { _habitLogs[l.habit_id + ':' + l.date] = l; });
+      _dayNotes = {};
+      (notes || []).forEach(n => { _dayNotes[n.date] = n; });
+      _activeChallenges = challenges || [];
       renderRoutineTracker();
     } catch (err) {
-      if (skeleton) { skeleton.style.background = 'rgba(239,68,68,0.08)'; skeleton.textContent = 'Erreur de chargement — réessayez.'; skeleton.style.display = 'flex'; skeleton.style.alignItems = 'center'; skeleton.style.justifyContent = 'center'; skeleton.style.fontSize = '12px'; skeleton.style.color = 'var(--danger-text, #fca5a5)'; }
       console.error('loadRoutineTracker failed:', err);
+      if (req !== _rtReqId) return;
+      if (_attempt < 1) { setTimeout(() => { if (req === _rtReqId) loadRoutineTracker(_attempt + 1); }, 800); return; }
+      rtShowError(err);
     }
   }
 
   function renderRoutineTracker() {
     renderChallengeBanner();
     renderHabitGrid();
+    renderRtProgress();
+  }
+
+  // Progression du jour : X / N habitudes cochées
+  function renderRtProgress() {
+    const el = document.getElementById('rtProgress');
+    if (!el) return;
+    const active = _habits.filter(h => h.active);
+    if (!active.length) { el.hidden = true; return; }
+    const done = active.filter(h => (_habitLogs[h.id + ':' + todayDateStr] || {}).completed).length;
+    const pct = Math.round(done / active.length * 100);
+    el.hidden = false;
+    el.innerHTML = `<div class="rt-progress-top"><span class="rt-progress-lbl">Aujourd’hui</span><span class="rt-progress-num"><b>${done}</b> / ${active.length} habitudes</span></div>
+      <div class="rt-progress-track" role="progressbar" aria-label="Habitudes cochées aujourd’hui" aria-valuemin="0" aria-valuemax="${active.length}" aria-valuenow="${done}"><div class="rt-progress-fill" style="width:${pct}%"></div></div>`;
   }
 
   function renderChallengeBanner() {
@@ -2653,16 +2714,29 @@ const ANTHROPIC_API_KEY = '';
 
         const cb = document.createElement('input');
         cb.type = 'checkbox'; cb.className = 'rt-hb-check'; cb.checked = completed;
+        cb.setAttribute('aria-label', `${h.name} — ${formatDateFr(ds)}`);
         const isCardio = HabitsData.isCardioHabit(h);
         cb.addEventListener('change', async () => {
           if (typeof window.haptic === 'function') window.haptic(cb.checked ? 'success' : 'light');
-          if (isCardio && cb.checked) {
-            // Champ optionnel : type d'activité (course, natation 1000 m, vélo…)
-            const notes = await openCardioActivityPicker(ds, log && log.notes);
-            if (notes === undefined) { cb.checked = false; return; }   // annulé
-            await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
-          } else {
-            await HabitsData.toggleHabitLog(h.id, ds, cb.checked);
+          const want = cb.checked;
+          cb.classList.remove('rt-pop'); void cb.offsetWidth; if (want) cb.classList.add('rt-pop');
+          try {
+            if (isCardio && want) {
+              // Champ optionnel : type d'activité (course, natation 1000 m, vélo…)
+              const notes = await openCardioActivityPicker(ds, log && log.notes);
+              if (notes === undefined) { cb.checked = false; return; }   // annulé
+              await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
+            } else {
+              await HabitsData.toggleHabitLog(h.id, ds, want);
+            }
+            _habitLogs[h.id + ':' + ds] = { ...(log || {}), habit_id: h.id, date: ds, completed: want };
+            renderRtProgress();
+            window.allinToast && window.allinToast(want ? `✓ ${h.name}` : `${h.name} décochée`);
+          } catch (e) {
+            console.error('toggle habit failed', e);
+            cb.checked = !want;
+            window.allinToast && window.allinToast('Non enregistré — vérifie ta connexion et réessaie.', 'error');
+            return;
           }
           loadRoutineTracker();
         });

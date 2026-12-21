@@ -1,3 +1,31 @@
+# Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
+
+## À faire une fois
+1. Exécuter dans Supabase → SQL Editor, dans l'ordre : `20261215_allin_ameliorations.sql` (si pas déjà fait) puis `20261221_weigh_ins_nutella.sql`.
+2. Fusionner cette branche dans la branche de production Vercel (`main`). La 1re série d'améliorations (commit 5fd3a30) n'avait jamais été fusionnée dans `main`.
+
+## Causes trouvées
+- **Profil nutrition aux valeurs par défaut** : sur `main`, `loadProfile()` ignorait les erreurs Supabase et renvoyait `null` → l'UI affichait 70 kg / 170 cm / 2 000 kcal et pouvait les enregistrer. `.maybeSingle()` sans filtre utilisateur échoue aussi dès que plusieurs lignes sont visibles. Le service worker « cache-first » servait en plus d'anciens fichiers après chaque déploiement.
+- **Routine** : la grille n'était chargée qu'à la fin d'un boot séquentiel, sans nouvel essai. Un 1er chargement raté laissait la grille vide jusqu'au clic sur « Load more ».
+
+## Changements
+- `js/nutrition-data.js` : `loadProfile` filtre sur `user_id`, lève une erreur au lieu de renvoyer `null`. Cible adaptative : objectif −0,7 kg/sem, écart converti en kcal (1 kg ≈ 7 700 kcal), borné à ±150 kcal, protéines 200 g fixes. Open Food Facts : search.openfoodfacts.org puis l'ancien endpoint en secours, délai max 9 s, cache. « Most used » calculé depuis le journal (90 j).
+- `health.html` : cible recalculée en direct pendant la saisie du poids (carte Poids et modale Profil). Affichage de la cible en vigueur et de la date du dernier ajustement. Squelettes de chargement. Validation inline (profil, aliment perso à 0 kcal). Toasts de confirmation. Bouton « Réessayer » sur les erreurs (profil, journal, récap).
+- Recherche d'aliments : Favoris en haut, puis base locale, puis Open Food Facts lancé automatiquement. Étoile sur chaque résultat. Quand le champ est vide : Favoris et Most used.
+- Carte **Weekly summary** (ouverte par défaut) : poids début/fin, moyennes kcal/protéines, habitudes cochées par jour, projection 90 kg.
+- `index.html` : la routine se charge en premier, en parallèle, avec un nouvel essai automatique, un squelette pendant le chargement, une erreur explicite avec « Réessayer » et des réponses obsolètes ignorées. Ajouts : barre « X / 10 habitudes », animation de la case, toast, `aria-label` par case. Une étape du boot qui échoue ne bloque plus le reste de la page.
+- `gym.html` : onglet renommé **SWIMMING**. Le temps total accepte `mm:ss` (clavier texte).
+- `js/bottom-nav.js` : onglet « Routine », `window.allinToast`, focus clavier visible, clavier numérique automatique sur les champs nombre, `prefers-reduced-motion`.
+- `sw.js` : réseau d'abord pour les fichiers du site (cache = secours hors ligne), cache v7.
+- Migration `20261221_weigh_ins_nutella.sql` : vue `weigh_ins (date, weight_kg)` sur `body_weight_logs` (rétrocompatible, RLS conservée). Ajout de Nutella et de 2 produits de marque à la base locale.
+
+## Non fait / laissé tel quel (risque de casser l'existant)
+- Bouton de navigation en bas sur desktop : la barre iOS existante est conservée telle quelle sur toutes les tailles (c'est la navigation actuelle).
+- Squelettes Gym : seulement l'état de chargement existant (Strength/Stretching ne sont pas modifiés).
+- Pas de refonte des couleurs/thème : on garde les tokens existants (mode sombre respecté).
+
+---
+
 # Améliorations All In — 15 déc. 2026
 
 **⚠️ À faire une fois : exécuter `supabase/migrations/20261215_allin_ameliorations.sql` dans Supabase → SQL Editor.**

@@ -41,12 +41,18 @@ export const KCAL_FLOOR = 1200;
 // jamais « pas encore chargé » — l'UI ne peut plus écraser le vrai profil.
 
 export async function loadProfile() {
+  // Filtre explicite sur l'utilisateur + tri : ne dépend plus uniquement de la RLS
+  // et ne lève plus PGRST116 si plusieurs lignes sont visibles (ancienne cause
+  // du retour silencieux à null → valeurs par défaut 70 kg / 170 cm / 2 000 kcal).
+  const user_id = await getUserId();
   const { data, error } = await supabase
     .from('nutrition_profile')
     .select('*')
-    .maybeSingle();
+    .eq('user_id', user_id)
+    .order('updated_at', { ascending: false, nullsFirst: false })
+    .limit(1);
   if (error) throw error;
-  return data;
+  return (data && data[0]) || null;
 }
 
 export async function upsertProfile(fields) {
@@ -147,11 +153,19 @@ function windowAvg(weighIns, fromStr, toStr) {
   return { avg: pts.reduce((s, w) => s + w.kg, 0) / pts.length, n: pts.length };
 }
 
+// Objectif de perte hebdomadaire et bornes de l'ajustement du dimanche.
+export const TARGET_LOSS_KG_WEEK = 0.7;
+export const ADAPT_MAX_STEP_KCAL = 150;
+const KCAL_PER_KG = 7700;
+
 /**
- * Règle : perte = moyenne 7 j semaine précédente − moyenne 7 j semaine finissant ce dimanche.
- *   perte > 1 kg/sem   → +150 kcal (on perd trop vite)
- *   perte < 0,3 kg/sem → −150 kcal (on stagne)
- *   sinon              → inchangé
+ * Règle (chaque dimanche) : perte réelle = moyenne 7 j de la semaine précédente
+ * − moyenne 7 j de la semaine finissant ce dimanche. On la compare à l'objectif
+ * de 0,7 kg/sem. L'écart est converti en kcal/jour (1 kg ≈ 7 700 kcal) puis
+ * borné à ±150 kcal :
+ *   perte > 0,7 kg  → on remonte la cible (préserver le muscle)
+ *   perte < 0,7 kg  → on baisse la cible
+ *   écart < 0,05 kg → inchangé
  */
 export function computeAdaptiveStep(weighIns, sundayStr) {
   const cur  = windowAvg(weighIns, TZ.addDays(sundayStr, -6),  sundayStr);
@@ -161,14 +175,19 @@ export function computeAdaptiveStep(weighIns, sundayStr) {
     prev_avg: prev.avg != null ? Math.round(prev.avg * 100) / 100 : null,
     curr_avg: cur.avg  != null ? Math.round(cur.avg * 100) / 100  : null,
     prev_n: prev.n, curr_n: cur.n,
+    target_loss: TARGET_LOSS_KG_WEEK,
   };
   if (!cur.n || !prev.n) {
     return { ...base, loss_kg: null, delta: 0, rule: 'insufficient' };
   }
   const loss = Math.round((prev.avg - cur.avg) * 100) / 100;
+  const gap = loss - TARGET_LOSS_KG_WEEK;               // > 0 : trop rapide
   let delta = 0, rule = 'on_track';
-  if (loss > 1)        { delta = +150; rule = 'too_fast'; }
-  else if (loss < 0.3) { delta = -150; rule = 'too_slow'; }
+  if (Math.abs(gap) >= 0.05) {
+    const raw = Math.round((gap * KCAL_PER_KG / 7) / 10) * 10;
+    delta = Math.max(-ADAPT_MAX_STEP_KCAL, Math.min(ADAPT_MAX_STEP_KCAL, raw));
+    rule = delta > 0 ? 'too_fast' : delta < 0 ? 'too_slow' : 'on_track';
+  }
   return { ...base, loss_kg: loss, delta, rule };
 }
 
@@ -221,13 +240,22 @@ export function explainAdaptiveStep(step) {
     return `Semaine au ${TZ.fmtFr(step.week_end, { day: 'numeric', month: 'short' })} : pas assez de pesées ` +
       `(${step.prev_n} la semaine d’avant, ${step.curr_n} cette semaine) → cible inchangée.`;
   }
-  const verdict = step.rule === 'too_fast'
-    ? 'perte > 1 kg/sem → +150 kcal pour préserver le muscle'
-    : step.rule === 'too_slow'
-      ? 'perte < 0,3 kg/sem → −150 kcal pour relancer la perte'
-      : 'perte entre 0,3 et 1 kg/sem → cible inchangée';
+  const tgt = f(step.target_loss != null ? step.target_loss : TARGET_LOSS_KG_WEEK);
+  const d = Number(step.delta) || 0;
+  const verdict = d > 0
+    ? `plus rapide que l’objectif de ${tgt} kg/sem → +${d} kcal pour préserver le muscle`
+    : d < 0
+      ? `plus lent que l’objectif de ${tgt} kg/sem → −${Math.abs(d)} kcal`
+      : `conforme à l’objectif de ${tgt} kg/sem → cible inchangée`;
   return `Moyenne 7 j : ${f(step.prev_avg)} kg → ${f(step.curr_avg)} kg, soit ${step.loss_kg >= 0 ? 'une perte' : 'une prise'} de ` +
-    `${f(Math.abs(step.loss_kg))} kg. ${verdict.charAt(0).toUpperCase() + verdict.slice(1)}.`;
+    `${f(Math.abs(step.loss_kg))} kg, ${verdict} (max ±${ADAPT_MAX_STEP_KCAL} kcal).`;
+}
+
+/** Date du dernier ajustement non nul (ou du dernier calcul), pour l'affichage. */
+export function lastAdaptiveChange(profile) {
+  const h = profile && Array.isArray(profile.adaptive_history) ? profile.adaptive_history : [];
+  const lastNonZero = [...h].reverse().find(s => Number(s.delta) !== 0) || null;
+  return { lastStep: h.length ? h[h.length - 1] : null, lastChange: lastNonZero, lastCheck: profile ? profile.last_adaptive_check : null };
 }
 
 // ── Food database ─────────────────────────────────────────────
@@ -300,9 +328,10 @@ export function normalizeOffProduct(p) {
   let kcal = n['energy-kcal_100g'];
   if (kcal == null && n['energy_100g'] != null) kcal = num(n['energy_100g']) / 4.184; // kJ → kcal
   if (kcal == null && n['energy-kj_100g'] != null) kcal = num(n['energy-kj_100g']) / 4.184;
-  const name = (p.product_name_fr || p.product_name || '').trim();
+  const pick = v => (typeof v === 'string' ? v : (v && typeof v === 'object' ? (v.fr || v.en || Object.values(v)[0] || '') : ''));
+  const name = String(pick(p.product_name_fr) || pick(p.product_name) || '').trim();
   if (!name || kcal == null) return null;
-  const brand = (p.brands || '').split(',')[0].trim();
+  const brand = String(Array.isArray(p.brands) ? p.brands[0] || '' : p.brands || '').split(',')[0].trim();
   const serving = num(p.serving_quantity);
   return {
     name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name,
@@ -317,18 +346,65 @@ export function normalizeOffProduct(p) {
   };
 }
 
-export async function searchOpenFoodFacts(query, limit = 10) {
-  const q = (query || '').trim();
-  if (!q) return [];
+function fetchWithTimeout(url, ms = 9000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+    .finally(() => clearTimeout(t));
+}
+
+const OFF_FIELDS = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity';
+const _offCache = new Map();
+
+// search-a-licious (moteur de recherche officiel, rapide, CORS OK)
+async function offSearchALicious(q, size) {
+  const params = new URLSearchParams({ q, page_size: String(size), fields: OFF_FIELDS, langs: 'fr,en' });
+  const resp = await fetchWithTimeout('https://search.openfoodfacts.org/search?' + params.toString());
+  if (!resp.ok) throw new Error('search.openfoodfacts.org ' + resp.status);
+  const json = await resp.json();
+  return (json.hits || []).map(h => ({
+    ...h,
+    brands: Array.isArray(h.brands) ? h.brands.join(',') : h.brands,
+  }));
+}
+
+// Ancien endpoint CGI (repli)
+async function offSearchCgi(q, size) {
   const params = new URLSearchParams({
     search_terms: q, search_simple: '1', action: 'process', json: '1',
-    page_size: String(limit * 2), lc: 'fr',
-    fields: 'code,product_name,product_name_fr,brands,nutriments,serving_quantity',
+    page_size: String(size), sort_by: 'unique_scans_n', fields: OFF_FIELDS,
   });
-  const resp = await fetch('https://world.openfoodfacts.org/cgi/search.pl?' + params.toString());
-  if (!resp.ok) throw new Error('Open Food Facts indisponible (' + resp.status + ')');
+  const resp = await fetchWithTimeout('https://world.openfoodfacts.org/cgi/search.pl?' + params.toString());
+  if (!resp.ok) throw new Error('world.openfoodfacts.org ' + resp.status);
   const json = await resp.json();
-  return (json.products || []).map(normalizeOffProduct).filter(Boolean).slice(0, limit);
+  return json.products || [];
+}
+
+/**
+ * Recherche de produits de marque sur Open Food Facts (valeurs pour 100 g).
+ * Essaie le moteur search-a-licious puis l'endpoint CGI ; résultat mis en cache.
+ */
+export async function searchOpenFoodFacts(query, limit = 10) {
+  const q = (query || '').trim();
+  if (q.length < 2) return [];
+  const key = q.toLowerCase();
+  if (_offCache.has(key)) return _offCache.get(key);
+  let products = null, lastErr = null;
+  for (const fn of [offSearchALicious, offSearchCgi]) {
+    try {
+      products = await fn(q, limit * 2);
+      if (products && products.length) break;
+    } catch (e) { lastErr = e; console.warn('Open Food Facts', e); }
+  }
+  if (products == null) throw lastErr || new Error('Open Food Facts indisponible');
+  const seen = new Set();
+  const out = products.map(normalizeOffProduct).filter(Boolean).filter(p => {
+    const k = p.external_id || p.name.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0, limit);
+  _offCache.set(key, out);
+  return out;
 }
 
 /** Enregistre un produit OFF comme aliment perso (réutilise s'il existe déjà). */
@@ -451,28 +527,33 @@ export async function deleteMealLog(id) {
 
 // ── Quick favorites (top 10 used foods last 30 days) ──────────
 
-export async function getTopUsedFoods(limit = 10) {
+export async function getTopUsedFoods(limit = 10, days = 90) {
   const user_id = await getUserId();
-  const sinceStr = TZ.addDays(TZ.todayStr(), -30);
+  const sinceStr = TZ.addDays(TZ.todayStr(), -days);
 
   const { data, error } = await supabase
     .from('meal_logs')
-    .select('food_id, custom_name')
+    .select('food_id, quantity_g, created_at')
     .eq('user_id', user_id)
     .gte('date', sinceStr)
-    .not('food_id', 'is', null);
+    .not('food_id', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(1000);
   if (error) throw error;
 
-  const counts = {};
+  const counts = {}, lastQty = {};
   (data || []).forEach(r => {
     counts[r.food_id] = (counts[r.food_id] || 0) + 1;
+    if (lastQty[r.food_id] == null) lastQty[r.food_id] = r.quantity_g;
   });
   const sorted = Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([id]) => id);
 
-  return loadFoodsById(sorted);
+  const foods = await loadFoodsById(sorted);
+  const byId = Object.fromEntries(foods.map(f => [f.id, f]));
+  return sorted.map(id => byId[id] && { ...byId[id], use_count: counts[id], last_qty_g: lastQty[id] }).filter(Boolean);
 }
 
 // ── Weekly summary ────────────────────────────────────────────

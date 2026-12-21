@@ -1,10 +1,11 @@
-const CACHE_NAME = 'allin-v6';
+const CACHE_NAME = 'allin-v7';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/health.html',
   '/gym.html',
   '/finance.html',
+  '/library.html',
   '/po-water.html',
   '/auth.html',
   '/topbar.js',
@@ -14,6 +15,7 @@ const SHELL_ASSETS = [
   '/icons/logo.svg',
   '/icons/logo-small.svg',
   '/js/auth.js',
+  '/js/bottom-nav.js',
   '/js/cardio-data.js',
   '/js/tz.js',
   '/js/config.js',
@@ -67,17 +69,26 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Cache-first for all other static assets
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached;
-      return fetch(e.request).then(resp => {
+  // Réseau d'abord pour la même origine (HTML / JS / CSS) : un déploiement
+  // Vercel est visible dès le rechargement suivant. Avant, le cache-first
+  // servait indéfiniment d'anciens fichiers (« améliorations partiellement
+  // appliquées »). Le cache ne sert plus que de secours hors ligne.
+  const sameOrigin = new URL(url).origin === self.location.origin;
+  if (sameOrigin) {
+    e.respondWith(
+      fetch(e.request).then(resp => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
         }
         return resp;
-      });
-    })
+      }).catch(() => caches.match(e.request).then(c => c || caches.match('/index.html')))
+    );
+    return;
+  }
+
+  // Autres origines : cache-first
+  e.respondWith(
+    caches.match(e.request).then(cached => cached || fetch(e.request))
   );
 });

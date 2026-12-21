@@ -9,8 +9,8 @@
 
   // ─── Page map ────────────────────────────────────────────────
   const PAGE_MAP = {
-    'index.html':   { name: 'Goals',   active: 'goals'   },
-    '':             { name: 'Goals',   active: 'goals'   },
+    'index.html':   { name: 'Routine', active: 'goals'   },
+    '':             { name: 'Routine', active: 'goals'   },
     'health.html':  { name: 'Intake',  active: 'intake'  },
     'gym.html':     { name: 'Gym',     active: 'gym'     },
     'finance.html': { name: 'Finance', active: 'finance' },
@@ -464,6 +464,19 @@ main     { padding-top: 8px; }
   font-size: 10px; font-weight: 600;
   letter-spacing: 0.01em; line-height: 1;
 }
+
+/* ── Accessibilité & feedback (21/12) ── */
+:focus-visible { outline: 2px solid var(--accent-gold, #d4a853) !important; outline-offset: 2px; }
+#allin-toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px);
+  background: var(--bg-card, #1c1c1e); color: var(--text-primary, #fff); border: 1px solid var(--border-strong, #444);
+  border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 500; z-index: 10000;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 90vw; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+#allin-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#allin-toast.error { border-color: var(--accent-red, #ff453a); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 `;
 
   // ─── Greeting ────────────────────────────────────────────────
@@ -508,7 +521,7 @@ main     { padding-top: 8px; }
   // ─── Bottom nav HTML ─────────────────────────────────────────
   function buildBottomNav() {
     const tabs = [
-      { href: 'index.html',   key: 'goals',   label: 'Goals',   icon: '🎯' },
+      { href: 'index.html',   key: 'goals',   label: 'Routine', icon: '✅' },
       { href: 'health.html',  key: 'intake',  label: 'Intake',  icon: '🥗' },
       { href: 'gym.html',     key: 'gym',     label: 'Gym',     icon: '🏋️' },
       { href: 'finance.html', key: 'finance', label: 'Finance', icon: '💰' },
@@ -550,6 +563,39 @@ main     { padding-top: 8px; }
     const navWrap = document.createElement('div');
     navWrap.innerHTML = buildBottomNav();
     document.body.appendChild(navWrap.firstChild);
+  }
+
+  // ─── Toast discret (exposé globalement : window.allinToast) ──
+  window.allinToast = function (msg, kind) {
+    let t = document.getElementById('allin-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'allin-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.className = 'show' + (kind === 'error' ? ' error' : '');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => { t.className = kind === 'error' ? 'error' : ''; }, kind === 'error' ? 4000 : 2200);
+  };
+
+  // ─── Clavier numérique sur mobile pour tous les champs nombre ─
+  function enhanceNumberInputs(root) {
+    (root || document).querySelectorAll('input[type="number"]:not([inputmode])').forEach(inp => {
+      const step = inp.getAttribute('step');
+      inp.setAttribute('inputmode', step && !/^\d+$/.test(step) ? 'decimal' : (step ? 'numeric' : 'decimal'));
+    });
+  }
+  function watchNumberInputs() {
+    enhanceNumberInputs(document);
+    let pending = false;
+    new MutationObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; enhanceNumberInputs(document); });
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   // ─── Haptic (exposed globally) ───────────────────────────────
@@ -680,6 +726,7 @@ main     { padding-top: 8px; }
     setupTheme();
     lockGestures();
     startModalLock();
+    try { watchNumberInputs(); } catch (e) { /* non bloquant */ }
     if (!isAuthPage) { setupNavInteractions(); setupHeaderCollapse(); }
   }
 
