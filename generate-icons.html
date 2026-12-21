@@ -62,7 +62,7 @@ function drawIcon(canvas, size, maskable) {
   ctx.fill();
 
   // Ring: for maskable, ring stays in safe zone (inner 80%)
-  const safeScale = maskable ? 0.56 : 0.66;
+  const safeScale = maskable ? 0.22 : 0.28; // rayon de l'anneau (fraction de la taille)
   const cx = s / 2;
   const cy = s / 2;
   const radius = s * safeScale;

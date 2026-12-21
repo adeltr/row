@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v7';
+const CACHE_NAME = 'allin-v8';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -12,6 +12,7 @@ const SHELL_ASSETS = [
   '/time-blocking.js',
   '/manifest.json',
   '/favicon.svg',
+  '/icons/apple-touch-icon.png',
   '/icons/logo.svg',
   '/icons/logo-small.svg',
   '/js/auth.js',
