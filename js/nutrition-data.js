@@ -331,7 +331,10 @@ export function normalizeOffProduct(p) {
   const pick = v => (typeof v === 'string' ? v : (v && typeof v === 'object' ? (v.fr || v.en || Object.values(v)[0] || '') : ''));
   const name = String(pick(p.product_name_fr) || pick(p.product_name) || '').trim();
   if (!name || kcal == null) return null;
-  const brand = String(Array.isArray(p.brands) ? p.brands[0] || '' : p.brands || '').split(',')[0].trim();
+  // search-a-licious renvoie des tags (« xx:ferrero ») ; l'ancien endpoint du texte (« Ferrero, Nutella »)
+  let brand = String(Array.isArray(p.brands) ? p.brands[0] || '' : p.brands || '').split(',')[0].trim()
+    .replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ');
+  if (brand) brand = brand.charAt(0).toUpperCase() + brand.slice(1);
   const serving = num(p.serving_quantity);
   return {
     name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name,
@@ -362,10 +365,7 @@ async function offSearchALicious(q, size) {
   const resp = await fetchWithTimeout('https://search.openfoodfacts.org/search?' + params.toString());
   if (!resp.ok) throw new Error('search.openfoodfacts.org ' + resp.status);
   const json = await resp.json();
-  return (json.hits || []).map(h => ({
-    ...h,
-    brands: Array.isArray(h.brands) ? h.brands.join(',') : h.brands,
-  }));
+  return json.hits || [];
 }
 
 // Ancien endpoint CGI (repli)
@@ -399,7 +399,7 @@ export async function searchOpenFoodFacts(query, limit = 10) {
   if (products == null) throw lastErr || new Error('Open Food Facts indisponible');
   const seen = new Set();
   const out = products.map(normalizeOffProduct).filter(Boolean).filter(p => {
-    const k = p.external_id || p.name.toLowerCase();
+    const k = p.name.toLowerCase() + '|' + p.calories_per_100g;   // doublons (même produit, codes-barres différents)
     if (seen.has(k)) return false;
     seen.add(k); return true;
   }).slice(0, limit);

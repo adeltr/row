@@ -9,6 +9,7 @@
 - **Routine** : la grille n'était chargée qu'à la fin d'un boot séquentiel, sans nouvel essai. Un 1er chargement raté laissait la grille vide jusqu'au clic sur « Load more ».
 
 ## Changements
+- Open Food Facts : l'ancien endpoint `cgi/search.pl` répond **503** (vérifié le 21/12), d'où « Nutella : aucun résultat ». Le nouveau moteur `search.openfoodfacts.org` a été testé avec la vraie API : Nutella et Coca Zéro (0 kcal) sont trouvés. Les marques au format `xx:ferrero` sont nettoyées et les doublons supprimés.
 - `js/nutrition-data.js` : `loadProfile` filtre sur `user_id`, lève une erreur au lieu de renvoyer `null`. Cible adaptative : objectif −0,7 kg/sem, écart converti en kcal (1 kg ≈ 7 700 kcal), borné à ±150 kcal, protéines 200 g fixes. Open Food Facts : search.openfoodfacts.org puis l'ancien endpoint en secours, délai max 9 s, cache. « Most used » calculé depuis le journal (90 j).
 - `health.html` : cible recalculée en direct pendant la saisie du poids (carte Poids et modale Profil). Affichage de la cible en vigueur et de la date du dernier ajustement. Squelettes de chargement. Validation inline (profil, aliment perso à 0 kcal). Toasts de confirmation. Bouton « Réessayer » sur les erreurs (profil, journal, récap).
 - Recherche d'aliments : Favoris en haut, puis base locale, puis Open Food Facts lancé automatiquement. Étoile sur chaque résultat. Quand le champ est vide : Favoris et Most used.
