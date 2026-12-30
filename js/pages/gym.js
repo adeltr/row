@@ -85,6 +85,18 @@ initUserMenu();
   // ============================================================
   const $ = (id) => document.getElementById(id);
   function unit() { return state.units; }
+  // Séries en base : { weight, reps } (mode libre, unité du profil) ou
+  // { weight_kg, reps, rir… } (programmes). On garde l'original pour le
+  // réenregistrer intact quand une autre série du même jour change.
+  function logFromSet(s, date) {
+    const kg = Number(s.weight_kg) || 0;
+    const weight = s.weight != null ? Number(s.weight) || 0
+      : state.units === 'lb' ? Math.round(kg * 2.20462 * 10) / 10 : kg;
+    return { weight, reps: Number(s.reps) || 0, date, raw: s };
+  }
+  function rawSet(l) { return l.raw || { weight: l.weight, reps: l.reps }; }
+  // « 2026-12-30 » lu comme minuit UTC s'affichait la veille à Montréal
+  function logDate(l) { return new Date(l.date.slice(0, 10) + 'T12:00:00'); }
   function uid() { return 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 9999); }
   function gymName(id) { const g = state.gyms.find(x => x.id === id); return g ? g.name : id; }
   function dayName(id) { const d = state.days.find(x => x.id === id); return d ? d.name : id; }
@@ -204,7 +216,7 @@ initUserMenu();
     if (!ex || !logs.length) { wrap.classList.remove('show'); return; }
     const last = logs[logs.length - 1];
     const setStr = ex.bw ? (last.reps + ' reps') : (last.weight + unit() + ' × ' + last.reps);
-    const d = new Date(last.date);
+    const d = logDate(last);
     const da = Math.floor((Date.now() - d.getTime()) / 86400000);
     const ago = da === 0 ? 'today' : da === 1 ? 'yesterday' : da + ' days ago';
     v.textContent = setStr;
@@ -295,7 +307,7 @@ initUserMenu();
       return;
     }
     wrap.innerHTML = logs.slice(0, 12).map((l, i) => {
-      const d = new Date(l.date);
+      const d = logDate(l);
       const dStr = (d.getMonth() + 1) + '/' + d.getDate();
       const setStr = ex.bw ? (l.reps + ' reps') : (l.weight + unit() + ' × ' + l.reps);
       const realIdx = logs.length - 1 - i; // since we reversed
@@ -318,7 +330,7 @@ initUserMenu();
         if (removed) {
           const dateStr = (removed.date || '').slice(0, 10);
           if (dateStr) {
-            const remainingSets = arr.filter(l => l.date.slice(0,10) === dateStr).map(l => ({ weight: l.weight, reps: l.reps }));
+            const remainingSets = arr.filter(l => l.date.slice(0,10) === dateStr).map(rawSet);
             GymData.logExercise(state.currentEx, dateStr, remainingSets).catch(console.error);
           }
         }
@@ -610,9 +622,11 @@ initUserMenu();
     if (!ex.bw && w <= 0) { alert('Enter a weight.'); return; }
     const dateStr = TZ.todayStr();
     const arr = state.logs[ex.id] || [];
-    arr.push({ weight: w, reps: reps, date: new Date().toISOString() });
+    // Le jour est celui de Montréal, jamais l'heure UTC : après 19 h l'UTC est déjà
+    // demain, et la série était exclue de l'enregistrement du jour.
+    arr.push({ weight: w, reps: reps, date: dateStr });
     state.logs[ex.id] = arr;
-    const todaySets = arr.filter(l => l.date.slice(0,10) === dateStr).map(l => ({ weight: l.weight, reps: l.reps }));
+    const todaySets = arr.filter(l => l.date.slice(0,10) === dateStr).map(rawSet);
     GymData.logExercise(ex.id, dateStr, todaySets).catch(console.error);
     renderAll();
     // Strength changed → composition estimate may shift
@@ -1235,15 +1249,15 @@ initUserMenu();
       if (logs.length < 2 || ex.bw) {
         // Still count volume / sessions even for bodyweight + sparse exercises
         logs.forEach(l => {
-          if (new Date(l.date) >= start) {
+          if (logDate(l) >= start) {
             workoutDays.add(l.date.slice(0, 10));
             totalVolumeInWindow += (l.weight || 0) * (l.reps || 0);
           }
         });
         return;
       }
-      const inWin  = logs.filter(l => new Date(l.date) >= start);
-      const before = logs.filter(l => new Date(l.date) < start);
+      const inWin  = logs.filter(l => logDate(l) >= start);
+      const before = logs.filter(l => logDate(l) < start);
       inWin.forEach(l => {
         workoutDays.add(l.date.slice(0, 10));
         totalVolumeInWindow += (l.weight || 0) * (l.reps || 0);
@@ -1703,7 +1717,7 @@ initUserMenu();
       state.logs[exId] = [];
       entries.forEach(({ date, sets }) => {
         (sets || []).forEach(s => {
-          state.logs[exId].push({ weight: s.weight || 0, reps: s.reps || 0, date });
+          state.logs[exId].push(logFromSet(s, date));
         });
       });
       state.logs[exId].sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -1741,7 +1755,7 @@ initUserMenu();
         state.logs[exId] = [];
         entries.forEach(({ date, sets }) => {
           (sets || []).forEach(s => {
-            state.logs[exId].push({ weight: s.weight || 0, reps: s.reps || 0, date });
+            state.logs[exId].push(logFromSet(s, date));
           });
         });
         state.logs[exId].sort((a, b) => new Date(a.date) - new Date(b.date));
