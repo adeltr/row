@@ -160,7 +160,7 @@ initUserMenu();
     const d = new Date();
     const dows = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const mons = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-    $('dayPillLabel').textContent = dows[d.getDay()] + ', ' + mons[d.getMonth()] + ' ' + d.getDate();
+    $('dayPillLabel').textContent = dows[d.getDay()] + ', ' + d.getDate() + ' ' + mons[d.getMonth()];
   }
 
   function renderWater() {
@@ -238,7 +238,7 @@ initUserMenu();
       days.push({ date: d, key: k, count: n });
     }
     list.innerHTML = days.map(({date, count}) => {
-      const dows = ['Sun','Mon','Tue','Wed','THU','Fri','Sat'];
+      const dows = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
       const lbl = dows[date.getDay()] + ' ' + (date.getMonth()+1) + '/' + date.getDate();
       const pct = Math.min(100, (count / target) * 100);
       const cls = (count >= target) ? '' : 'miss';

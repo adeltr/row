@@ -156,10 +156,10 @@ body::before {
 }
 
 .brand-tagline {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   letter-spacing: 0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   line-height: 1.4;
 }
 
@@ -178,10 +178,10 @@ body::before {
   flex: 1;
   padding: 8px;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-muted);
   border-radius: 7px;
   cursor: pointer;
@@ -200,10 +200,10 @@ body::before {
 
 .field label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-muted);
   margin-bottom: 8px;
 }
@@ -242,7 +242,7 @@ body::before {
   font-weight: 800;
   font-family: var(--font);
   letter-spacing: 0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   cursor: pointer;
   transition: opacity 0.18s, transform 0.12s, box-shadow 0.18s;
   box-shadow: 0 4px 20px rgba(107,147,255,0.35);
@@ -262,7 +262,7 @@ body::before {
   display: block;
   text-align: center;
   margin-top: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   cursor: pointer;
   transition: color 0.15s;

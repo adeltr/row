@@ -37,7 +37,7 @@
     <div class="stack-card">
       <div class="stack-ticker" id="stackTicker">
         <span class="stack-ticker-dot"></span>
-        <span class="stack-ticker-label">STACK</span>
+        <span class="stack-ticker-label">Stack</span>
         <span class="stack-ticker-sep">·</span>
         <span class="stack-ticker-msg" id="stackTickerMsg">All caught up — keep it rolling</span>
         <span class="stack-ticker-count" id="stackTickerCount">0/0</span>
@@ -50,7 +50,7 @@
       <div class="stack-progress-track"><div id="stackProgressBar" class="stack-progress-fill"></div></div>
       <div id="stackGroups"></div>
       <div class="stack-add-wrap">
-        <button id="stackAddTriggerBtn" class="stack-trigger-btn">＋ Add supplement</button>
+        <button id="stackAddTriggerBtn" class="stack-trigger-btn">＋ Ajouter un complément</button>
       </div>
     </div>
     <div class="attribution">// editable template · data stored in Supabase</div>
@@ -64,9 +64,9 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
-    <div class="w-divider"><span>WATER</span></div>
+    <div class="w-divider"><span>Eau</span></div>
     <div class="w-card">
-      <div class="water-label" id="wWaterUnitLabel">BOTTLES DRANK TODAY</div>
+      <div class="water-label" id="wWaterUnitLabel">Bottles drank today</div>
       <div class="water-row">
         <span class="water-num" id="wWaterNum">0</span>
         <span class="water-target" id="wWaterTarget">/ 9</span>
@@ -240,7 +240,7 @@
 <!-- Stack add bottom sheet -->
 <div class="modal-bg" id="stackAddSheetBg">
   <div class="modal stack-add-modal">
-    <h3>Add supplement</h3>
+    <h3>Ajouter un complément</h3>
     <div class="stack-name-wrap" style="margin-bottom:12px">
       <input id="stackAddName" type="text" placeholder="Name (e.g. B-complex)" class="stack-input" autocomplete="off" spellcheck="false" style="width:100%">
       <div id="stackSearchResults" class="stack-search-results" hidden></div>
@@ -263,7 +263,7 @@
     <div class="modal-section">
       <h4>Profile</h4>
       <div class="field-row">
-        <div class="field"><label>Weight</label><input type="number" id="wSetWeight" step="0.5" min="20" max="300"></div>
+        <div class="field"><label>Poids</label><input type="number" id="wSetWeight" step="0.5" min="20" max="300"></div>
         <div class="field"><label>Weight unit</label>
           <div class="seg" id="wSetWeightUnit"><button data-u="kg">kg</button><button data-u="lb">lb</button></div>
         </div>
@@ -291,7 +291,7 @@
       <div class="field">
         <label>Average caffeine per day (mg)</label>
         <input type="number" id="wSetCaffeine" min="0" max="1000" step="10">
-        <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">~1 cup coffee = 95 mg · espresso = 75 mg · energy drink = 160 mg.</div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">~1 cup coffee = 95 mg · espresso = 75 mg · energy drink = 160 mg.</div>
       </div>
     </div>
     <div class="modal-section">
@@ -302,7 +302,7 @@
           <input type="text" class="w-search-input" id="wSubSearch" placeholder="Type a name (Adderall, Concerta…)" autocomplete="off">
           <div class="w-search-results" id="wSubResults"></div>
         </div>
-        <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">Each substance bumps your daily water target.</div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">Each substance bumps your daily water target.</div>
       </div>
       <div class="w-subs-list" id="wSubsList"></div>
     </div>
@@ -324,7 +324,7 @@
         <div class="field"><label>Poids actuel (kg)</label><input type="number" id="nutProfWeight" step="0.1" min="30" max="300" inputmode="decimal" placeholder="—"></div>
         <div class="field"><label>Dernière mise à jour</label><div id="nutProfWeightDate" style="font-size:13px;color:var(--text-secondary);padding:11px 0">—</div></div>
       </div>
-      <div style="font-size:11px;color:var(--text-tertiary);margin:-4px 0 8px;line-height:1.45">Modifier le poids enregistre une pesée datée d’aujourd’hui et recalcule la cible.</div>
+      <div style="font-size:12px;color:var(--text-tertiary);margin:-4px 0 8px;line-height:1.45">Modifier le poids enregistre une pesée datée d’aujourd’hui et recalcule la cible.</div>
       <div class="nut-live-target" id="nutProfLive" aria-live="polite"></div>
       <div class="nut-field-err" id="nutProfErr" role="alert"></div>
       <svg class="nut-wt-svg" id="nutProfWtSvg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Historique des pesées"></svg>
@@ -363,7 +363,7 @@
         <button data-v="maintain">Maintien</button>
         <button data-v="gain">Prise +300</button>
       </div>
-      <div style="font-size:11px;color:var(--text-tertiary);margin-top:8px;line-height:1.5">Ajustement en kcal/jour par rapport à ta dépense (TDEE). Chaque dimanche, la cible s’adapte à ta perte réelle (±150 kcal). Le sport du jour ajoute un bonus.</div>
+      <div style="font-size:12px;color:var(--text-tertiary);margin-top:8px;line-height:1.5">Ajustement en kcal/jour par rapport à ta dépense (TDEE). Chaque dimanche, la cible s’adapte à ta perte réelle (±150 kcal). Le sport du jour ajoute un bonus.</div>
     </div>
     <div class="modal-section">
       <h4>Macros</h4>
@@ -394,7 +394,7 @@
       <div class="field"><label>Lipides (g / 100 g)</label><input type="number" id="nutCfFat" inputmode="decimal" placeholder="0" min="0" step="0.1"></div>
     </div>
     <div class="field" style="max-width:50%"><label>Portion par défaut (g/ml)</label><input type="number" id="nutCfPortion" inputmode="decimal" value="100" min="1" step="5"></div>
-    <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px">0 kcal accepté (boissons zéro, café, thé…).</div>
+    <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px">0 kcal accepté (boissons zéro, café, thé…).</div>
     <div class="modal-actions">
       <div class="nut-field-err" id="nutCfErr" role="alert" style="flex-basis:100%"></div>
       <button class="btn-secondary" id="nutCfCancel">Annuler</button>

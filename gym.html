@@ -138,11 +138,11 @@ const CONFIG = {
     <div class="gym-active-banner hidden" id="gymActiveBanner">
       <div class="gym-banner-inner">
         <div style="min-width:0">
-          <div class="gym-banner-label" id="gymBannerLabel">ACTIVE PROGRAM</div>
+          <div class="gym-banner-label" id="gymBannerLabel">Active program</div>
           <div class="gym-banner-name" id="gymBannerName">—</div>
           <div class="gym-banner-session" id="gymBannerSession">—</div>
         </div>
-        <button class="gym-banner-btn" id="gymStartWorkoutBtn">Start Workout</button>
+        <button class="gym-banner-btn" id="gymStartWorkoutBtn">Commencer</button>
       </div>
     </div>
 
@@ -169,42 +169,42 @@ const CONFIG = {
       <!-- toolbar: Discover | My Programs + search -->
       <div class="prog-toolbar">
         <div class="prog-toggle">
-          <button class="prog-tog-btn active" id="progTogDiscover">DISCOVER</button>
-          <button class="prog-tog-btn" id="progTogMine">MY PROGRAMS</button>
+          <button class="prog-tog-btn active" id="progTogDiscover">Découvrir</button>
+          <button class="prog-tog-btn" id="progTogMine">Mes programmes</button>
         </div>
-        <input class="prog-search" id="progSearch" type="search" placeholder="Search...">
+        <input class="prog-search" id="progSearch" type="search" placeholder="Rechercher…">
       </div>
 
       <!-- ── DISCOVER VIEW ──────────────────────────────────── -->
       <div id="progViewDiscover">
         <div class="prog-filters" id="progGoalFilters">
-          <span class="prog-filter-label">GOAL</span>
-          <button class="prog-chip active" data-goal="">ALL</button>
-          <button class="prog-chip" data-goal="strength">STRENGTH</button>
-          <button class="prog-chip" data-goal="hypertrophy">HYPERTROPHY</button>
-          <button class="prog-chip" data-goal="cutting">CUTTING</button>
-          <button class="prog-chip" data-goal="recomp">RECOMP</button>
-          <button class="prog-chip" data-goal="endurance">ENDURANCE</button>
+          <span class="prog-filter-label">Objectif</span>
+          <button class="prog-chip active" data-goal="">Tous</button>
+          <button class="prog-chip" data-goal="strength">Force</button>
+          <button class="prog-chip" data-goal="hypertrophy">Volume</button>
+          <button class="prog-chip" data-goal="cutting">Sèche</button>
+          <button class="prog-chip" data-goal="recomp">Recomposition</button>
+          <button class="prog-chip" data-goal="endurance">Endurance</button>
         </div>
         <div class="prog-filters" id="progLevelFilters">
-          <span class="prog-filter-label">LEVEL</span>
-          <button class="prog-chip active" data-level="">ALL</button>
-          <button class="prog-chip" data-level="beginner">BEGINNER</button>
-          <button class="prog-chip" data-level="intermediate">INTERMEDIATE</button>
-          <button class="prog-chip" data-level="advanced">ADVANCED</button>
+          <span class="prog-filter-label">Niveau</span>
+          <button class="prog-chip active" data-level="">Tous</button>
+          <button class="prog-chip" data-level="beginner">Débutant</button>
+          <button class="prog-chip" data-level="intermediate">Intermédiaire</button>
+          <button class="prog-chip" data-level="advanced">Avancé</button>
         </div>
         <div class="prog-sort-bar">
-          <span class="prog-filter-label">SORT</span>
-          <button class="prog-sort-btn active" data-sort="">POPULAR</button>
-          <button class="prog-sort-btn" data-sort="rating">TOP RATED</button>
-          <button class="prog-sort-btn" data-sort="newest">NEWEST</button>
+          <span class="prog-filter-label">Tri</span>
+          <button class="prog-sort-btn active" data-sort="">Populaires</button>
+          <button class="prog-sort-btn" data-sort="rating">Mieux notés</button>
+          <button class="prog-sort-btn" data-sort="newest">Récents</button>
         </div>
         <div class="prog-grid" id="progGrid"></div>
       </div>
 
       <!-- ── MY PROGRAMS VIEW ──────────────────────────────── -->
       <div id="progViewMine" hidden>
-        <button class="prog-create-btn" id="progCreateBtn">+ CREATE NEW PROGRAM</button>
+        <button class="prog-create-btn" id="progCreateBtn">+ create new program</button>
         <div id="progMineList"></div>
       </div>
 
@@ -218,41 +218,41 @@ const CONFIG = {
       <div id="progViewEditor" hidden>
         <div class="prog-editor-header">
           <button class="prog-back-btn" id="progEditorBack" style="padding:0">← BACK</button>
-          <span class="prog-editor-title" id="progEditorTitle">NEW PROGRAM</span>
+          <span class="prog-editor-title" id="progEditorTitle">New program</span>
         </div>
         <form id="progEditorForm" onsubmit="return false">
           <div class="pe-form-row">
-            <label class="pe-label" for="pe-name">PROGRAM NAME</label>
+            <label class="pe-label" for="pe-name">Program name</label>
             <input class="pe-input" id="pe-name" type="text" placeholder="e.g. Sèche Essan — 7 semaines" required>
           </div>
           <div class="pe-form-row">
-            <label class="pe-label" for="pe-desc">DESCRIPTION</label>
+            <label class="pe-label" for="pe-desc">Description</label>
             <textarea class="pe-textarea" id="pe-desc" placeholder="What's this program about?"></textarea>
           </div>
           <div class="pe-form-inline">
             <div class="pe-form-row">
-              <label class="pe-label" for="pe-goal">GOAL</label>
+              <label class="pe-label" for="pe-goal">Objectif</label>
               <select class="pe-select" id="pe-goal">
                 <option value="">—</option>
-                <option value="strength">Strength</option>
-                <option value="hypertrophy">Hypertrophy</option>
-                <option value="cutting">Cutting</option>
-                <option value="recomp">Recomp</option>
+                <option value="strength">Force</option>
+                <option value="hypertrophy">Volume</option>
+                <option value="cutting">Sèche</option>
+                <option value="recomp">Recomposition</option>
                 <option value="endurance">Endurance</option>
                 <option value="general">General</option>
               </select>
             </div>
             <div class="pe-form-row">
-              <label class="pe-label" for="pe-level">LEVEL</label>
+              <label class="pe-label" for="pe-level">Niveau</label>
               <select class="pe-select" id="pe-level">
                 <option value="">—</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
+                <option value="beginner">Débutant</option>
+                <option value="intermediate">Intermédiaire</option>
+                <option value="advanced">Avancé</option>
               </select>
             </div>
             <div class="pe-form-row" style="max-width:80px">
-              <label class="pe-label" for="pe-weeks">WEEKS</label>
+              <label class="pe-label" for="pe-weeks">Weeks</label>
               <input class="pe-input" id="pe-weeks" type="number" min="1" max="52" value="4">
             </div>
           </div>
@@ -260,14 +260,14 @@ const CONFIG = {
             <input type="checkbox" id="pe-public">
             <label for="pe-public">Make public (others can browse & copy)</label>
           </div>
-          <button class="pe-save-btn" id="peProgSaveBtn">SAVE PROGRAM</button>
+          <button class="pe-save-btn" id="peProgSaveBtn">Save program</button>
 
           <!-- Sessions section (shown after program saved) -->
           <div id="peSectSessions" style="display:none">
-            <div class="prog-section-label">SESSIONS</div>
+            <div class="prog-section-label">Séances</div>
             <div id="peSessionsList"></div>
-            <button class="pe-add-sess-btn" id="peAddSessBtn">+ ADD SESSION</button>
-            <div class="prog-section-label" style="margin-top:18px">WEEKLY SCHEDULE</div>
+            <button class="pe-add-sess-btn" id="peAddSessBtn">+ add session</button>
+            <div class="prog-section-label" style="margin-top:18px">Weekly schedule</div>
             <div id="peSchedule"></div>
           </div>
         </form>
@@ -308,7 +308,7 @@ const CONFIG = {
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
             </button>
           </div>
-          <div class="po-no-ex" id="noExMsg" style="display:none">No exercises here yet. Tap <strong>+</strong> to add one.</div>
+          <div class="po-no-ex" id="noExMsg" style="display:none">Aucun exercice. Touche <strong>+</strong> pour en ajouter un.</div>
         </div>
 
         <!-- Log a set -->
@@ -316,13 +316,13 @@ const CONFIG = {
           <div class="po-sub-title">Ta meilleure série du jour</div>
           <div class="po-bw-banner" id="bwBanner">Bodyweight — log reps only</div>
           <div class="po-last-set" id="lastSet">
-            <span class="po-last-label">Last time</span>
+            <span class="po-last-label">Dernière fois</span>
             <span class="po-last-value" id="lastSetValue"></span>
             <span class="po-last-meta" id="lastSetMeta"></span>
           </div>
           <div class="po-log-grid" id="logGrid">
             <div class="po-field" id="weightField">
-              <label id="weightLabel">Weight (kg)</label>
+              <label id="weightLabel">Charge (kg)</label>
               <div class="po-weight-row">
                 <button class="po-w-btn" id="weightDownBtn" type="button">−</button>
                 <input type="number" id="weightInput" step="0.5" inputmode="decimal" placeholder="0">
@@ -349,7 +349,7 @@ const CONFIG = {
 
         <!-- Prescription -->
         <div class="po-sub-section">
-          <div class="po-sub-title">Next session</div>
+          <div class="po-sub-title">Prochaine séance</div>
           <div id="rxWrap"></div>
         </div>
 
@@ -362,11 +362,11 @@ const CONFIG = {
               <div class="po-stat-val" id="oneRm">—<span class="po-unit" id="oneRmUnit">kg</span></div>
             </div>
             <div class="po-stat-box">
-              <div class="po-stat-label">Best set</div>
+              <div class="po-stat-label">Meilleure série</div>
               <div class="po-stat-val" id="bestSet">—</div>
             </div>
             <div class="po-stat-box">
-              <div class="po-stat-label">Sessions</div>
+              <div class="po-stat-label">Séances</div>
               <div class="po-stat-val" id="sessionCount">—</div>
             </div>
           </div>
@@ -374,7 +374,7 @@ const CONFIG = {
 
         <!-- Trend -->
         <div class="po-sub-section">
-          <div class="po-sub-title">Trend (last 10 sessions)</div>
+          <div class="po-sub-title">Tendance (10 dernières séances)</div>
           <div class="po-spark-wrap">
             <svg class="po-spark-svg" id="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none">
               <defs>
@@ -392,32 +392,32 @@ const CONFIG = {
         <div class="po-sub-section">
           <div class="po-sub-title">Historique</div>
           <div id="historyCard">
-            <div class="po-empty">No logs yet.</div>
+            <div class="po-empty">Rien d’enregistré.</div>
           </div>
         </div>
 
         <!-- Today's Workout -->
         <div class="po-sub-section">
-          <div class="po-sub-title">Today's workout</div>
+          <div class="po-sub-title">Séance du jour</div>
           <div class="po-tw" id="poTw">
             <div class="po-tw-head">
               <div>
                 <div class="po-tw-eyebrow" id="poTwDateLabel">Aujourd’hui</div>
                 <div class="po-tw-summary">
                   <span class="po-tw-summary-num" id="poTwSetCount">0</span>
-                  <span class="po-tw-summary-label">sets</span>
+                  <span class="po-tw-summary-label">séries</span>
                   <span class="po-tw-summary-sep">·</span>
                   <span class="po-tw-summary-vol" id="poTwTotalVol">0 kg lifted</span>
                 </div>
               </div>
-              <button class="po-tw-done-btn" id="poTwDoneBtn" type="button">Mark workout done</button>
+              <button class="po-tw-done-btn" id="poTwDoneBtn" type="button">Séance terminée</button>
             </div>
             <ul class="po-tw-list" id="poTwList"></ul>
             <div class="po-tw-empty" id="poTwEmpty">No sets logged today — log one above and it'll appear here.</div>
           </div>
 
           <button type="button" class="po-tw-past-toggle" id="poTwPastToggle" aria-expanded="false">
-            <span>Past workouts <span class="po-tw-past-count" id="poTwPastCount">0</span></span>
+            <span>Séances passées <span class="po-tw-past-count" id="poTwPastCount">0</span></span>
             <span class="po-tw-past-arrow" id="poTwPastArrow">▾</span>
           </button>
           <div class="po-tw-past-body" id="poTwPastBody" style="display:none"></div>
@@ -430,7 +430,7 @@ const CONFIG = {
       <!-- List view -->
       <div id="histViewList">
         <div id="histList"></div>
-        <button class="hist-load-more hidden" id="histLoadMore">Load more</button>
+        <button class="hist-load-more hidden" id="histLoadMore">Voir plus</button>
       </div>
       <!-- Detail view -->
       <div id="histViewDetail" hidden>
@@ -442,7 +442,7 @@ const CONFIG = {
     <!-- STATS sub-tab — body weight tracker + PR tracker (placeholder) -->
     <div data-strength-panel="stats" hidden>
       <div class="wt-section">
-        <div class="wt-divider"><span>WEIGHT</span></div>
+        <div class="wt-divider"><span>Poids</span></div>
         <div class="wt-card">
           <div class="wt-row">
             <span class="wt-num" id="wtNum">—</span>
@@ -472,12 +472,12 @@ const CONFIG = {
             <div class="wt-meta" id="wtMeta"></div>
           </div>
           <div class="wt-legend hidden" id="wtLegend">
-            <span class="wt-legend-item"><span class="wt-legend-dot"></span>DAILY</span>
-            <span class="wt-legend-item"><span class="wt-legend-dot wt-legend-dot-avg"></span>7-DAY AVG</span>
+            <span class="wt-legend-item"><span class="wt-legend-dot"></span>Jour</span>
+            <span class="wt-legend-item"><span class="wt-legend-dot wt-legend-dot-avg"></span>Moyenne 7 jours</span>
           </div>
           <div class="wt-comp hidden" id="wtComp">
             <div class="wt-comp-h">
-              <span class="wt-comp-label">Composition estimate</span>
+              <span class="wt-comp-label">Estimation de composition</span>
               <span class="wt-comp-window" id="wtCompWindow">last 30d</span>
             </div>
             <div class="wt-comp-headline" id="wtCompHeadline">—</div>
@@ -488,11 +488,11 @@ const CONFIG = {
             <div class="wt-locked-info">
               <span class="wt-locked-check">✓</span>
               <div>
-                <div class="wt-locked-label">LOGGED TODAY</div>
+                <div class="wt-locked-label">Fait aujourd’hui</div>
                 <div class="wt-locked-value" id="wtLockedValue">— kg</div>
               </div>
             </div>
-            <button class="wt-edit-btn" id="wtEditBtn">Edit</button>
+            <button class="wt-edit-btn" id="wtEditBtn">Modifier</button>
           </div>
           <div class="wt-input-row" id="wtInputRow">
             <div class="wt-input-top">
@@ -504,7 +504,7 @@ const CONFIG = {
         </div>
         <button class="wt-progress-link" id="wtProgressLink" type="button" aria-label="Open progress photos">
           <div>
-            <div class="wt-progress-label">PROGRESS PHOTOS</div>
+            <div class="wt-progress-label">Photos de progression</div>
             <div class="wt-progress-count" id="wtProgressCount">0 photos</div>
           </div>
           <span class="wt-progress-arrow">→</span>
@@ -515,8 +515,8 @@ const CONFIG = {
       <div id="prPanel">
         <div class="prog-section-label" style="margin-top:8px">PR TRACKER — ESTIMATED 1RM</div>
         <div class="pr-sort-bar">
-          <button class="pr-sort-btn active" data-sort="1rm">TOP 1RM</button>
-          <button class="pr-sort-btn" data-sort="recent">RECENT</button>
+          <button class="pr-sort-btn active" data-sort="1rm">Top 1rm</button>
+          <button class="pr-sort-btn" data-sort="recent">Récent</button>
           <button class="pr-sort-btn" data-sort="name">A→Z</button>
         </div>
         <div id="prList"><div class="prog-loading">Loading PRs…</div></div>
@@ -536,11 +536,11 @@ const CONFIG = {
       </div>
       <div class="stch-checkin-row">
         <select class="stch-select" id="stchRoutinePick">
-          <option value="">Pick a routine…</option>
+          <option value="">Choisir une routine</option>
         </select>
         <input class="stch-dur-input" id="stchDurationInput" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Duration in minutes">
       </div>
-      <textarea class="stch-notes-input" id="stchNotesInput" placeholder="Optional notes…" rows="2"></textarea>
+      <textarea class="stch-notes-input" id="stchNotesInput" placeholder="Notes (facultatif)" rows="2"></textarea>
       <button class="stch-log-btn" id="stchLogBtn">Enregistrer</button>
       <div class="stch-toast hidden" id="stchToast"></div>
     </div>
@@ -548,14 +548,14 @@ const CONFIG = {
     <!-- Routines -->
     <div class="stch-section-header">
       <span class="stch-section-label">Routines</span>
-      <button class="stch-new-btn" id="stchNewRoutineBtn">+ NEW</button>
+      <button class="stch-new-btn" id="stchNewRoutineBtn">+ Nouveau</button>
     </div>
     <div id="stchRoutinesList"><div class="stch-loading">Chargement…</div></div>
 
     <!-- History (collapsible) -->
     <div class="stch-section-header" style="margin-top:20px">
       <span class="stch-section-label">Historique</span>
-      <button class="stch-collapse-btn" id="stchHistoryToggle" aria-expanded="false">SHOW ▾</button>
+      <button class="stch-collapse-btn" id="stchHistoryToggle" aria-expanded="false">Afficher ▾</button>
     </div>
     <div id="stchHistoryPanel" hidden>
       <div id="stchHistoryCal"></div>
@@ -581,11 +581,11 @@ const CONFIG = {
     <!-- ── LOG RUN ── -->
     <div data-run-panel="log">
 
-      <button class="run-quick-same hidden" id="runQuickSame">QUICK LOG: SAME AS LAST</button>
+      <button class="run-quick-same hidden" id="runQuickSame">Reprendre la dernière séance</button>
 
       <!-- Type de séance : libre / Norwegian 4x4 / marche inclinée / intervalles -->
       <div class="run-section">
-        <div class="run-section-title">SÉANCE</div>
+        <div class="run-section-title">Séance</div>
         <div class="cdo-seg" id="runKindSeg">
           <button data-k="free" class="active">Libre</button>
           <button data-k="norwegian_4x4">Norwegian 4x4</button>
@@ -606,13 +606,13 @@ const CONFIG = {
 
         <div class="run-form-grid" style="margin-bottom:10px">
           <div class="run-field">
-            <span class="run-label">DATE</span>
+            <span class="run-label">Date</span>
             <input class="run-input" type="date" id="runDate">
           </div>
           <div class="run-field">
-            <span class="run-label">TYPE</span>
+            <span class="run-label">Type</span>
             <select class="run-select" id="runType">
-              <option value="easy">Easy</option>
+              <option value="easy">Facile</option>
               <option value="long">Long</option>
               <option value="tempo">Tempo</option>
               <option value="threshold">Threshold</option>
@@ -644,7 +644,7 @@ const CONFIG = {
         <!-- Live pace display -->
         <div class="run-pace-card" id="runPaceCard">
           <div class="run-pace-value" id="runPaceVal">—</div>
-          <div class="run-pace-label">AVG PACE · AUTO-CALCULATED</div>
+          <div class="run-pace-label">Allure moyenne, calculée</div>
         </div>
         <div class="cdo-kcal" id="runKcalEst"></div>
 
@@ -653,7 +653,7 @@ const CONFIG = {
           <span class="run-label">Effort <span id="runEffortNum">—</span></span>
           <div class="run-effort-row">
             <input class="run-effort-slider" type="range" id="runEffort" min="1" max="10" value="5">
-            <span class="run-effort-badge" id="runEffortLabel">Moderate</span>
+            <span class="run-effort-badge" id="runEffortLabel">Modéré</span>
           </div>
         </div>
 
@@ -661,13 +661,13 @@ const CONFIG = {
           <div class="run-field">
             <span class="run-label">Souliers</span>
             <select class="run-select" id="runShoe">
-              <option value="">No shoe selected</option>
+              <option value="">Aucune paire</option>
             </select>
           </div>
           <div class="run-field">
             <span class="run-label">Parcours</span>
             <select class="run-select" id="runRoute">
-              <option value="">No route</option>
+              <option value="">Aucun parcours</option>
             </select>
           </div>
         </div>
@@ -677,7 +677,7 @@ const CONFIG = {
       <button class="run-more-toggle" id="runMoreToggle" type="button">▸ MORE DETAILS</button>
       <div id="runMoreDetails" hidden>
         <div class="run-section">
-          <div class="run-section-title">HEART RATE</div>
+          <div class="run-section-title">Cardiaque</div>
           <div class="run-form-grid">
             <div class="run-field">
               <span class="run-label">AVG HR (bpm)</span>
@@ -691,24 +691,24 @@ const CONFIG = {
         </div>
 
         <div class="run-section">
-          <div class="run-section-title">CONDITIONS</div>
+          <div class="run-section-title">Conditions</div>
           <div class="run-form-grid three">
             <div class="run-field">
-              <span class="run-label">ELEVATION (m)</span>
+              <span class="run-label">Dénivelé (m)</span>
               <input class="run-input" type="number" id="runElevation" inputmode="decimal" step="1" placeholder="—">
             </div>
             <div class="run-field">
-              <span class="run-label">CADENCE (spm)</span>
+              <span class="run-label">Cadence (pas/min)</span>
               <input class="run-input" type="number" id="runCadence" inputmode="numeric" min="100" max="230" placeholder="—">
             </div>
             <div class="run-field">
-              <span class="run-label">TEMP (°C)</span>
+              <span class="run-label">Température (°C)</span>
               <input class="run-input" type="number" id="runTemp" inputmode="decimal" step="0.5" placeholder="—">
             </div>
           </div>
           <div class="run-form-grid" style="margin-top:10px">
             <div class="run-field">
-              <span class="run-label">CONDITIONS</span>
+              <span class="run-label">Conditions</span>
               <select class="run-select" id="runConditions">
                 <option value="">—</option>
                 <option value="sunny">Sunny</option>
@@ -720,16 +720,16 @@ const CONFIG = {
               </select>
             </div>
             <div class="run-field">
-              <span class="run-label">WIND (km/h)</span>
+              <span class="run-label">Vent (km/h)</span>
               <input class="run-input" type="number" id="runWind" inputmode="decimal" step="1" min="0" placeholder="—">
             </div>
           </div>
         </div>
 
         <div class="run-section">
-          <div class="run-section-title">KM SPLITS</div>
+          <div class="run-section-title">Km par km</div>
           <div class="run-splits-list" id="runSplitsList"></div>
-          <button class="run-add-split" id="runAddSplitBtn" type="button">+ ADD SPLIT</button>
+          <button class="run-add-split" id="runAddSplitBtn" type="button">+ add split</button>
         </div>
 
         <div class="run-section">
@@ -740,16 +740,16 @@ const CONFIG = {
         </div>
       </div>
 
-      <button class="run-save-btn" id="runSaveBtn" type="button">SAVE RUN</button>
+      <button class="run-save-btn" id="runSaveBtn" type="button">Enregistrer la course</button>
 
       <!-- Recent runs -->
-      <div class="run-recent-title">RECENT RUNS</div>
+      <div class="run-recent-title">Dernières courses</div>
       <div id="runRecentList">
         <div class="run-empty">No runs logged yet.</div>
       </div>
 
       <!-- Progression (distance / temps / allure) -->
-      <div class="run-recent-title">PROGRESSION</div>
+      <div class="run-recent-title">Progression</div>
       <div class="cdo-seg" id="runProgSeg">
         <button data-m="distance" class="active">Distance</button>
         <button data-m="time">Temps</button>
@@ -765,7 +765,7 @@ const CONFIG = {
       <div class="rh-filters">
         <select class="run-select rh-filter" id="rhFilterType" style="flex:1;min-width:0">
           <option value="">All types</option>
-          <option value="easy">Easy</option>
+          <option value="easy">Facile</option>
           <option value="long">Long</option>
           <option value="tempo">Tempo</option>
           <option value="threshold">Threshold</option>
@@ -784,14 +784,14 @@ const CONFIG = {
         </select>
       </div>
       <div class="rh-filters" style="margin-top:6px">
-        <input class="run-input rh-filter" type="date" id="rhFromDate" style="flex:1;font-size:12px;padding:8px 10px" placeholder="From">
-        <input class="run-input rh-filter" type="date" id="rhToDate"   style="flex:1;font-size:12px;padding:8px 10px" placeholder="To">
-        <button class="rh-filter-clear" id="rhFilterClear">CLEAR</button>
+        <input class="run-input rh-filter" type="date" id="rhFromDate" style="flex:1;font-size:12px;padding:8px 10px" placeholder="De">
+        <input class="run-input rh-filter" type="date" id="rhToDate"   style="flex:1;font-size:12px;padding:8px 10px" placeholder="À">
+        <button class="rh-filter-clear" id="rhFilterClear">Effacer</button>
       </div>
 
       <!-- List -->
       <div id="rhList"></div>
-      <button class="rh-load-more hidden" id="rhLoadMore">LOAD MORE</button>
+      <button class="rh-load-more hidden" id="rhLoadMore">Voir plus</button>
 
       <!-- Detail view (slide-in) -->
       <div id="rhDetail" class="rh-detail hidden">
@@ -806,18 +806,18 @@ const CONFIG = {
 
       <!-- Stats cards row -->
       <div class="ran-stats-row" id="ranStatsRow">
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatWeek">—</div><div class="ran-stat-lbl">km this week</div></div>
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatMonth">—</div><div class="ran-stat-lbl">km this month</div></div>
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatYear">—</div><div class="ran-stat-lbl">km this year</div></div>
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatLongest">—</div><div class="ran-stat-lbl">longest run</div></div>
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatStreak">—</div><div class="ran-stat-lbl">day streak</div></div>
-        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatBest5k">—</div><div class="ran-stat-lbl">best 5K equiv.</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatWeek">—</div><div class="ran-stat-lbl">km cette semaine</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatMonth">—</div><div class="ran-stat-lbl">km ce mois-ci</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatYear">—</div><div class="ran-stat-lbl">km cette année</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatLongest">—</div><div class="ran-stat-lbl">plus longue sortie</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatStreak">—</div><div class="ran-stat-lbl">jours de suite</div></div>
+        <div class="ran-stat-card"><div class="ran-stat-val" id="ranStatBest5k">—</div><div class="ran-stat-lbl">équivalent 5 km</div></div>
       </div>
 
       <!-- ACWR gauge + label -->
       <div class="ran-section">
         <div class="ran-section-hd">
-          <span class="ran-section-title">ACUTE:CHRONIC WORKLOAD RATIO</span>
+          <span class="ran-section-title">Charge récente / habituelle</span>
           <span class="ran-acwr-badge" id="ranAcwrBadge">—</span>
         </div>
         <div class="ran-acwr-bar-wrap">
@@ -838,7 +838,7 @@ const CONFIG = {
       <!-- Weekly mileage bar chart -->
       <div class="ran-section">
         <div class="ran-section-hd">
-          <span class="ran-section-title">WEEKLY MILEAGE — LAST 12 WEEKS</span>
+          <span class="ran-section-title">Kilomètres par semaine, 12 semaines</span>
         </div>
         <div class="ran-chart-wrap">
           <svg id="ranWeeklyChart" class="ran-chart-svg" viewBox="0 0 520 120" preserveAspectRatio="none"></svg>
@@ -849,7 +849,7 @@ const CONFIG = {
       <!-- Pace evolution chart -->
       <div class="ran-section">
         <div class="ran-section-hd">
-          <span class="ran-section-title">PACE EVOLUTION — LAST 12 WEEKS</span>
+          <span class="ran-section-title">Allure, 12 semaines</span>
         </div>
         <div class="ran-chart-wrap">
           <svg id="ranPaceChart" class="ran-chart-svg" viewBox="0 0 520 120" preserveAspectRatio="none"></svg>
@@ -866,7 +866,7 @@ const CONFIG = {
           <svg id="ranDonutChart" viewBox="0 0 120 120" width="120" height="120"></svg>
           <div class="ran-donut-legend" id="ranDonutLegend"></div>
         </div>
-        <div class="ran-donut-tip">Ideal: ~80% easy, ~20% hard (polarized training)</div>
+        <div class="ran-donut-tip">Idéal : environ 80 % facile, 20 % intense</div>
       </div>
 
     </div>
@@ -876,14 +876,14 @@ const CONFIG = {
 
       <!-- ── UPCOMING RACES ── -->
       <div class="race-section-hd">
-        <span class="ran-section-title">UPCOMING RACES</span>
-        <button class="race-add-btn" id="raceAddBtn">+ ADD RACE</button>
+        <span class="ran-section-title">Courses à venir</span>
+        <button class="race-add-btn" id="raceAddBtn">+ Course</button>
       </div>
       <div id="raceUpcomingList"><div class="run-empty">No upcoming races.</div></div>
 
       <!-- ── PR BOARD ── -->
       <div class="ran-section" style="margin-top:22px">
-        <div class="ran-section-title" style="margin-bottom:10px">PERSONAL RECORDS</div>
+        <div class="ran-section-title" style="margin-bottom:10px">Records personnels</div>
         <div class="race-pr-grid" id="racePRGrid">
           <div class="run-empty">Log runs to start tracking PRs.</div>
         </div>
@@ -891,17 +891,17 @@ const CONFIG = {
 
       <!-- ── RACE PREDICTOR ── -->
       <div class="ran-section">
-        <div class="ran-section-title" style="margin-bottom:10px">RACE TIME PREDICTOR</div>
+        <div class="ran-section-title" style="margin-bottom:10px">Prévision de temps</div>
         <div class="race-pred-form">
           <div class="run-field">
             <span class="run-label">RECENT EFFORT — DISTANCE (km)</span>
             <input class="run-input" type="number" id="predDist" inputmode="decimal" step="0.01" placeholder="e.g. 5.00">
           </div>
           <div class="run-field">
-            <span class="run-label">TIME (MM:SS or HH:MM:SS)</span>
+            <span class="run-label">Temps (mm:ss ou hh:mm:ss)</span>
             <input class="run-input" type="text" id="predTime" inputmode="numeric" placeholder="e.g. 24:30">
           </div>
-          <button class="race-pred-calc-btn" id="predCalcBtn">CALCULATE</button>
+          <button class="race-pred-calc-btn" id="predCalcBtn">Calculer</button>
         </div>
         <div id="predResults" hidden>
           <div class="race-pred-vdot" id="predVDOT"></div>
@@ -912,8 +912,8 @@ const CONFIG = {
 
       <!-- ── PAST RACES ── -->
       <div class="ran-section">
-        <div class="ran-section-title" style="margin-bottom:10px">PAST RACES</div>
-        <div id="racePastList"><div class="run-empty">No completed races yet.</div></div>
+        <div class="ran-section-title" style="margin-bottom:10px">Courses passées</div>
+        <div id="racePastList"><div class="run-empty">Aucune course terminée.</div></div>
       </div>
 
     </div>
@@ -922,16 +922,16 @@ const CONFIG = {
     <div id="raceModalBg" class="race-modal-bg" hidden>
       <div class="race-modal">
         <div class="race-modal-hd">
-          <span class="race-modal-title" id="raceModalTitle">ADD RACE</span>
+          <span class="race-modal-title" id="raceModalTitle">Add race</span>
           <button class="race-modal-close" id="raceModalClose">✕</button>
         </div>
         <div class="run-field" style="margin-bottom:10px">
-          <span class="run-label">RACE NAME</span>
+          <span class="run-label">Race name</span>
           <input class="run-input" type="text" id="raceNameInput" placeholder="e.g. Paris Marathon">
         </div>
         <div class="run-form-grid" style="margin-bottom:10px">
           <div class="run-field">
-            <span class="run-label">DATE</span>
+            <span class="run-label">Date</span>
             <input class="run-input" type="date" id="raceDateInput">
           </div>
           <div class="run-field">
@@ -939,18 +939,18 @@ const CONFIG = {
             <input class="run-input" type="number" id="raceDistInput" inputmode="decimal" step="0.001" placeholder="42.195">
           </div>
         </div>
-        <div class="run-section-title" style="margin-bottom:8px">GOAL TIMES (optional)</div>
+        <div class="run-section-title" style="margin-bottom:8px">Temps visés (facultatif)</div>
         <div class="run-form-grid three" style="margin-bottom:10px">
           <div class="run-field">
-            <span class="run-label">A GOAL</span>
+            <span class="run-label">A goal</span>
             <input class="run-input" type="text" id="raceGoalA" inputmode="numeric" placeholder="3:30:00">
           </div>
           <div class="run-field">
-            <span class="run-label">B GOAL</span>
+            <span class="run-label">B goal</span>
             <input class="run-input" type="text" id="raceGoalB" inputmode="numeric" placeholder="3:45:00">
           </div>
           <div class="run-field">
-            <span class="run-label">C GOAL</span>
+            <span class="run-label">C goal</span>
             <input class="run-input" type="text" id="raceGoalC" inputmode="numeric" placeholder="4:00:00">
           </div>
         </div>
@@ -958,7 +958,7 @@ const CONFIG = {
           <span class="run-label">Notes</span>
           <textarea class="run-input" id="raceNotesInput" style="height:60px;resize:vertical;font-size:13px" placeholder="Course details, weather, strategy…"></textarea>
         </div>
-        <button class="run-save-btn" id="raceModalSave">SAVE RACE</button>
+        <button class="run-save-btn" id="raceModalSave">Save race</button>
         <input type="hidden" id="raceEditId">
       </div>
     </div>
@@ -967,8 +967,8 @@ const CONFIG = {
     <div data-run-panel="shoes" hidden>
 
       <div class="race-section-hd">
-        <span class="ran-section-title">MY SHOES</span>
-        <button class="race-add-btn" id="shoeAddBtn">+ ADD SHOE</button>
+        <span class="ran-section-title">Mes souliers</span>
+        <button class="race-add-btn" id="shoeAddBtn">+ Paire</button>
       </div>
 
       <!-- Active shoes -->
@@ -986,38 +986,38 @@ const CONFIG = {
     <div id="shoeModalBg" class="race-modal-bg" hidden>
       <div class="race-modal">
         <div class="race-modal-hd">
-          <span class="race-modal-title" id="shoeModalTitle">ADD SHOE</span>
+          <span class="race-modal-title" id="shoeModalTitle">Add shoe</span>
           <button class="race-modal-close" id="shoeModalClose">✕</button>
         </div>
         <div class="run-form-grid" style="margin-bottom:10px">
           <div class="run-field">
-            <span class="run-label">NAME</span>
+            <span class="run-label">Name</span>
             <input class="run-input" type="text" id="shoeNameInput" placeholder="e.g. My Alphafly">
           </div>
           <div class="run-field">
-            <span class="run-label">BRAND</span>
+            <span class="run-label">Brand</span>
             <input class="run-input" type="text" id="shoeBrandInput" placeholder="Nike">
           </div>
         </div>
         <div class="run-field" style="margin-bottom:10px">
-          <span class="run-label">MODEL</span>
+          <span class="run-label">Model</span>
           <input class="run-input" type="text" id="shoeModelInput" placeholder="Alphafly 3">
         </div>
         <div class="run-form-grid three" style="margin-bottom:10px">
           <div class="run-field">
-            <span class="run-label">PURCHASE DATE</span>
+            <span class="run-label">Purchase date</span>
             <input class="run-input" type="date" id="shoePurchaseDate" style="font-size:12px">
           </div>
           <div class="run-field">
-            <span class="run-label">PRICE (€/$)</span>
+            <span class="run-label">Prix</span>
             <input class="run-input" type="number" id="shoePriceInput" inputmode="decimal" step="0.01" placeholder="0.00">
           </div>
           <div class="run-field">
-            <span class="run-label">MAX KM</span>
+            <span class="run-label">Max km</span>
             <input class="run-input" type="number" id="shoeMaxKmInput" inputmode="numeric" placeholder="800">
           </div>
         </div>
-        <button class="run-save-btn" id="shoeModalSave">SAVE SHOE</button>
+        <button class="run-save-btn" id="shoeModalSave">Save shoe</button>
         <input type="hidden" id="shoeEditId">
       </div>
     </div>
@@ -1026,8 +1026,8 @@ const CONFIG = {
     <div data-run-panel="routes" hidden>
 
       <div class="race-section-hd">
-        <span class="ran-section-title">MY ROUTES</span>
-        <button class="race-add-btn" id="routeAddBtn">+ ADD ROUTE</button>
+        <span class="ran-section-title">Mes parcours</span>
+        <button class="race-add-btn" id="routeAddBtn">+ Parcours</button>
       </div>
 
       <div id="routeList"><div class="run-empty">No routes saved yet.</div></div>
@@ -1044,11 +1044,11 @@ const CONFIG = {
     <div id="routeModalBg" class="race-modal-bg" hidden>
       <div class="race-modal">
         <div class="race-modal-hd">
-          <span class="race-modal-title" id="routeModalTitle">ADD ROUTE</span>
+          <span class="race-modal-title" id="routeModalTitle">Add route</span>
           <button class="race-modal-close" id="routeModalClose">✕</button>
         </div>
         <div class="run-field" style="margin-bottom:10px">
-          <span class="run-label">ROUTE NAME</span>
+          <span class="run-label">Route name</span>
           <input class="run-input" type="text" id="routeNameInput" placeholder="e.g. Bois de Vincennes Loop">
         </div>
         <div class="run-form-grid" style="margin-bottom:10px">
@@ -1057,7 +1057,7 @@ const CONFIG = {
             <input class="run-input" type="number" id="routeDistInput" inputmode="decimal" step="0.001" placeholder="5.00">
           </div>
           <div class="run-field">
-            <span class="run-label">ELEVATION (m)</span>
+            <span class="run-label">Dénivelé (m)</span>
             <input class="run-input" type="number" id="routeElevInput" inputmode="decimal" step="1" placeholder="0">
           </div>
         </div>
@@ -1065,7 +1065,7 @@ const CONFIG = {
           <span class="run-label">Notes</span>
           <textarea class="run-input" id="routeNotesInput" style="height:60px;resize:vertical;font-size:13px" placeholder="Surface, landmarks, parking…"></textarea>
         </div>
-        <button class="run-save-btn" id="routeModalSave">SAVE ROUTE</button>
+        <button class="run-save-btn" id="routeModalSave">Save route</button>
         <input type="hidden" id="routeEditId">
       </div>
     </div>
@@ -1077,14 +1077,14 @@ const CONFIG = {
     <div class="cdo-warn" id="swimMigrationWarn" hidden>Table <b>swim_sessions</b> absente : exécute la migration <b>20261215_allin_ameliorations.sql</b> dans Supabase.</div>
 
     <div class="run-section">
-      <div class="run-section-title">NOUVELLE SÉANCE</div>
+      <div class="run-section-title">Nouvelle séance</div>
       <div class="run-form-grid" style="margin-bottom:12px">
         <div class="run-field">
-          <span class="run-label">DATE</span>
+          <span class="run-label">Date</span>
           <input class="run-input" type="date" id="swimDate">
         </div>
         <div class="run-field">
-          <span class="run-label">BASSIN (m)</span>
+          <span class="run-label">Bassin (m)</span>
           <input class="run-input" type="number" id="swimPool" inputmode="numeric" min="10" max="100" step="1" value="25">
         </div>
       </div>
@@ -1096,11 +1096,11 @@ const CONFIG = {
 
       <div class="run-form-grid" style="margin-bottom:12px">
         <div class="run-field">
-          <span class="run-label">TEMPS TOTAL</span>
+          <span class="run-label">Temps total</span>
           <input class="run-input big" type="text" id="swimDuration" inputmode="text" placeholder="mm:ss ou minutes" autocomplete="off" maxlength="9">
         </div>
         <div class="run-field">
-          <span class="run-label">POIDS UTILISÉ</span>
+          <span class="run-label">Poids utilisé</span>
           <div class="run-input big" id="swimWeight" style="color:var(--text-2)">—</div>
         </div>
       </div>
@@ -1117,10 +1117,10 @@ const CONFIG = {
         <textarea class="run-input" id="swimNotes" style="height:60px;resize:vertical;font-size:16px" placeholder="Sensations, matériel (pull-buoy, palmes)…"></textarea>
       </div>
 
-      <button class="run-save-btn" id="swimSaveBtn" type="button">ENREGISTRER LA SÉANCE</button>
+      <button class="run-save-btn" id="swimSaveBtn" type="button">Enregistrer la séance</button>
     </div>
 
-    <div class="run-recent-title">PROGRESSION</div>
+    <div class="run-recent-title">Progression</div>
     <div class="cdo-seg" id="swimProgSeg">
       <button data-m="distance" class="active">Distance</button>
       <button data-m="time">Temps</button>
@@ -1128,7 +1128,7 @@ const CONFIG = {
     </div>
     <div class="cdo-chart-card" id="swimProgChart"><div class="cdo-chart-empty">Aucune séance pour l’instant.</div></div>
 
-    <div class="run-recent-title">HISTORIQUE NATATION</div>
+    <div class="run-recent-title">Historique natation</div>
     <div id="swimHistList"><div class="run-empty">Aucune séance de natation.</div></div>
   </div><!-- /swimming panel -->
 
@@ -1144,16 +1144,16 @@ const CONFIG = {
       <button class="wt-back" id="wtBack" aria-label="Back">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
-      <div class="wt-overlay-title">Progress</div>
+      <div class="wt-overlay-title">Progression</div>
     </div>
     <div class="wt-overlay-actions">
-      <button class="wt-overlay-action wt-overlay-primary" id="wtTakePhotoBtn">Take Photo</button>
-      <button class="wt-overlay-action wt-overlay-secondary" id="wtFromLibraryBtn">From Library</button>
+      <button class="wt-overlay-action wt-overlay-primary" id="wtTakePhotoBtn">Prendre une photo</button>
+      <button class="wt-overlay-action wt-overlay-secondary" id="wtFromLibraryBtn">Bibliothèque</button>
     </div>
     <input type="file" id="wtFileCamera" accept="image/*" capture="environment" style="display:none">
     <input type="file" id="wtFileLibrary" accept="image/*" style="display:none">
     <div class="wt-photo-grid" id="wtPhotoGrid">
-      <div class="wt-photo-empty">No photos yet · tap Take Photo to start</div>
+      <div class="wt-photo-empty">Aucune photo pour l’instant</div>
     </div>
   </div>
 </div>
@@ -1184,8 +1184,8 @@ const CONFIG = {
       <div class="wt-viewer-weight" id="wtViewerWeight">—</div>
     </div>
     <div class="wt-viewer-actions">
-      <button class="wt-viewer-btn wt-viewer-compare" id="wtViewerCompare">Compare</button>
-      <button class="wt-viewer-btn wt-viewer-close" id="wtViewerClose">Close</button>
+      <button class="wt-viewer-btn wt-viewer-compare" id="wtViewerCompare">Comparer</button>
+      <button class="wt-viewer-btn wt-viewer-close" id="wtViewerClose">Fermer</button>
       <button class="wt-viewer-btn wt-viewer-delete" id="wtViewerDelete">Supprimer</button>
     </div>
   </div>
@@ -1203,7 +1203,7 @@ const CONFIG = {
     <div class="wt-compare-headline" id="wtCompareHeadline">—</div>
     <div class="wt-viewer-actions">
       <button class="wt-viewer-btn wt-viewer-back" id="wtCompareBack">← Back</button>
-      <button class="wt-viewer-btn wt-viewer-close" id="wtCompareClose">Close</button>
+      <button class="wt-viewer-btn wt-viewer-close" id="wtCompareClose">Fermer</button>
       <button class="wt-viewer-btn wt-viewer-delete" id="wtCompareDelete">Supprimer</button>
     </div>
   </div>
@@ -1214,15 +1214,15 @@ const CONFIG = {
   <div class="po-modal">
     <h3 id="exModalTitle">Add exercise</h3>
     <div class="po-field">
-      <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Name</label>
+      <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Name</label>
       <input type="text" id="exName" placeholder="e.g. Incline DB press">
     </div>
     <div class="po-field">
-      <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Gym</label>
+      <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Gym</label>
       <div class="po-modal-seg" id="exGymSeg"></div>
     </div>
     <div class="po-field">
-      <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Jour</label>
+      <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Jour</label>
       <div class="po-modal-seg" id="exDaySeg"></div>
     </div>
     <label class="po-bw-toggle">
@@ -1230,21 +1230,21 @@ const CONFIG = {
       Bodyweight (track reps only, no weight)
     </label>
     <div class="po-field" id="exStartWeightField">
-      <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Starting weight</label>
+      <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Starting weight</label>
       <input type="number" id="exStartWeight" step="0.5" placeholder="20" value="20">
     </div>
     <div class="po-log-grid" id="exNumFields">
       <div class="po-field">
-        <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Reps min</label>
+        <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Reps min</label>
         <input type="number" id="exRepMin" value="6">
       </div>
       <div class="po-field">
-        <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Reps max</label>
+        <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Reps max</label>
         <input type="number" id="exRepMax" value="8">
       </div>
     </div>
     <div class="po-field" id="exStepField">
-      <label style="font-size:11px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase">Increment</label>
+      <label style="font-size:12px;color:var(--text-3);font-weight:700;letter-spacing:0.04em;text-transform:none">Increment</label>
       <input type="number" id="exStep" step="0.5" value="2.5">
     </div>
     <div class="po-modal-actions">
@@ -1318,9 +1318,9 @@ const CONFIG = {
 <!-- ── Workout Player Overlay ─────────────────────────────── -->
 <div id="wpOverlay" class="wp-overlay hidden">
   <div class="wp-header">
-    <button id="wpQuitBtn" class="wp-quit-btn">QUIT</button>
+    <button id="wpQuitBtn" class="wp-quit-btn">Quit</button>
     <div class="wp-header-mid">
-      <div id="wpSessionLabel" class="wp-sess-label">WORKOUT</div>
+      <div id="wpSessionLabel" class="wp-sess-label">Workout</div>
       <div id="wpExerciseIdx" class="wp-ex-idx">Exercise 1/1</div>
     </div>
     <div id="wpElapsed" class="wp-elapsed">0:00</div>
@@ -1328,26 +1328,26 @@ const CONFIG = {
   <div class="wp-body" id="wpBody"></div>
   <div class="wp-rest-bar hidden" id="wpRestBar">
     <div class="wp-rest-inner">
-      <span class="wp-rest-label">REST</span>
+      <span class="wp-rest-label">Rest</span>
       <span class="wp-rest-time" id="wpRestTime">1:30</span>
       <div class="wp-rest-btns">
         <button class="wp-rest-adj" id="wpRestMinus">−30s</button>
-        <button class="wp-rest-skip" id="wpRestSkip">SKIP</button>
+        <button class="wp-rest-skip" id="wpRestSkip">Skip</button>
         <button class="wp-rest-adj" id="wpRestPlus">+30s</button>
       </div>
     </div>
   </div>
   <div class="wp-bottom-bar">
     <button class="wp-nav-btn" id="wpPrevEx">← PREV</button>
-    <button class="wp-finish-btn" id="wpFinishBtn">FINISH</button>
-    <button class="wp-nav-btn" id="wpNextEx">NEXT →</button>
+    <button class="wp-finish-btn" id="wpFinishBtn">Finish</button>
+    <button class="wp-nav-btn" id="wpNextEx">Suivant</button>
   </div>
 </div>
 
 <!-- Finish modal -->
 <div id="wpFinishModal" class="wp-finish-modal hidden">
   <div class="wp-finish-inner">
-    <h2 class="wp-finish-title">WORKOUT COMPLETE </h2>
+    <h2 class="wp-finish-title">Workout complete </h2>
     <div class="wp-finish-stats" id="wpFinishStats"></div>
     <div class="wp-feeling-label">HOW DO YOU FEEL?</div>
     <div class="wp-feeling-row">
@@ -1361,7 +1361,7 @@ const CONFIG = {
       <span>Great</span><span>Good</span><span>OK</span><span>Bad</span><span>Terrible</span>
     </div>
     <textarea class="wp-finish-notes" id="wpFinishNotes" placeholder="Notes (optional)"></textarea>
-    <button class="wp-save-btn" id="wpSaveBtn">SAVE WORKOUT</button>
+    <button class="wp-save-btn" id="wpSaveBtn">Save workout</button>
     <button class="wp-discard-btn" id="wpDiscardBtn">Discard without saving</button>
   </div>
 </div>
@@ -1371,7 +1371,7 @@ const CONFIG = {
   <div class="stch-sp-header">
     <button class="stch-sp-quit" id="stchSpQuit">✕</button>
     <div class="stch-sp-header-mid">
-      <div class="stch-sp-title" id="stchSpTitle">SESSION</div>
+      <div class="stch-sp-title" id="stchSpTitle">Session</div>
       <div class="stch-sp-progress-label" id="stchSpProgress">1 / 1</div>
     </div>
     <div class="stch-sp-elapsed" id="stchSpElapsed">0:00</div>
@@ -1379,8 +1379,8 @@ const CONFIG = {
   <div class="stch-sp-body" id="stchSpBody"></div>
   <div class="stch-sp-controls">
     <button class="stch-sp-nav-btn" id="stchSpPrev">← PREV</button>
-    <button class="stch-sp-nav-btn stch-sp-complete-btn hidden" id="stchSpComplete">COMPLETE</button>
-    <button class="stch-sp-nav-btn" id="stchSpNext">NEXT →</button>
+    <button class="stch-sp-nav-btn stch-sp-complete-btn hidden" id="stchSpComplete">Complete</button>
+    <button class="stch-sp-nav-btn" id="stchSpNext">Suivant</button>
   </div>
 </div>
 
@@ -1388,15 +1388,15 @@ const CONFIG = {
 <div id="progSessEditorOverlay" class="prog-sess-overlay" hidden>
   <div class="prog-sess-overlay-inner">
     <div class="pse-header">
-      <span class="pse-title">SESSION EDITOR</span>
+      <span class="pse-title">Session editor</span>
       <button class="pse-close" id="progSessEditorClose">✕</button>
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="pse-name">SESSION NAME</label>
+      <label class="pe-label" for="pse-name">Session name</label>
       <input class="pe-input" id="pse-name" type="text" placeholder="e.g. SÉANCE 1 : JAMBES">
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="pse-warmup">WARM-UP NOTE</label>
+      <label class="pe-label" for="pse-warmup">Warm-up note</label>
       <input class="pe-input" id="pse-warmup" type="text" placeholder="e.g. 5 min de rameur">
     </div>
     <div class="pe-form-inline">
@@ -1409,18 +1409,18 @@ const CONFIG = {
         <input class="pe-input" id="pse-notes" type="text" placeholder="Optional notes">
       </div>
     </div>
-    <button class="pe-save-btn" id="progSessSaveBtn" style="margin-bottom:16px">SAVE SESSION</button>
-    <div class="prog-section-label">EXERCISES</div>
+    <button class="pe-save-btn" id="progSessSaveBtn" style="margin-bottom:16px">Save session</button>
+    <div class="prog-section-label">Exercises</div>
     <div id="pseExList"></div>
     <div class="pse-add-ex-form">
-      <div class="pse-form-label">+ ADD EXERCISE</div>
+      <div class="pse-form-label">+ add exercise</div>
       <div class="pe-form-row">
-        <label class="pe-label">NAME</label>
+        <label class="pe-label">Name</label>
         <input class="pe-input" id="pse-ex-name" type="text" placeholder="e.g. Hack Squat">
       </div>
       <div class="pse-form-inline">
         <div class="pe-form-row">
-          <label class="pe-label">SETS</label>
+          <label class="pe-label">séries</label>
           <input class="pe-input" id="pse-ex-sets" type="number" min="1" max="20" value="4">
         </div>
         <div class="pe-form-row">
@@ -1428,15 +1428,15 @@ const CONFIG = {
           <input class="pe-input" id="pse-ex-reps" type="text" value="10" placeholder="10 or 8-12">
         </div>
         <div class="pe-form-row">
-          <label class="pe-label">REST (s)</label>
+          <label class="pe-label">Repos (s)</label>
           <input class="pe-input" id="pse-ex-rest" type="number" min="0" step="15" value="90">
         </div>
       </div>
       <div class="pe-form-row">
-        <label class="pe-label">TECHNIQUE (optional)</label>
+        <label class="pe-label">Technique (facultatif)</label>
         <input class="pe-input" id="pse-ex-tech" type="text" placeholder="e.g. Dégressive sur 3 étapes">
       </div>
-      <button class="pse-add-btn" id="pse-add-ex-btn">ADD EXERCISE</button>
+      <button class="pse-add-btn" id="pse-add-ex-btn">Add exercise</button>
     </div>
     <div style="height:24px"></div>
   </div>
@@ -1446,18 +1446,18 @@ const CONFIG = {
 <div id="stchRoutineModal" class="stch-modal-overlay" hidden>
   <div class="stch-modal-inner">
     <div class="stch-modal-header">
-      <span class="stch-modal-title" id="stchRoutineModalTitle">NEW ROUTINE</span>
+      <span class="stch-modal-title" id="stchRoutineModalTitle">New routine</span>
       <button class="stch-modal-close" id="stchRoutineModalClose" aria-label="Close">✕</button>
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="stchRoutineNameInput">NAME</label>
+      <label class="pe-label" for="stchRoutineNameInput">Name</label>
       <input class="pe-input" id="stchRoutineNameInput" type="text" placeholder="e.g. Morning Mobility" autocomplete="off">
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="stchRoutineDescInput">DESCRIPTION (optional)</label>
+      <label class="pe-label" for="stchRoutineDescInput">Description (facultatif)</label>
       <textarea class="pe-textarea" id="stchRoutineDescInput" placeholder="What is this routine for?"></textarea>
     </div>
-    <button class="stch-modal-save" id="stchRoutineModalSave">SAVE ROUTINE</button>
+    <button class="stch-modal-save" id="stchRoutineModalSave">Save routine</button>
   </div>
 </div>
 
@@ -1465,12 +1465,12 @@ const CONFIG = {
 <div id="stchDetailModal" class="stch-modal-overlay" hidden>
   <div class="stch-modal-inner">
     <div class="stch-modal-header">
-      <span class="stch-modal-title" id="stchDetailTitle">ROUTINE</span>
+      <span class="stch-modal-title" id="stchDetailTitle">Routine</span>
       <button class="stch-modal-close" id="stchDetailModalClose" aria-label="Close">✕</button>
     </div>
     <div id="stchDetailDesc" style="font-size:12px;color:var(--text-3);margin-bottom:12px;line-height:1.5"></div>
     <div id="stchDetailStretchList"></div>
-    <button class="stch-detail-add-btn" id="stchDetailAddStretchBtn">+ ADD STRETCH</button>
+    <button class="stch-detail-add-btn" id="stchDetailAddStretchBtn">+ add stretch</button>
   </div>
 </div>
 
@@ -1478,15 +1478,15 @@ const CONFIG = {
 <div id="stchStretchModal" class="stch-modal-overlay" hidden>
   <div class="stch-modal-inner">
     <div class="stch-modal-header">
-      <span class="stch-modal-title" id="stchStretchModalTitle">ADD STRETCH</span>
+      <span class="stch-modal-title" id="stchStretchModalTitle">Add stretch</span>
       <button class="stch-modal-close" id="stchStretchModalClose" aria-label="Close">✕</button>
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="stchStretchNameInput">NAME</label>
+      <label class="pe-label" for="stchStretchNameInput">Name</label>
       <input class="pe-input" id="stchStretchNameInput" type="text" placeholder="e.g. Hip Flexor Stretch" autocomplete="off">
     </div>
     <div class="pe-form-row">
-      <label class="pe-label" for="stchStretchDescInput">DESCRIPTION (optional)</label>
+      <label class="pe-label" for="stchStretchDescInput">Description (facultatif)</label>
       <textarea class="pe-textarea" id="stchStretchDescInput" placeholder="How to perform it…"></textarea>
     </div>
     <div class="pe-form-row">
@@ -1494,7 +1494,7 @@ const CONFIG = {
       <input class="pe-input" id="stchStretchDurInput" type="number" inputmode="numeric" min="5" max="300" value="30" style="max-width:110px">
     </div>
     <div class="pe-form-row">
-      <label class="pe-label">PHOTO (optional)</label>
+      <label class="pe-label">Photo (facultatif)</label>
       <div class="stch-photo-upload-row">
         <label class="stch-photo-upload-label" for="stchStretchPhotoInput">Choose photo</label>
         <input type="file" id="stchStretchPhotoInput" accept="image/*" style="display:none">
@@ -1502,7 +1502,7 @@ const CONFIG = {
       </div>
       <div id="stchStretchPhotoPreview"></div>
     </div>
-    <button class="stch-modal-save" id="stchStretchModalSave">SAVE STRETCH</button>
+    <button class="stch-modal-save" id="stchStretchModalSave">Save stretch</button>
   </div>
 </div>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');</script>

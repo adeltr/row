@@ -65,14 +65,14 @@ const ANTHROPIC_API_KEY = '';
   function formatDate(yyyy_mm_dd) {
     const parts = yyyy_mm_dd.split('-').map(Number);
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    const wk = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
-    const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
-    return wk + ', ' + mo + ' ' + d.getDate();
+    const wk = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][d.getDay()];
+    const mo = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()];
+    return wk + ' ' + d.getDate() + ' ' + mo;
   }
   function formatDateShort(yyyy_mm_dd) {
     const parts = yyyy_mm_dd.split('-').map(Number);
-    const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parts[1] - 1];
-    return mo + ' ' + parts[2];
+    const mo = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][parts[1] - 1];
+    return parts[2] + ' ' + mo;
   }
   function esc(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -139,8 +139,8 @@ const ANTHROPIC_API_KEY = '';
     const goals = currentTodayGoals;
     const total = goals.length;
     const done  = goals.filter(g => g.done).length;
-    if (total === 0) return { items: [{ status: 'empty',   text: 'No goals set for today — add one to get rolling.' }], done, total };
-    if (done === total) return { items: [{ status: 'done', text: '✓ All goals done — solid day.' }], done, total };
+    if (total === 0) return { items: [{ status: 'empty',   text: 'Aucun objectif aujourd’hui. Ajoute-en un.' }], done, total };
+    if (done === total) return { items: [{ status: 'done', text: '✓ Tout est fait. Belle journée.' }], done, total };
     const items = goals.filter(g => !g.done).map(g => ({ status: 'pending', text: g.text }));
     return { items, done, total };
   }
@@ -409,10 +409,10 @@ const ANTHROPIC_API_KEY = '';
     document.getElementById('gmProgressNum').textContent   = done;
     document.getElementById('gmProgressTotal').textContent = '/ ' + total;
     const label = document.getElementById('gmProgressLabel');
-    if (total === 0)         label.textContent = 'no goals yet';
+    if (total === 0)         label.textContent = 'aucun objectif';
     else if (done === total) label.textContent = 'all done — solid day';
     else                     label.textContent = 'complete';
-    document.getElementById('todayLabel').textContent = 'Today — ' + formatDate(todayDateStr);
+    document.getElementById('todayLabel').textContent = 'Aujourd’hui · ' + formatDate(todayDateStr);
     const bar = document.getElementById('gmBar');
     bar.innerHTML = '';
     goals.forEach(g => {
@@ -665,7 +665,7 @@ const ANTHROPIC_API_KEY = '';
     main.className = 'obj-card-main';
     main.innerHTML =
       `<div class="obj-title">${esc(obj.title)}${isDone ? '<span class="obj-done-badge">✓</span>' : ''}</div>` +
-      `<div class="obj-meta">${obj.category ? `<span>${esc(obj.category)}</span>` : ''}<span>${obj.status}</span>${obj.target_date ? `<span>Due ${formatDateShort(obj.target_date)}</span>` : ''}</div>` +
+      `<div class="obj-meta">${obj.category ? `<span>${esc(obj.category)}</span>` : ''}<span>${{ Active: 'En cours', Completed: 'Atteint', Abandoned: 'Abandonné' }[obj.status] || obj.status}</span>${obj.target_date ? `<span>pour le ${formatDateShort(obj.target_date)}</span>` : ''}</div>` +
       `<div class="obj-prog-row"><div class="obj-prog-bar-wrap"><div class="obj-prog-bar-fill" style="width:${pct}%"></div></div><div class="obj-prog-pct">${pct}%</div></div>` +
       (linked.length ? `<div class="obj-todo-count">${linked.filter(g=>g.done).length} / ${linked.length} todos completed</div>` : '') +
       (books.length ? `<div class="obj-book-badge">${books.length} book${books.length !== 1 ? 's' : ''} — ${books.slice(0,3).map(b => esc(b.title)).join(', ')}${books.length > 3 ? '…' : ''}</div>` : '');
@@ -687,10 +687,10 @@ const ANTHROPIC_API_KEY = '';
     actions.className = 'obj-card-actions';
     actions.style.display = 'none';
     const editBtn = document.createElement('button');
-    editBtn.type = 'button'; editBtn.className = 'obj-action-btn'; editBtn.textContent = 'Edit';
+    editBtn.type = 'button'; editBtn.className = 'obj-action-btn'; editBtn.textContent = 'Modifier';
     editBtn.addEventListener('click', e => { e.stopPropagation(); openObjModal(obj, which); });
     const delBtn = document.createElement('button');
-    delBtn.type = 'button'; delBtn.className = 'obj-action-btn danger'; delBtn.textContent = 'Delete';
+    delBtn.type = 'button'; delBtn.className = 'obj-action-btn danger'; delBtn.textContent = 'Supprimer';
     delBtn.addEventListener('click', async e => {
       e.stopPropagation();
       if (!confirm('Delete this objective?')) return;
@@ -717,7 +717,7 @@ const ANTHROPIC_API_KEY = '';
   function renderObjChildren(container, obj, which, linkedGoals) {
     if (which === 'year') {
       const monthly = _monthlyObjs;
-      if (!monthly.length) { container.innerHTML = '<div class="empty-state" style="font-size:11px">No monthly objectives for this year.</div>'; return; }
+      if (!monthly.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">No monthly objectives for this year.</div>'; return; }
       monthly.forEach(mo => {
         const moLinked = _monthlyLinked[mo.id] || [];
         const p = computeObjProgress(mo, moLinked);
@@ -731,7 +731,7 @@ const ANTHROPIC_API_KEY = '';
         container.appendChild(row);
       });
     } else {
-      if (!linkedGoals.length) { container.innerHTML = '<div class="empty-state" style="font-size:11px">No linked todos yet.</div>'; return; }
+      if (!linkedGoals.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">No linked todos yet.</div>'; return; }
       linkedGoals.forEach(g => {
         const row = document.createElement('div');
         row.className = 'obj-child-row' + (g.done ? ' done-todo' : '');
@@ -778,7 +778,7 @@ const ANTHROPIC_API_KEY = '';
       <div class="obj-field obj-row">
         <div class="obj-half"><label class="obj-label">Status</label>
           <select class="obj-input" id="omStatus">
-            <option value="Active"${(!existingObj||existingObj.status==='Active')?' selected':''}>Active</option>
+            <option value="Active"${(!existingObj||existingObj.status==='Active')?' selected':''}>En cours</option>
             <option value="Completed"${existingObj?.status==='Completed'?' selected':''}>Completed</option>
             <option value="Abandoned"${existingObj?.status==='Abandoned'?' selected':''}>Abandoned</option>
           </select></div>
@@ -793,9 +793,9 @@ const ANTHROPIC_API_KEY = '';
         <input class="obj-input" id="omManual" type="number" min="0" max="100" value="${existingObj?.manual_progress||0}">
       </div>
       <div class="obj-modal-actions">
-        ${!isNew ? '<button class="obj-mbtn obj-mbtn-danger" id="omDel" type="button">Delete</button>' : ''}
-        <button class="obj-mbtn obj-mbtn-sec" id="omCancel" type="button">Cancel</button>
-        <button class="obj-mbtn obj-mbtn-pri" id="omSave" type="button">Save</button>
+        ${!isNew ? '<button class="obj-mbtn obj-mbtn-danger" id="omDel" type="button">Supprimer</button>' : ''}
+        <button class="obj-mbtn obj-mbtn-sec" id="omCancel" type="button">Annuler</button>
+        <button class="obj-mbtn obj-mbtn-pri" id="omSave" type="button">Enregistrer</button>
       </div>
     </div>`;
 
@@ -985,13 +985,13 @@ const ANTHROPIC_API_KEY = '';
 
     wrap.innerHTML = `<div class="rt-challenge">
       <div class="rt-challenge-hd">
-        <div class="rt-challenge-name"><span class="rt-challenge-badge">ACTIVE</span>${esc(ch.name)}</div>
-        <button class="rt-action-btn" id="rtAbandonBtn" type="button" style="border:1px solid rgba(255,138,110,0.22);border-radius:8px;background:transparent;color:var(--danger);font-size:11px;font-weight:600;padding:5px 10px;cursor:pointer;font-family:inherit;">Abandon</button>
+        <div class="rt-challenge-name"><span class="rt-challenge-badge">En cours</span>${esc(ch.name)}</div>
+        <button class="rt-action-btn" id="rtAbandonBtn" type="button" style="border:1px solid rgba(255,138,110,0.22);border-radius:8px;background:transparent;color:var(--danger);font-size:12px;font-weight:600;padding:5px 10px;cursor:pointer;font-family:inherit;">Abandon</button>
       </div>
       <div class="rt-challenge-stats">
         <div class="rt-cstat"><div class="rt-cstat-num">${elapsed}</div><div class="rt-cstat-lbl">Days done</div></div>
         <div class="rt-cstat"><div class="rt-cstat-num">${remaining}</div><div class="rt-cstat-lbl">Remaining</div></div>
-        <div class="rt-cstat"><div class="rt-cstat-num">${streak}</div><div class="rt-cstat-lbl">Streak</div></div>
+        <div class="rt-cstat"><div class="rt-cstat-num">${streak}</div><div class="rt-cstat-lbl">Série</div></div>
         <div class="rt-cstat"><div class="rt-cstat-num">${successRate}%</div><div class="rt-cstat-lbl">Success</div></div>
       </div>
       <div class="rt-challenge-prog"><div class="rt-challenge-prog-fill" style="width:${pct}%"></div></div>
@@ -1015,7 +1015,10 @@ const ANTHROPIC_API_KEY = '';
       return;
     }
     grid.style.display = 'grid';
-    grid.style.gridTemplateColumns = `72px repeat(${activeHabits.length}, minmax(52px, 1fr)) 80px`;
+    // Pleine largeur ; défile seulement quand les habitudes n'y tiennent plus
+    grid.style.gridTemplateColumns = `72px repeat(${activeHabits.length}, minmax(64px, 1fr)) 80px`;
+    grid.style.width = '100%';
+    grid.style.minWidth = 152 + activeHabits.length * 64 + 'px';
 
     // Header row
     const hdDate = document.createElement('div');
@@ -1029,7 +1032,7 @@ const ANTHROPIC_API_KEY = '';
       hdH.innerHTML = `<div class="rt-hd-habit-inner">
         <span class="rt-hd-habit-icon">${esc(h.icon||'●')}</span>
         <span class="rt-hd-habit-name">${esc(h.name)}</span>
-        <span class="rt-hd-habit-streak">${streak > 0 ? '🔥 '+streak : ''}</span>
+        <span class="rt-hd-habit-streak">${streak > 0 ? streak + ' j' : ''}</span>
       </div>`;
       hdH.addEventListener('click', () => openHabitModal(h));
       grid.appendChild(hdH);
@@ -1132,6 +1135,8 @@ const ANTHROPIC_API_KEY = '';
       pctCell.innerHTML = `<div class="rt-pct-bar"><div class="rt-pct-bar-fill" style="width:${pct}%"></div></div><div class="rt-pct-num">${pct}%</div>`;
       grid.appendChild(pctCell);
     });
+    const wrap = grid.parentElement;
+    wrap.classList.toggle('scrolls', wrap.scrollWidth > wrap.clientWidth + 1);
   }
 
   // Sélecteur (optionnel) du type d'activité pour l'habitude RUN / CARDIO 5 km.
@@ -1200,12 +1205,12 @@ const ANTHROPIC_API_KEY = '';
       </div>
       ${!isNew ? `<div class="rt-field"><label class="rt-label">Status</label>
         <select class="rt-input" id="rhActive">
-          <option value="1"${existingHabit?.active?' selected':''}>Active</option>
+          <option value="1"${existingHabit?.active?' selected':''}>En cours</option>
           <option value="0"${!existingHabit?.active?' selected':''}>Archived</option>
         </select></div>` : ''}
       <div class="rt-modal-actions">
-        <button class="rt-mbtn rt-mbtn-sec" id="rhCancel" type="button">Cancel</button>
-        <button class="rt-mbtn rt-mbtn-pri" id="rhSave" type="button">Save</button>
+        <button class="rt-mbtn rt-mbtn-sec" id="rhCancel" type="button">Annuler</button>
+        <button class="rt-mbtn rt-mbtn-pri" id="rhSave" type="button">Enregistrer</button>
       </div>
     </div>`;
     document.body.appendChild(bg);
@@ -1250,12 +1255,12 @@ const ANTHROPIC_API_KEY = '';
       </div>
       <div class="rt-field">
         <textarea class="rt-input" id="rtNoteText" maxlength="280" style="resize:vertical;min-height:80px" placeholder="How did the day go? (max 280 chars)">${esc(existing?.note||'')}</textarea>
-        <span style="font-size:11px;color:var(--text-tertiary);text-align:right" id="rtNoteCount">${(existing?.note||'').length}/280</span>
+        <span style="font-size:12px;color:var(--text-tertiary);text-align:right" id="rtNoteCount">${(existing?.note||'').length}/280</span>
       </div>
       <div class="rt-modal-actions">
-        ${existing ? '<button class="rt-mbtn rt-mbtn-danger" id="rtNoteDel" type="button">Delete</button>' : ''}
-        <button class="rt-mbtn rt-mbtn-sec" id="rtNoteCancel" type="button">Cancel</button>
-        <button class="rt-mbtn rt-mbtn-pri" id="rtNoteSave" type="button">Save</button>
+        ${existing ? '<button class="rt-mbtn rt-mbtn-danger" id="rtNoteDel" type="button">Supprimer</button>' : ''}
+        <button class="rt-mbtn rt-mbtn-sec" id="rtNoteCancel" type="button">Annuler</button>
+        <button class="rt-mbtn rt-mbtn-pri" id="rtNoteSave" type="button">Enregistrer</button>
       </div>
     </div>`;
     document.body.appendChild(bg);
@@ -1305,7 +1310,7 @@ const ANTHROPIC_API_KEY = '';
           ${activeHabits.map(h => `<div class="rt-chal-habit-opt" data-id="${h.id}">${esc(h.icon||'●')} ${esc(h.name)}</div>`).join('')}
         </div></div>
       <div class="rt-modal-actions">
-        <button class="rt-mbtn rt-mbtn-sec" id="rcCancel" type="button">Cancel</button>
+        <button class="rt-mbtn rt-mbtn-sec" id="rcCancel" type="button">Annuler</button>
         <button class="rt-mbtn rt-mbtn-pri" id="rcSave" type="button">Start</button>
       </div>
     </div>`;

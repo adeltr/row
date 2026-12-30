@@ -259,8 +259,8 @@ initUserMenu();
       return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     }
     if (dayStart === yesterday) return 'yest';
-    const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return mons[d.getMonth()] + ' ' + d.getDate();
+    const mons = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+    return d.getDate() + ' ' + mons[d.getMonth()];
   }
   function renderActivity() {
     const list = document.getElementById('nwActivityList');
@@ -600,10 +600,10 @@ initUserMenu();
     const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.round((dayStart - todayStart) / (1000 * 60 * 60 * 24));
-    const dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const dateLabel = d.toLocaleDateString('fr-CA', { weekday: 'short', month: 'short', day: 'numeric' });
     let prefix = '';
     if (diffDays < 0) prefix = 'past · ';
-    else if (diffDays === 0) prefix = 'today · ';
+    else if (diffDays === 0) prefix = 'aujourd’hui · ';
     else if (diffDays === 1) prefix = 'tomorrow · ';
     else if (diffDays <= 7) prefix = 'in ' + diffDays + 'd · ';
     return prefix + dateLabel;
@@ -645,7 +645,7 @@ initUserMenu();
       row.className = 'sub-row' + (isUrgent ? ' is-urgent' : '');
       row.style.cssText = 'display:grid;grid-template-columns:1fr auto auto;align-items:center;padding:12px 14px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;gap:12px;';
       const renewLine = it.renewal
-        ? '<div class="sub-renew-line" style="font-size:11px;color:var(--warning);margin-top:3px">↻ Renews ' + formatRenewal(it.renewal) + '</div>'
+        ? '<div class="sub-renew-line" style="font-size:12px;color:var(--warning);margin-top:3px">↻ Renews ' + formatRenewal(it.renewal) + '</div>'
         : '';
       // Linked NW account + auto-deduct toggle pills
       let metaLine = '';
@@ -664,19 +664,19 @@ initUserMenu();
       const left = document.createElement('div');
       left.style.cssText = 'min-width:0';
       left.innerHTML = '<div style="font-weight:600;color:var(--text-primary);font-size:14px">' + escapeHtml(it.name) + '</div>' +
-        '<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;text-transform:capitalize">' + it.period + '</div>' +
+        '<div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;text-transform:capitalize">' + it.period + '</div>' +
         renewLine +
         metaLine;
       const cost = document.createElement('div');
       cost.style.cssText = 'text-align:right;line-height:1.1';
       const bigNum = fmtMoney(m);
       const origHint = (it.entered_currency && it.entered_currency !== 'CHF' && it.entered_amount != null)
-        ? '<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">billed ' + it.entered_currency + ' ' + Number(it.entered_amount).toLocaleString('en-US', { minimumFractionDigits: it.entered_amount % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' / ' + it.period + '</div>'
+        ? '<div style="font-size:12px;color:var(--text-tertiary);margin-top:2px">billed ' + it.entered_currency + ' ' + Number(it.entered_amount).toLocaleString('en-US', { minimumFractionDigits: it.entered_amount % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' / ' + it.period + '</div>'
         : (it.period !== 'monthly'
-            ? '<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">billed ' + fmtMoney(it.amount) + ' / ' + it.period + '</div>'
+            ? '<div style="font-size:12px;color:var(--text-tertiary);margin-top:2px">billed ' + fmtMoney(it.amount) + ' / ' + it.period + '</div>'
             : '');
       cost.innerHTML = '<div style="font-size:20px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums">' + bigNum + '</div>' +
-        '<div style="font-size:11px;color:var(--text-tertiary);margin-top:1px">/ month</div>' +
+        '<div style="font-size:12px;color:var(--text-tertiary);margin-top:1px">/ month</div>' +
         origHint;
       const actions = document.createElement('div');
       actions.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center';
@@ -841,8 +841,8 @@ initUserMenu();
       '<label class="date-field" style="min-width:140px"><span class="date-emoji" aria-hidden="true">📅</span><input type="date" class="se-ren" value="' + (it.renewal && /^\d{4}-\d{2}-\d{2}/.test(it.renewal) ? it.renewal.slice(0,10) : '') + '" /></label>' +
       '<select class="se-from" style="padding:6px 10px;border:0.5px solid rgba(255,255,255,0.10);border-radius:var(--radius-md);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);min-width:130px">' + fromOpts + '</select>' +
       '<label class="sub-auto-toggle" style="padding:6px 10px"><input type="checkbox" class="se-auto"' + (it.autoDeduct ? ' checked' : '') + ' /><span class="sub-auto-track"><span class="sub-auto-thumb"></span></span><span class="sub-auto-label">Auto-deduct</span></label>' +
-      '<button class="se-save quick-add-btn">Save</button>' +
-      '<button class="se-cancel" style="background:transparent;border:1px solid rgba(255,255,255,0.10);color:var(--text-tertiary);cursor:pointer;font-size:12px;padding:6px 10px;border-radius:var(--radius-md);font-family:inherit">Cancel</button>';
+      '<button class="se-save quick-add-btn">Enregistrer</button>' +
+      '<button class="se-cancel" style="background:transparent;border:1px solid rgba(255,255,255,0.10);color:var(--text-tertiary);cursor:pointer;font-size:12px;padding:6px 10px;border-radius:var(--radius-md);font-family:inherit">Annuler</button>';
     row.appendChild(form);
     const save = () => {
       const newName = row.querySelector('.se-name').value.trim();
@@ -1110,10 +1110,10 @@ initUserMenu();
     const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.round((dayStart - todayStart) / 86400000);
-    const dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const dateLabel = d.toLocaleDateString('fr-CA', { weekday: 'short', month: 'short', day: 'numeric' });
     let cls = '', prefix = '';
     if (diffDays < 0)        { cls = 'past';  prefix = 'late · '; }
-    else if (diffDays === 0) { cls = 'today'; prefix = 'today · '; }
+    else if (diffDays === 0) { cls = 'today'; prefix = 'aujourd’hui · '; }
     else if (diffDays === 1) { cls = 'soon';  prefix = 'tomorrow · '; }
     else if (diffDays <= 7)  { cls = 'soon';  prefix = 'in ' + diffDays + 'd · '; }
     return { cls, label: prefix + dateLabel };
@@ -1281,7 +1281,7 @@ initUserMenu();
     chooser.innerHTML =
         '<div class="ord-deduct-chooser-title">Deduct ' + fmtMoney(cost) + ' from…</div>'
       + '<div class="ord-deduct-options">' + optsHtml + '</div>'
-      + '<button class="ord-deduct-cancel" type="button">cancel</button>';
+      + '<button class="ord-deduct-cancel" type="button">Annuler</button>';
     cardEl.appendChild(chooser);
     chooser.querySelectorAll('.ord-deduct-opt').forEach(b => {
       b.addEventListener('click', () => {
@@ -1518,12 +1518,12 @@ initUserMenu();
     // Paint the items as overlapping absolute layers; .active is the visible one
     stream.innerHTML = entries.map((e, i) => {
       const daysLabel = e.days < 0
-        ? Math.abs(e.days) + 'd late'
+        ? 'en retard de ' + Math.abs(e.days) + ' j'
         : e.days === 0
-          ? 'TODAY'
+          ? 'aujourd’hui'
           : e.days === 1
-            ? 'TOMORROW'
-            : 'in ' + e.days + 'd';
+            ? 'demain'
+            : 'dans ' + e.days + ' j';
       return '<div class="ticker-item' + (i === tickerIdx ? ' active' : '') + '" data-i="' + i + '">'
         +   '<span class="ticker-item-name">' + escapeHtml(e.name) + '</span>'
         +   '<span class="ticker-item-amt">' + fmtMoney(e.amount) + '</span>'
@@ -1625,7 +1625,7 @@ initUserMenu();
       const net = Number(snap.net_savings) || 0;
       const sign = net >= 0 ? '+' : '−';
       const color = net >= 0 ? 'var(--success)' : 'var(--danger)';
-      const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const mons = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
       el.style.color = color;
       el.textContent = sign + ' ' + cfFmt(Math.abs(net)) + ' cash flow ' + mons[now.getMonth()];
     } catch { el.textContent = ''; }
@@ -1795,7 +1795,7 @@ initUserMenu();
         <span class="cf-entry-icon">${CAT_ICONS[e.category] || '💰'}</span>
         <span class="cf-entry-name" title="${esc2(e.notes||'')}">
           ${esc2(e.name)}
-          <span style="font-size:11px;color:var(--text-tertiary);margin-left:6px">${CAT_LABELS_FR[e.category] || e.category}</span>
+          <span style="font-size:12px;color:var(--text-tertiary);margin-left:6px">${CAT_LABELS_FR[e.category] || e.category}</span>
         </span>
         ${e.is_recurring ? '<span class="cf-entry-recur">récurrent</span>' : ''}
         <span class="cf-entry-amt">${cfFmtEntry(e)}</span>
@@ -1832,7 +1832,7 @@ initUserMenu();
         <div class="cf-cat-entries">
           ${rows.map(e => `
           <div class="cf-entry-row">
-            <span class="cf-entry-name" title="${esc2(e.notes||'')}">${esc2(e.name)}${e.is_recurring ? ' <span style="font-size:11px;color:var(--text-tertiary)">(récurrent)</span>' : ''}</span>
+            <span class="cf-entry-name" title="${esc2(e.notes||'')}">${esc2(e.name)}${e.is_recurring ? ' <span style="font-size:12px;color:var(--text-tertiary)">(récurrent)</span>' : ''}</span>
             <span class="cf-entry-amt">${cfFmtEntry(e)}</span>
             <div class="cf-entry-btns">
               <button class="cf-entry-btn" data-id="${e.id}" data-dir="expense" data-action="edit">✏️</button>
@@ -1880,7 +1880,7 @@ initUserMenu();
     const svg = document.getElementById('cfDonutSvg');
     const legend = document.getElementById('cfDonutLegend');
     const total = Object.values(breakdown).reduce((s, v) => s + v, 0);
-    if (!total) { svg.innerHTML = ''; legend.innerHTML = '<div style="color:var(--text-tertiary);font-size:11px;padding-top:4px">Aucune dépense</div>'; return; }
+    if (!total) { svg.innerHTML = ''; legend.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;padding-top:4px">Aucune dépense</div>'; return; }
     const PALETTE = ['#6B93FF','#3DD0FF','#ffffff','#6B93FF','#FF8A6E','#FF8A6E','#E07658','#80CBC4'];
     const cats = Object.entries(breakdown).sort((a,b) => b[1]-a[1]);
     let angle = -90;
@@ -1898,7 +1898,7 @@ initUserMenu();
       const color = PALETTE[i % PALETTE.length];
       const pct = Math.round(val / total * 100);
       paths += `<path d="M${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${xi2.toFixed(2)},${yi2.toFixed(2)} A${rIn},${rIn} 0 ${large} 0 ${xi1.toFixed(2)},${yi1.toFixed(2)} Z" fill="${color}" opacity="0.92" stroke="var(--bg-card)" stroke-width="1"/>`;
-      legendHtml += `<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:8px;height:8px;border-radius:2px;background:${color};flex-shrink:0"></span><span style="flex:1;font-size:11px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${CAT_LABELS_FR[cat]||cat}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary);flex-shrink:0">${pct}%</span></div>`;
+      legendHtml += `<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:8px;height:8px;border-radius:2px;background:${color};flex-shrink:0"></span><span style="flex:1;font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${CAT_LABELS_FR[cat]||cat}</span><span style="font-family:var(--font-mono);font-size:12px;color:var(--text-tertiary);flex-shrink:0">${pct}%</span></div>`;
       angle += sweep;
     });
     // Center label: total amount
@@ -1956,7 +1956,7 @@ initUserMenu();
     const breakdown = CfData.computeCategoryBreakdown(expenses);
     const top = CfData.computeTopCategories(breakdown, 5);
     const el = document.getElementById('cfTopCats');
-    if (!top.length) { el.innerHTML = '<div style="color:var(--text-tertiary);font-size:11px;padding:4px 0">Aucune dépense ce mois</div>'; return; }
+    if (!top.length) { el.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;padding:4px 0">Aucune dépense ce mois</div>'; return; }
     const totalExp = top.reduce((s, t) => s + t.total, 0);
     const max = top[0].total;
     el.innerHTML = top.map(t => {

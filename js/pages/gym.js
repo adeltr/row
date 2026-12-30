@@ -132,16 +132,16 @@ initUserMenu();
     }
     if (bw) {
       if (reps >= upgradeAt) return { type: 'up', weight: 0, reps: reps + 1, tag: 'Push for more', reason: reps + ' reps — strong. Push for ' + (reps + 1) + ' next time.', bw: true };
-      if (reps >= repMin) return { type: 'hold', weight: 0, reps: reps + 1, tag: 'Add a rep', reason: reps + ' reps. Push for ' + (reps + 1) + ' next session.', bw: true };
+      if (reps >= repMin) return { type: 'hold', weight: 0, reps: reps + 1, tag: 'Add a rep', reason: reps + ' reps. Push for ' + (reps + 1) + ' la prochaine fois.', bw: true };
       return { type: 'hold', weight: 0, reps: repMin, tag: 'Repeat', reason: reps + ' reps fell short. Repeat until you hit ' + repMin + '+.', bw: true };
     }
     if (stuck >= 3 && reps < repMin) {
       const dl = roundToStep(weight * 0.9, step);
-      return { type: 'down', weight: dl, reps: repMax, tag: 'Deload', reason: 'Stuck at ' + weight + unit() + ' for ' + stuck + ' sessions. Drop 10%, reset, build back cleaner.' };
+      return { type: 'down', weight: dl, reps: repMax, tag: 'Allège', reason: 'Bloqué à ' + weight + ' ' + unit() + ' depuis ' + stuck + ' séances. Baisse de 10 % et remonte proprement.' };
     }
-    if (reps >= upgradeAt) return { type: 'up', weight: weight + step, reps: repMin, tag: 'Add weight', reason: 'You hit ' + reps + ' reps — time to add ' + step + unit() + '. Expect ' + repMin + '-' + (repMin + 1) + ' next session.' };
-    if (reps >= repMin && reps < upgradeAt) return { type: 'hold', weight: weight, reps: reps + 1, tag: 'Add a rep', reason: reps + ' reps in target. Stay at ' + weight + unit() + ', push for ' + (reps + 1) + '.' };
-    return { type: 'hold', weight: weight, reps: repMin, tag: 'Repeat', reason: reps + ' reps short of ' + repMin + '-' + upgradeAt + '. Repeat ' + weight + unit() + ' until you hit ' + repMin + '+ clean.' };
+    if (reps >= upgradeAt) return { type: 'up', weight: weight + step, reps: repMin, tag: 'Augmente la charge', reason: reps + ' répétitions : ajoute ' + step + ' ' + unit() + '. Vise ' + repMin + '-' + (repMin + 1) + ' la prochaine fois.' };
+    if (reps >= repMin && reps < upgradeAt) return { type: 'hold', weight: weight, reps: reps + 1, tag: 'Une répétition de plus', reason: reps + ' répétitions, dans la cible. Garde ' + weight + ' ' + unit() + ' et vise ' + (reps + 1) + '.' };
+    return { type: 'hold', weight: weight, reps: repMin, tag: 'Refais pareil', reason: reps + ' répétitions, sous la cible de ' + repMin + ' à ' + upgradeAt + '. Garde ' + weight + ' ' + unit() + ' jusqu’à en faire ' + repMin + '.' };
   }
 
   // ============================================================
@@ -217,7 +217,7 @@ initUserMenu();
     const last = logs[logs.length - 1];
     const setStr = ex.bw ? (last.reps + ' reps') : (last.weight + unit() + ' × ' + last.reps);
     const da = TZ.diffDays(last.date.slice(0, 10), TZ.todayStr());
-    const ago = da === 0 ? 'today' : da === 1 ? 'yesterday' : da + ' days ago';
+    const ago = da === 0 ? 'aujourd’hui' : da === 1 ? 'hier' : 'il y a ' + da + ' jours';
     v.textContent = setStr;
     m.textContent = ago;
     wrap.classList.add('show');
@@ -302,12 +302,12 @@ initUserMenu();
     const ex = getCurrentEx();
     const logs = ex ? getLogs().slice().reverse() : [];
     if (!logs.length) {
-      wrap.innerHTML = '<div class="po-empty">No logs yet.</div>';
+      wrap.innerHTML = '<div class="po-empty">Rien d’enregistré.</div>';
       return;
     }
     wrap.innerHTML = logs.slice(0, 12).map((l, i) => {
       const d = logDate(l);
-      const dStr = (d.getMonth() + 1) + '/' + d.getDate();
+      const dStr = d.getDate() + '/' + (d.getMonth() + 1);
       const setStr = ex.bw ? (l.reps + ' reps') : (l.weight + unit() + ' × ' + l.reps);
       const realIdx = logs.length - 1 - i; // since we reversed
       return '<div class="po-hist-row">'
@@ -362,7 +362,7 @@ initUserMenu();
   function isRestName(name) { return /^rest\b/i.test(name || ''); }
   function splitLabel(name) {
     if (!name) return '—';
-    return (isRestName(name) ? 'REST DAY' : (name + ' DAY')).toUpperCase();
+    return isRestName(name) ? 'Repos' : 'Jour ' + name;
   }
   function renderDayPill() {
     const split = todaySplit();
@@ -484,7 +484,7 @@ initUserMenu();
     eyebrow.textContent = 'Aujourd’hui · ' + dows[d.getDay()] + ' ' + d.getDate() + ' ' + mons[d.getMonth()];
 
     $('poTwSetCount').textContent = sum.totalSets;
-    $('poTwTotalVol').textContent = Math.round(sum.totalVol).toLocaleString() + ' ' + u + ' lifted';
+    $('poTwTotalVol').textContent = Math.round(sum.totalVol).toLocaleString() + ' ' + u + ' soulevés';
 
     const list = $('poTwList');
     const empty = $('poTwEmpty');
@@ -499,7 +499,7 @@ initUserMenu();
           : 'top ' + Math.max.apply(null, e.sets.map(s => s.weight)) + u;
         const meta = e.ex.bw
           ? (e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + ' · ' + top)
-          : (e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + ' · ' + top + ' · ' + Math.round(e.vol) + u + ' total');
+          : (e.sets.length + ' série' + (e.sets.length === 1 ? '' : 's') + ' · ' + top + ' · ' + Math.round(e.vol).toLocaleString('fr-CA') + ' ' + u);
         return '<li class="po-tw-row">'
           + '<span class="po-tw-row-name">' + escape(e.ex.name) + '</span>'
           + '<span class="po-tw-row-meta">' + meta + '</span>'
@@ -539,10 +539,10 @@ initUserMenu();
         +   '<span class="po-tw-past-day-date">' + fmtPastDate(dk) + '</span>'
         +   '<span class="po-tw-past-day-summary">'
         +     sum.totalSets + ' sets · ' + Math.round(sum.totalVol).toLocaleString() + ' ' + u
-        +     (isDone ? ' <span class="po-tw-past-day-done">DONE</span>' : '')
+        +     (isDone ? ' <span class="po-tw-past-day-done">Fait</span>' : '')
         +   '</span>'
         + '</div>'
-        + '<div class="po-tw-past-day-summary" style="margin-top:6px; font-size:11px; color:var(--text-3);">'
+        + '<div class="po-tw-past-day-summary" style="margin-top:6px; font-size:12px; color:var(--text-3);">'
         +   escape(exNames)
         + '</div>'
         + '</div>';
@@ -782,7 +782,7 @@ initUserMenu();
         + '<span class="rot-row-num">' + (i + 1) + '</span>'
         + '<input type="text" value="' + escape(name) + '" placeholder="e.g. Arms" maxlength="30">'
         + (isToday
-            ? '<span class="rot-today-tag">TODAY</span>'
+            ? '<span class="rot-today-tag">Aujourd’hui</span>'
             : '<button type="button" class="rot-today-btn" data-action="today">Today is →</button>')
         + '<button type="button" class="rot-mini" data-action="up"   aria-label="Move up">↑</button>'
         + '<button type="button" class="rot-mini" data-action="down" aria-label="Move down">↓</button>'
@@ -1082,7 +1082,7 @@ initUserMenu();
       cursor.setDate(cursor.getDate() - 1);
     }
     if (streak >= 2) {
-      $('wtStreakNum').textContent = streak + ' day streak';
+      $('wtStreakNum').textContent = streak + ' jours de suite';
       el.classList.remove('hidden');
     } else {
       el.classList.add('hidden');
@@ -1092,7 +1092,7 @@ initUserMenu();
   function wtRenderChart() {
     _wtRecent = wtEntries.slice(-30);
     const recent = _wtRecent;
-    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const MONTHS_SHORT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     const weights = recent.map(e => e.weight);
     const wMin = Math.min.apply(null, weights);
     const wMax = Math.max.apply(null, weights);
@@ -1149,12 +1149,12 @@ initUserMenu();
       if (i % lblStep !== 0 && i !== points.length - 1) return;
       const [, m, d] = recent[i].dateKey.split('-');
       xlHtml += '<text class="wt-xlabel" x="' + p.x.toFixed(1) + '" y="214" text-anchor="middle">'
-              + MONTHS_SHORT[parseInt(m) - 1] + ' ' + parseInt(d) + '</text>';
+              + parseInt(d) + ' ' + MONTHS_SHORT[parseInt(m) - 1] + '</text>';
     });
     $('wtXLabels').innerHTML = xlHtml;
 
     // Meta text
-    $('wtMeta').textContent = wtEntries.length + (wtEntries.length === 1 ? ' entry' : ' entries') + ' · last ' + recent.length + ' shown';
+    $('wtMeta').textContent = wtEntries.length + (wtEntries.length === 1 ? ' pesée' : ' pesées') + ' · ' + recent.length + ' affichées';
 
     // Tooltip interaction
     let _wtTipTimer = null;
@@ -1165,7 +1165,7 @@ initUserMenu();
         if (!entry) return;
         const tip = $('wtTooltip');
         const [yr, mo, dy] = entry.dateKey.split('-');
-        tip.textContent = MONTHS_SHORT[parseInt(mo) - 1] + ' ' + parseInt(dy) + ' ' + yr + '  ·  ' + entry.weight.toFixed(1) + ' ' + state.units;
+        tip.textContent = parseInt(dy) + ' ' + MONTHS_SHORT[parseInt(mo) - 1] + ' ' + yr + '  ·  ' + entry.weight.toFixed(1) + ' ' + state.units;
         // Map SVG coord → screen coord (preserveAspectRatio=none, full-width)
         const wrapEl = $('wtChartWrap');
         const svgEl = wrapEl.querySelector('svg');
@@ -1196,7 +1196,7 @@ initUserMenu();
     if (Math.abs(diff) < 0.05) { el.classList.add('hidden'); return; }
     const arrow = diff > 0 ? '↑' : '↓';
     const sign = diff > 0 ? '+' : '−';
-    el.textContent = arrow + ' ' + sign + Math.abs(diff).toFixed(1) + ' ' + state.units + ' · last 7d';
+    el.textContent = arrow + ' ' + sign + Math.abs(diff).toFixed(1) + ' ' + state.units + ' sur 7 jours';
     el.classList.toggle('up',   diff > 0);
     el.classList.toggle('down', diff < 0);
     el.classList.remove('hidden');
@@ -1299,13 +1299,13 @@ initUserMenu();
       const musclePct = estMuscle / weightDelta;
       if (musclePct >= 0.6 && strengthDelta > 0) {
         headlineCls = 'good';
-        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' — mostly muscle, strength up.';
+        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' · surtout du muscle, force en hausse.';
       } else if (musclePct >= 0.35) {
         headlineCls = 'warn';
-        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' — mixed. Tighten kcal or push lifts harder.';
+        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' · mixte : surveille les calories ou charge plus.';
       } else {
         headlineCls = 'bad';
-        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' — mostly fat. Strength flat. Cut kcal.';
+        headline = '+' + weightDelta.toFixed(1) + ' ' + state.units + ' · surtout du gras, force stable : baisse les calories.';
       }
     } else {
       // Deficit: assume fat first, only credit muscle loss if strength dropped.
@@ -1315,14 +1315,14 @@ initUserMenu();
         estMuscle = Math.min(maxMusclePerWeek * weeks * 0.3, 0.5);
         estFat = wDown + estMuscle;
         headlineCls = 'good';
-        headline = '−' + wDown.toFixed(1) + ' ' + state.units + ' — strength holding, fat dropping.';
+        headline = '−' + wDown.toFixed(1) + ' ' + state.units + ' · force stable, le gras baisse.';
       } else {
         // Strength dropped → some muscle loss
         const lossPct = Math.min(0.4, Math.abs(strengthDelta) * 2);
         estMuscle = -wDown * lossPct;
         estFat = -(wDown + estMuscle);
         headlineCls = 'warn';
-        headline = '−' + wDown.toFixed(1) + ' ' + state.units + ' — strength slipping. You may be losing muscle.';
+        headline = '−' + wDown.toFixed(1) + ' ' + state.units + ' · force en baisse, muscle peut-être en perte.';
       }
     }
 
@@ -1347,11 +1347,11 @@ initUserMenu();
     const sdStr = (sd >= 0 ? '+' : '') + sd.toFixed(1) + '%';
     const muscleSign = estMuscle >= 0 ? '+' : '';
     const fatSign = estFat >= 0 ? '+' : '';
-    const freqStr = sessionsPerWeek.toFixed(1) + ' sessions/wk';
+    const freqStr = sessionsPerWeek.toFixed(1) + ' séances/sem.';
     $('wtCompFoot').textContent =
-      '~' + muscleSign + estMuscle.toFixed(1) + ' ' + state.units + ' muscle · '
-      + '~' + fatSign + estFat.toFixed(1) + ' ' + state.units + ' fat · '
-      + 'strength ' + sdStr
+      '~' + muscleSign + estMuscle.toFixed(1) + ' ' + state.units + ' de muscle · '
+      + '~' + fatSign + estFat.toFixed(1) + ' ' + state.units + ' de gras · '
+      + 'force ' + sdStr
       + ' · ' + freqStr
       + (strengthRatios.length ? '' : ' (no lift data)');
   }
@@ -1404,8 +1404,8 @@ initUserMenu();
   }
   function photoFmtDate(key) {
     const d = wtParseKey(key);
-    const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return mons[d.getMonth()] + ' ' + d.getDate();
+    const mons = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+    return d.getDate() + ' ' + mons[d.getMonth()];
   }
   function photoCurrentWeight() {
     const last = wtEntries[wtEntries.length - 1];
@@ -1414,7 +1414,7 @@ initUserMenu();
   function photosRender() {
     const grid = $('wtPhotoGrid');
     if (!photos.length) {
-      grid.innerHTML = '<div class="wt-photo-empty">No photos yet · tap Take Photo to start</div>';
+      grid.innerHTML = '<div class="wt-photo-empty">Aucune photo pour l’instant</div>';
     } else {
       grid.innerHTML = photos.map(p =>
         '<button class="wt-photo-card" data-id="' + p.id + '" type="button">' +
@@ -1559,7 +1559,7 @@ initUserMenu();
     $('wtViewer').dataset.mode = 'single';
     $('wtViewer').classList.add('is-open');
     pvDeleteConfirm = false;
-    $('wtViewerDelete').textContent = 'Delete';
+    $('wtViewerDelete').textContent = 'Supprimer';
     $('wtViewerDelete').classList.remove('is-confirm');
     // Disable Compare button if there's no other photo to compare against
     $('wtViewerCompare').disabled = photos.length < 2;
@@ -1624,7 +1624,7 @@ initUserMenu();
     $('wtViewer').dataset.mode = 'compare';
     $('wtViewer').classList.add('is-open');
     pvDeleteConfirm = false;
-    $('wtCompareDelete').textContent = 'Delete';
+    $('wtCompareDelete').textContent = 'Supprimer';
     $('wtCompareDelete').classList.remove('is-confirm');
   }
 
@@ -1645,7 +1645,7 @@ initUserMenu();
       deleteBtn.classList.add('is-confirm');
       setTimeout(() => {
         pvDeleteConfirm = false;
-        deleteBtn.textContent = 'Delete';
+        deleteBtn.textContent = 'Supprimer';
         deleteBtn.classList.remove('is-confirm');
       }, 3000);
       return;
@@ -1834,17 +1834,17 @@ initUserMenu();
       if (!active || !active.program) { banner.classList.add('hidden'); return; }
       banner.classList.remove('hidden');
       document.getElementById('gymBannerLabel').textContent =
-        'WEEK ' + active.activeRecord.current_week + ' / ' + active.program.duration_weeks + ' WEEKS';
+        [active.activeRecord.current_week && 'Semaine ' + active.activeRecord.current_week, active.program.duration_weeks && 'sur ' + active.program.duration_weeks].filter(Boolean).join(' ') || 'Programme actif';
       document.getElementById('gymBannerName').textContent = active.program.name;
       const startBtn = document.getElementById('gymStartWorkoutBtn');
       startBtn.style.opacity = '';
       if (active.todaySession) {
-        document.getElementById('gymBannerSession').textContent = 'TODAY — ' + active.todaySession.name;
-        startBtn.textContent = 'Start Workout';
+        document.getElementById('gymBannerSession').textContent = 'Aujourd’hui · ' + active.todaySession.name;
+        startBtn.textContent = 'Commencer';
         startBtn.disabled = false;
         startBtn.onclick = () => openWorkoutPlayer(active.program.id, active.todaySession.id, active.todaySession.name, active.todaySession.exercises || []);
       } else if (active.todaySchedule && active.todaySchedule.rest_label) {
-        document.getElementById('gymBannerSession').textContent = 'TODAY — ' + active.todaySchedule.rest_label;
+        document.getElementById('gymBannerSession').textContent = 'Aujourd’hui · ' + active.todaySchedule.rest_label;
         startBtn.textContent = 'Rest Day';
         startBtn.disabled = true;
         startBtn.style.opacity = '0.5';
@@ -1981,7 +1981,7 @@ initUserMenu();
       ${cover}
       <div class="prog-card-body">
         <div class="prog-card-meta">
-          ${p.is_official?'<span class="prog-badge prog-badge-official">OFFICIAL</span>':''}
+          ${p.is_official?'<span class="prog-badge prog-badge-official">Officiel</span>':''}
           ${p.goal?`<span class="prog-badge" style="color:${gc[p.goal]||'var(--text-3)'}">${p.goal.toUpperCase()}</span>`:''}
           ${p.level?`<span class="prog-badge">${p.level.toUpperCase()}</span>`:''}
         </div>
@@ -2066,12 +2066,12 @@ initUserMenu();
 
     const copyBtn = `<button class="prog-action-btn prog-detail-copy">Copy</button>`;
     const activeBtn = `<button class="prog-action-btn prog-detail-setactive">▶ Set Active</button>`;
-    const editBtn = p.is_official ? '' : `<button class="prog-action-btn prog-detail-edit">Edit</button>`;
+    const editBtn = p.is_official ? '' : `<button class="prog-action-btn prog-detail-edit">Modifier</button>`;
 
     return `<div class="prog-detail-head">
       ${p.cover_image_url?`<img class="prog-detail-cover" src="${escHtml(p.cover_image_url)}" alt="">`:''}
       <div class="prog-detail-meta">
-        ${p.is_official?'<span class="prog-badge prog-badge-official">OFFICIAL</span>':''}
+        ${p.is_official?'<span class="prog-badge prog-badge-official">Officiel</span>':''}
         ${p.goal?`<span class="prog-badge" style="color:${gc[p.goal]||'var(--text-3)'}">${p.goal.toUpperCase()}</span>`:''}
         ${p.level?`<span class="prog-badge">${p.level.toUpperCase()}</span>`:''}
         ${p.duration_weeks?`<span class="prog-badge">${p.duration_weeks}W</span>`:''}
@@ -2080,11 +2080,11 @@ initUserMenu();
       ${p.description?`<p class="prog-detail-desc">${escHtml(p.description)}</p>`:''}
       <div class="prog-detail-actions">${copyBtn}${activeBtn}${editBtn}</div>
     </div>
-    <div class="prog-section-label">WEEKLY SCHEDULE</div>
+    <div class="prog-section-label">Semaine type</div>
     <div class="prog-sched-mini">${schedMini}</div>
     <div class="prog-section-label">SESSIONS (${sessions.length})</div>
     <div class="prog-sess-list">${sessHTML||'<div class="prog-empty">No sessions.</div>'}</div>
-    <div class="prog-section-label">RATINGS</div>
+    <div class="prog-section-label">Avis</div>
     <div class="prog-ratings-wrap">${ratingHTML}</div>`;
   }
 
@@ -2157,7 +2157,7 @@ initUserMenu();
   function openEditor(program) {
     _progState.editingProg = program || null;
     showProgView('editor');
-    document.getElementById('progEditorTitle').textContent = program ? 'EDIT PROGRAM' : 'NEW PROGRAM';
+    document.getElementById('progEditorTitle').textContent = program ? 'Modifier le programme' : 'Nouveau programme';
     const p = program || {};
     document.getElementById('pe-name').value = p.name || '';
     document.getElementById('pe-desc').value = p.description || '';
@@ -2194,8 +2194,8 @@ initUserMenu();
       document.getElementById('peSectSessions').style.display = '';
       await refreshEditorSessions(saved.id);
       btn.textContent = '✓ SAVED';
-      setTimeout(() => { btn.disabled = false; btn.textContent = 'SAVE PROGRAM'; }, 1500);
-    } catch(e) { btn.disabled = false; btn.textContent = 'SAVE PROGRAM'; alert('Save failed: ' + e.message); }
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Enregistrer le programme'; }, 1500);
+    } catch(e) { btn.disabled = false; btn.textContent = 'Enregistrer le programme'; alert('Save failed: ' + e.message); }
   }
 
   async function refreshEditorSessions(programId) {
@@ -2207,7 +2207,7 @@ initUserMenu();
         <span class="pe-sess-name">${escHtml(s.name)}</span>
         <span class="pe-sess-ct">${(s.exercises||[]).length} ex</span>
         <div class="pe-sess-acts">
-          <button class="prog-mine-btn" data-action="editsess" data-sess-id="${s.id}" data-prog-id="${programId}">EDIT</button>
+          <button class="prog-mine-btn" data-action="editsess" data-sess-id="${s.id}" data-prog-id="${programId}">Modifier</button>
           <button class="prog-mine-btn danger" data-action="delsess" data-sess-id="${s.id}">✕</button>
         </div>
       </div>`).join('') || '<div class="prog-empty" style="margin:8px 0">No sessions yet.</div>';
@@ -2521,7 +2521,7 @@ initUserMenu();
       <div class="wp-ex-name">${escHtml(ex.name)}</div>
       ${ex.technique ? `<div class="wp-ex-technique">${escHtml(ex.technique)}</div>` : ''}
       <div class="wp-ex-target-line">${target} sets × ${ex.target_reps} · ${ex.rest_sec}s rest</div>
-      <div class="wp-sets-head"><span>#</span><span>PREV</span><span>${unitLbl}</span><span>REPS</span><span></span></div>
+      <div class="wp-sets-head"><span>#</span><span>Avant</span><span>${unitLbl}</span><span>Rép.</span><span></span></div>
       ${rows}
       <button class="wp-add-set-btn" id="wpAddSet">+ Add set</button>
       ${isSuperset ? `<button class="wp-ss-switch" id="wpSsSwitch">Switch to ${escHtml(partner.name)} →</button>` : ''}
@@ -2673,8 +2673,8 @@ initUserMenu();
     let vol = 0, sets = 0, exDone = 0;
     Object.values(_wp.loggedSets).forEach(arr => { if (arr.length) exDone++; arr.forEach(s => { sets++; vol += (s.weight_kg||0)*(s.reps||0); }); });
     document.getElementById('wpFinishStats').innerHTML = `
-      <div class="wp-stat-box"><div class="wp-stat-val">${durMin}</div><div class="wp-stat-lbl">MINUTES</div></div>
-      <div class="wp-stat-box"><div class="wp-stat-val">${sets}</div><div class="wp-stat-lbl">SETS</div></div>
+      <div class="wp-stat-box"><div class="wp-stat-val">${durMin}</div><div class="wp-stat-lbl">Minutes</div></div>
+      <div class="wp-stat-box"><div class="wp-stat-val">${sets}</div><div class="wp-stat-lbl">séries</div></div>
       <div class="wp-stat-box"><div class="wp-stat-val">${vol>0?Math.round(vol)+'':'—'}</div><div class="wp-stat-lbl">VOL kg</div></div>`;
     document.getElementById('wpFinishNotes').value = '';
     document.querySelectorAll('#wpFinishModal .wp-feel-btn').forEach(b => b.classList.remove('selected'));
@@ -2771,7 +2771,7 @@ initUserMenu();
         }).join('');
         return `<div class="hist-ex-block">
           <div class="hist-ex-name">${escHtml(ex.name || '?')}</div>
-          <div class="hist-sets-head"><span>#</span><span>WEIGHT</span><span>REPS</span></div>
+          <div class="hist-sets-head"><span>#</span><span>Poids</span><span>Rép.</span></div>
           ${rows}
         </div>`;
       }).join('');
@@ -2789,7 +2789,7 @@ initUserMenu();
   function _histFmtDate(dateStr) {
     if (!dateStr) return '—';
     const d = new Date(dateStr + 'T12:00:00');
-    return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    return d.toLocaleDateString('fr-CA', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
   }
 
   // ── PR TRACKER (Step 7) ──────────────────────────────────────
@@ -2885,7 +2885,7 @@ initUserMenu();
   function _prDateAgo(dateStr) {
     if (!dateStr) return '';
     const diff = Math.floor((Date.now() - new Date(dateStr + 'T12:00:00').getTime()) / 86400000);
-    if (diff === 0) return 'today';
+    if (diff === 0) return 'aujourd’hui';
     if (diff === 1) return '1d ago';
     if (diff < 30) return diff + 'd ago';
     if (diff < 365) return Math.floor(diff/30) + 'mo ago';
@@ -2947,7 +2947,7 @@ initUserMenu();
   function stchPopulateSelect() {
     const sel = document.getElementById('stchRoutinePick');
     const prev = sel.value;
-    sel.innerHTML = '<option value="">Pick a routine…</option>' +
+    sel.innerHTML = '<option value="">Choisir une routine</option>' +
       _stchRoutines.map(r => `<option value="${escHtml(r.id)}">${escHtml(r.name)}</option>`).join('');
     if (prev) sel.value = prev;
   }
@@ -2955,14 +2955,14 @@ initUserMenu();
   function stchRenderStreak() {
     const streak = _stchMod.computeCurrentStreak(_stchLogs);
     const badge = document.getElementById('stchStreakBadge');
-    badge.textContent = streak > 0 ? `${streak} day streak` : 'No streak yet';
+    badge.textContent = streak > 0 ? `${streak} jour${streak > 1 ? 's' : ''} de suite` : 'Aucune série en cours';
     badge.style.color = streak > 0 ? 'var(--good)' : 'var(--text-3)';
   }
 
   function stchRenderRoutines() {
     const el = document.getElementById('stchRoutinesList');
     if (!_stchRoutines.length) {
-      el.innerHTML = '<div class="stch-empty">No routines yet — create one to get started.</div>';
+      el.innerHTML = '<div class="stch-empty">Aucune routine pour l’instant.</div>';
       return;
     }
     const lastUsed = {};
@@ -3112,7 +3112,7 @@ initUserMenu();
 
   function stchShowToast(msg, logId) {
     const toast = document.getElementById('stchToast');
-    toast.innerHTML = `<span>${escHtml(msg)}</span><button class="stch-toast-undo">UNDO</button>`;
+    toast.innerHTML = `<span>${escHtml(msg)}</span><button class="stch-toast-undo">Annuler</button>`;
     toast.classList.remove('hidden');
     toast.querySelector('.stch-toast-undo').onclick = async () => {
       try {
@@ -3261,9 +3261,9 @@ initUserMenu();
     clearInterval(_sp.restIv);
     const body = document.getElementById('stchSpBody');
     const restHtml = `<div class="stch-sp-rest-area">
-      <div class="stch-sp-rest-lbl">REST</div>
+      <div class="stch-sp-rest-lbl">Repos</div>
       <div class="stch-sp-rest-time" id="spRestTime">${Math.floor(_sp.restSecs/60)}:${String(_sp.restSecs%60).padStart(2,'0')}</div>
-      <button class="stch-sp-rest-skip" id="spRestSkip">SKIP</button>
+      <button class="stch-sp-rest-skip" id="spRestSkip">Passer</button>
     </div>`;
     if (body) body.innerHTML = restHtml;
     document.getElementById('spRestSkip')?.addEventListener('click', () => {
@@ -3524,13 +3524,13 @@ initUserMenu();
     const prevShoe = shoeEl.value;
     const prevRoute = routeEl.value;
 
-    shoeEl.innerHTML = '<option value="">No shoe selected</option>' +
+    shoeEl.innerHTML = '<option value="">Aucune paire</option>' +
       _runShoes.filter(s => !s.retired).map(s =>
         `<option value="${escHtml(s.id)}">${escHtml(s.name)}${s.brand ? ' · ' + escHtml(s.brand) : ''}</option>`
       ).join('');
     if (prevShoe) shoeEl.value = prevShoe;
 
-    routeEl.innerHTML = '<option value="">No route</option>' +
+    routeEl.innerHTML = '<option value="">Aucun parcours</option>' +
       _runRoutes.map(r =>
         `<option value="${escHtml(r.id)}">${escHtml(r.name)}${r.distance_km ? ' (' + r.distance_km + 'km)' : ''}</option>`
       ).join('');
@@ -3791,7 +3791,7 @@ initUserMenu();
     } finally {
       _runSaving = false;
       document.getElementById('runSaveBtn').disabled = false;
-      document.getElementById('runSaveBtn').textContent = 'SAVE RUN';
+      document.getElementById('runSaveBtn').textContent = 'Enregistrer la course';
     }
   }
 
@@ -3938,9 +3938,9 @@ initUserMenu();
     if (splits.length) {
       let cum = 0;
       splitsHtml = `<div class="rh-det-section">
-        <div class="rh-det-section-title">SPLITS</div>
+        <div class="rh-det-section-title">Km par km</div>
         <table class="rh-splits-table">
-          <thead><tr><th>KM</th><th>PACE</th><th>CUMULATIVE</th></tr></thead>
+          <thead><tr><th>KM</th><th>Allure</th><th>Cumul</th></tr></thead>
           <tbody>${splits.map((sp, i) => {
             cum += sp.pace_sec || 0;
             return `<tr><td>${i+1}</td><td>${escHtml(mod.formatPace(sp.pace_sec))}</td><td>${escHtml(mod.formatDuration(cum))}</td></tr>`;
@@ -3978,7 +3978,7 @@ initUserMenu();
         <div class="rh-det-dist">${escHtml(dist)} km</div>
         <div class="rh-det-pace">${escHtml(pace)}</div>
         <div class="rh-det-stats">
-          <div class="rh-det-stat"><div class="rh-det-stat-val">${escHtml(dur)}</div><div class="rh-det-stat-lbl">Duration</div></div>
+          <div class="rh-det-stat"><div class="rh-det-stat-val">${escHtml(dur)}</div><div class="rh-det-stat-lbl">Durée</div></div>
           <div class="rh-det-stat"><div class="rh-det-stat-val">${s.avg_hr||'—'}</div><div class="rh-det-stat-lbl">Avg HR</div></div>
           <div class="rh-det-stat"><div class="rh-det-stat-val">${s.elevation_m||'—'}</div><div class="rh-det-stat-lbl">Elevation</div></div>
         </div>
@@ -3987,25 +3987,25 @@ initUserMenu();
       ${compareHtml}
 
       <div class="rh-det-section">
-        <div class="rh-det-section-title">DETAILS</div>
-        <div class="rh-det-row"><span class="rh-det-row-k">DATE</span><span class="rh-det-row-v">${escHtml(s.started_at)}</span></div>
-        <div class="rh-det-row"><span class="rh-det-row-k">TYPE</span><span class="rh-det-row-v">${escHtml((s.run_type||'').replace('_',' '))}</span></div>
-        <div class="rh-det-row"><span class="rh-det-row-k">EFFORT</span><span class="rh-det-row-v">${effort ? effortDots : '—'}</span></div>
-        <div class="rh-det-row"><span class="rh-det-row-k">SHOES</span><span class="rh-det-row-v">${escHtml(shoe)}</span></div>
-        <div class="rh-det-row"><span class="rh-det-row-k">ROUTE</span><span class="rh-det-row-v">${escHtml(route)}</span></div>
-        ${s.cadence ? `<div class="rh-det-row"><span class="rh-det-row-k">CADENCE</span><span class="rh-det-row-v">${s.cadence} spm</span></div>` : ''}
+        <div class="rh-det-section-title">Détails</div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Date</span><span class="rh-det-row-v">${escHtml(s.started_at)}</span></div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Type</span><span class="rh-det-row-v">${escHtml((s.run_type||'').replace('_',' '))}</span></div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Effort</span><span class="rh-det-row-v">${effort ? effortDots : '—'}</span></div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Souliers</span><span class="rh-det-row-v">${escHtml(shoe)}</span></div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Parcours</span><span class="rh-det-row-v">${escHtml(route)}</span></div>
+        ${s.cadence ? `<div class="rh-det-row"><span class="rh-det-row-k">Cadence</span><span class="rh-det-row-v">${s.cadence} spm</span></div>` : ''}
         ${s.max_hr  ? `<div class="rh-det-row"><span class="rh-det-row-k">MAX HR</span><span class="rh-det-row-v">${s.max_hr} bpm</span></div>` : ''}
-        ${conditions ? `<div class="rh-det-row"><span class="rh-det-row-k">CONDITIONS</span><span class="rh-det-row-v">${escHtml(conditions)}</span></div>` : ''}
-        ${s.calories_burned ? `<div class="rh-det-row"><span class="rh-det-row-k">CALORIES</span><span class="rh-det-row-v">${s.calories_burned} kcal</span></div>` : ''}
+        ${conditions ? `<div class="rh-det-row"><span class="rh-det-row-k">Conditions</span><span class="rh-det-row-v">${escHtml(conditions)}</span></div>` : ''}
+        ${s.calories_burned ? `<div class="rh-det-row"><span class="rh-det-row-k">Calories</span><span class="rh-det-row-v">${s.calories_burned} kcal</span></div>` : ''}
       </div>
 
       ${splitsHtml}
 
-      ${s.notes ? `<div class="rh-det-section"><div class="rh-det-section-title">NOTES</div><div style="font-size:13px;color:var(--text-2);line-height:1.55">${escHtml(s.notes)}</div></div>` : ''}
+      ${s.notes ? `<div class="rh-det-section"><div class="rh-det-section-title">Notes</div><div style="font-size:13px;color:var(--text-2);line-height:1.55">${escHtml(s.notes)}</div></div>` : ''}
 
       <div class="rh-det-actions">
-        <button class="rh-det-btn" id="rhDetEditBtn">EDIT</button>
-        <button class="rh-det-btn danger" id="rhDetDeleteBtn" data-id="${escHtml(s.id)}">DELETE</button>
+        <button class="rh-det-btn" id="rhDetEditBtn">Modifier</button>
+        <button class="rh-det-btn danger" id="rhDetDeleteBtn" data-id="${escHtml(s.id)}">Supprimer</button>
       </div>`;
 
     document.getElementById('rhDetail').classList.remove('hidden');
@@ -4110,7 +4110,7 @@ initUserMenu();
     document.getElementById('ranStatMonth').textContent   = monthKm.toFixed(1);
     document.getElementById('ranStatYear').textContent    = yearKm.toFixed(1);
     document.getElementById('ranStatLongest').textContent = longest.toFixed(1) + ' km';
-    document.getElementById('ranStatStreak').textContent  = streak + (streak === 1 ? ' day' : ' days');
+    document.getElementById('ranStatStreak').textContent  = streak + (streak > 1 ? ' jours' : ' jour');
   }
 
   function renderACWR(sessions, mod) {
@@ -4188,8 +4188,8 @@ initUserMenu();
 
     svg.innerHTML = bars + avgLine + labels;
     document.getElementById('ranWeeklyLegend').innerHTML =
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrBorder}"></span>Weekly km</span>` +
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.6);width:12px;height:2px;border-radius:0"></span>7-wk rolling avg</span>`;
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrBorder}"></span>Km par semaine</span>` +
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.6);width:12px;height:2px;border-radius:0"></span>moyenne 7 semaines</span>`;
   }
 
   function renderPaceChart(sessions, mod) {
@@ -4254,9 +4254,9 @@ initUserMenu();
       valueLabels + labels;
 
     document.getElementById('ranPaceLegend').innerHTML =
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.7)"></span>Easy</span>` +
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(255,138,110,0.7)"></span>Tempo/Threshold</span>` +
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrT3p}"></span>All runs avg</span>`;
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.7)"></span>Facile</span>` +
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(255,138,110,0.7)"></span>Tempo / seuil</span>` +
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrT3p}"></span>Moyenne des courses</span>`;
   }
 
 
@@ -4266,7 +4266,7 @@ initUserMenu();
     const legend = document.getElementById('ranDonutLegend');
     if (!dist.length) {
       const clrT3d = getComputedStyle(document.documentElement).getPropertyValue('--text-3').trim();
-      svg.innerHTML = `<text x="60" y="65" text-anchor="middle" font-family="monospace" font-size="9" fill="${clrT3d}">No data</text>`;
+      svg.innerHTML = `<text x="60" y="65" text-anchor="middle" font-family="monospace" font-size="9" fill="${clrT3d}">Aucune donnée</text>`;
       legend.innerHTML = '';
       return;
     }
@@ -4349,8 +4349,8 @@ initUserMenu();
     const days  = Math.round((race - today) / 86400000);
     if (days < 0)  return { label: Math.abs(days) + ' days ago', cls: 'past' };
     if (days === 0) return { label: 'TODAY!', cls: 'soon' };
-    if (days <= 30) return { label: days + ' days away', cls: 'soon' };
-    return { label: days + ' days away', cls: '' };
+    if (days <= 30) return { label: 'dans ' + days + ' jours', cls: 'soon' };
+    return { label: 'dans ' + days + ' jours', cls: '' };
   }
 
   function raceReadiness(race, acwrData) {
@@ -4411,8 +4411,8 @@ initUserMenu();
         </div>
         ${r.notes ? `<div style="font-size:12px;color:var(--text-3);margin-bottom:8px">${escHtml(r.notes)}</div>` : ''}
         <div class="race-card-actions">
-          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}">EDIT</button>
-          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}">DELETE</button>
+          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}">Modifier</button>
+          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}">Supprimer</button>
         </div>
       </div>`;
     }).join('');
@@ -4424,7 +4424,7 @@ initUserMenu();
     const el = document.getElementById('racePastList');
 
     if (!past.length) {
-      el.innerHTML = '<div class="run-empty">No completed races yet.</div>';
+      el.innerHTML = '<div class="run-empty">Aucune course terminée.</div>';
       return;
     }
 
@@ -4436,9 +4436,9 @@ initUserMenu();
       let badge = '';
       if (r.actual_time_sec) {
         const t = r.actual_time_sec;
-        if      (r.goal_a_sec && t <= r.goal_a_sec) badge = '<span class="race-past-badge a">GOAL A ✓</span>';
-        else if (r.goal_b_sec && t <= r.goal_b_sec) badge = '<span class="race-past-badge b">GOAL B ✓</span>';
-        else if (r.goal_c_sec && t <= r.goal_c_sec) badge = '<span class="race-past-badge c">GOAL C ✓</span>';
+        if      (r.goal_a_sec && t <= r.goal_a_sec) badge = '<span class="race-past-badge a">Objectif A ✓</span>';
+        else if (r.goal_b_sec && t <= r.goal_b_sec) badge = '<span class="race-past-badge b">Objectif B ✓</span>';
+        else if (r.goal_c_sec && t <= r.goal_c_sec) badge = '<span class="race-past-badge c">Objectif C ✓</span>';
         else                                          badge = '<span class="race-past-badge miss">MISSED GOALS</span>';
       }
 
@@ -4451,8 +4451,8 @@ initUserMenu();
         </div>
         <div class="race-past-badges">
           ${badge}
-          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}" style="font-size:11px;padding:3px 8px">EDIT</button>
-          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}" style="font-size:11px;padding:3px 8px">DEL</button>
+          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}" style="font-size:12px;padding:3px 8px">Modifier</button>
+          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}" style="font-size:12px;padding:3px 8px">DEL</button>
         </div>
       </div>`;
     }).join('');
@@ -4472,7 +4472,7 @@ initUserMenu();
       const dispLabel = LABELS[label] || label;
       if (!pr) return `<div class="race-pr-card empty">
         <div class="race-pr-dist">${escHtml(dispLabel)}</div>
-        <div class="race-pr-time">No data</div>
+        <div class="race-pr-time">Aucune donnée</div>
       </div>`;
       const pace = pr.time_sec && mod.PR_DISTANCES.find(d=>d.label===label)
         ? mod.formatPace(Math.round(pr.time_sec / mod.PR_DISTANCES.find(d=>d.label===label).km))
@@ -4587,7 +4587,7 @@ initUserMenu();
       const pace = mod.formatPace(Math.round(predicted / t.km));
       return `<div class="race-pred-row">
         <span class="race-pred-label">${escHtml(t.label)}</span>
-        <span class="race-pred-val">${escHtml(mod.formatDuration(predicted))} <span style="font-size:11px;color:var(--text-3)">${escHtml(pace)}</span></span>
+        <span class="race-pred-val">${escHtml(mod.formatDuration(predicted))} <span style="font-size:12px;color:var(--text-3)">${escHtml(pace)}</span></span>
       </div>`;
     }).join('');
 
@@ -4715,17 +4715,17 @@ initUserMenu();
           </div>
           <span class="shoe-wear-pct">${pct}%</span>
         </div>
-        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);margin-bottom:8px">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-3);margin-bottom:8px">
           of ${maxKm} km max${costPerKm ? ' · ' + costPerKm : ''}
         </div>
         <div class="shoe-card-actions">
           <button class="shoe-card-act" data-shoe-action="filter" data-shoe-id="${escHtml(s.id)}">VIEW RUNS</button>
-          <button class="shoe-card-act" data-shoe-action="edit"   data-shoe-id="${escHtml(s.id)}">EDIT</button>
+          <button class="shoe-card-act" data-shoe-action="edit"   data-shoe-id="${escHtml(s.id)}">Modifier</button>
           ${s.retired
             ? `<button class="shoe-card-act unretire" data-shoe-action="unretire" data-shoe-id="${escHtml(s.id)}">UN-RETIRE</button>`
             : `<button class="shoe-card-act retire"   data-shoe-action="retire"   data-shoe-id="${escHtml(s.id)}">RETIRE</button>`
           }
-          <button class="shoe-card-act danger" data-shoe-action="delete" data-shoe-id="${escHtml(s.id)}">DELETE</button>
+          <button class="shoe-card-act danger" data-shoe-action="delete" data-shoe-id="${escHtml(s.id)}">Supprimer</button>
         </div>
       </div>`;
     };
@@ -4736,7 +4736,7 @@ initUserMenu();
 
     activeEl.innerHTML = active.length
       ? active.map(shoeCardHtml).join('')
-      : '<div class="run-empty">No active shoes. Add your first pair!</div>';
+      : '<div class="run-empty">Aucune paire. Ajoute la première.</div>';
 
     if (retired.length) {
       retiredEl.innerHTML = retired.map(shoeCardHtml).join('');
@@ -4831,7 +4831,7 @@ initUserMenu();
   function renderRouteList() {
     const el = document.getElementById('routeList');
     if (!_runRoutes.length) {
-      el.innerHTML = '<div class="run-empty">No routes saved yet. Add your regular loops!</div>';
+      el.innerHTML = '<div class="run-empty">Aucun parcours enregistré.</div>';
       return;
     }
     el.innerHTML = _runRoutes.map(r => routeCardHtml(r)).join('');
@@ -4853,8 +4853,8 @@ initUserMenu();
       <div class="route-card-actions">
         <button class="route-card-act primary" data-route-action="run"    data-route-id="${escHtml(r.id)}">▶ RUN THIS ROUTE</button>
         <button class="route-card-act"         data-route-action="detail" data-route-id="${escHtml(r.id)}">STATS</button>
-        <button class="route-card-act"         data-route-action="edit"   data-route-id="${escHtml(r.id)}">EDIT</button>
-        <button class="route-card-act danger"  data-route-action="delete" data-route-id="${escHtml(r.id)}">DELETE</button>
+        <button class="route-card-act"         data-route-action="edit"   data-route-id="${escHtml(r.id)}">Modifier</button>
+        <button class="route-card-act danger"  data-route-action="delete" data-route-id="${escHtml(r.id)}">Supprimer</button>
       </div>
     </div>`;
   }
@@ -5115,12 +5115,12 @@ initUserMenu();
           ${_swimBlocks.length > 1 ? `<button class="cdo-block-del" data-del="${i}" aria-label="Supprimer le bloc">×</button>` : ''}
         </div>
         <div class="cdo-grid4">
-          <div class="run-field"><span class="run-label">SÉRIES</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="series" value="${b.series}"></div>
-          <div class="run-field"><span class="run-label">LONGUEURS</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="lengths" value="${b.lengths}"></div>
-          <div class="run-field"><span class="run-label">NAGE</span>
+          <div class="run-field"><span class="run-label">Séries</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="series" value="${b.series}"></div>
+          <div class="run-field"><span class="run-label">Longueurs</span><input class="run-input" type="number" inputmode="numeric" min="1" data-f="lengths" value="${b.lengths}"></div>
+          <div class="run-field"><span class="run-label">Nage</span>
             <select class="run-select" data-f="stroke">${mod.STROKES.map(s => `<option value="${s.key}"${s.key === b.stroke ? ' selected' : ''}>${s.label}</option>`).join('')}</select>
           </div>
-          <div class="run-field"><span class="run-label">PAUSE (s)</span><input class="run-input" type="number" inputmode="numeric" min="0" step="5" data-f="rest_sec" value="${b.rest_sec}"></div>
+          <div class="run-field"><span class="run-label">Pause (s)</span><input class="run-input" type="number" inputmode="numeric" min="0" step="5" data-f="rest_sec" value="${b.rest_sec}"></div>
         </div>
         <div class="cdo-sub" data-sub="${i}"></div>
       </div>`).join('');

@@ -38,8 +38,8 @@
   function formatDateLabel(s) {
     var parts = s.split('-').map(Number);
     var d = new Date(parts[0], parts[1] - 1, parts[2]);
-    var days   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var days   = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+    var months = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + parts[2];
   }
 
@@ -64,16 +64,13 @@
   function snapTo(mins, grid) { return Math.round(mins / grid) * grid; }
 
   function formatHourLabel(h) {
-    if (h === 0 || h === 24) return '12 AM';
-    if (h === 12) return '12 PM';
-    return (h < 12 ? h : h - 12) + (h < 12 ? ' AM' : ' PM');
+    if (h === 0 || h === 24) return '0 h';
+    if (h === 12) return '12 h';
+    return h + ' h';
   }
 
   function formatTime(date) {
-    var h = date.getHours(), m = date.getMinutes();
-    var ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12; if (h === 0) h = 12;
-    return h + ':' + pad2(m) + ' ' + ampm;
+    return date.getHours() + ' h ' + pad2(date.getMinutes());
   }
 
   function minsToTimeInput(mins) {
@@ -303,12 +300,12 @@
       + todayGoals.map(function(g){ return '<option value="' + esc(g) + '"' + (g === linkedGoal ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('')
       + '</select></div>'
       + '<div class="tb-mf"><label class="tb-ml">Notes</label>'
-      + '<textarea class="tb-mi tb-mta" id="tbMNotes" placeholder="Optional notes…">' + esc(notes) + '</textarea></div>'
+      + '<textarea class="tb-mi tb-mta" id="tbMNotes" placeholder="Notes (facultatif)">' + esc(notes) + '</textarea></div>'
       + '<div class="tb-mac">'
-      + (!isNew ? '<button class="tb-mbtn tb-mbtn-danger" id="tbMDel">Delete</button>' : '')
+      + (!isNew ? '<button class="tb-mbtn tb-mbtn-danger" id="tbMDel">Supprimer</button>' : '')
       + (!isNew ? '<label class="tb-mchk"><input type="checkbox" id="tbMDone"' + (completed ? ' checked' : '') + '> Mark complete</label>' : '')
-      + '<button class="tb-mbtn tb-mbtn-sec" id="tbMCancel">Cancel</button>'
-      + '<button class="tb-mbtn tb-mbtn-pri" id="tbMSave">Save</button></div>'
+      + '<button class="tb-mbtn tb-mbtn-sec" id="tbMCancel">Annuler</button>'
+      + '<button class="tb-mbtn tb-mbtn-pri" id="tbMSave">Enregistrer</button></div>'
       + '</div>';
 
     document.body.appendChild(bg);
@@ -529,7 +526,7 @@
   function updateStats(blocks) {
     var el = document.getElementById('tbStats');
     if (!el) return;
-    if (!blocks.length) { el.textContent = 'No blocks yet — tap the timeline to add one'; return; }
+    if (!blocks.length) { el.textContent = 'Aucun bloc. Touche la grille pour en ajouter un.'; return; }
     function dur(b) { return Math.max(0, (new Date(b.end_time) - new Date(b.start_time)) / 60000); }
     function fmt(m) { var h = Math.floor(m/60), min = Math.round(m%60); return h > 0 ? h + 'h' + (min ? ' ' + min + 'm' : '') : min + 'm'; }
     var total = blocks.reduce(function(s,b){ return s + dur(b); }, 0);
@@ -584,7 +581,7 @@
   }
 
   function formatWeekRange(mondayStr) {
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var months = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     var p = mondayStr.split('-').map(Number);
     var mo = new Date(p[0], p[1]-1, p[2]);
     var su = new Date(mo); su.setDate(mo.getDate() + 6);
@@ -752,7 +749,7 @@
     // Section title
     var hdr = document.createElement('div');
     hdr.className = 'section-title';
-    hdr.textContent = 'Time Blocking';
+    hdr.textContent = 'Agenda';
     section.appendChild(hdr);
 
     var card = document.createElement('div');
@@ -775,8 +772,8 @@
       btn.addEventListener('click', function() { switchView(btn.dataset.view); });
       return btn;
     }
-    var dayBtn  = makeViewBtn('DAY',  'day');
-    var weekBtn = makeViewBtn('WEEK', 'week');
+    var dayBtn  = makeViewBtn('Jour',  'day');
+    var weekBtn = makeViewBtn('Semaine', 'week');
     viewToggle.appendChild(dayBtn);
     viewToggle.appendChild(weekBtn);
 

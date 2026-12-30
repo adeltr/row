@@ -41,7 +41,7 @@
 
 <!-- ===== FINANCE TICKER (rotating subscription renewals) ===== -->
 <div class="finance-ticker hidden" id="financeTicker">
-  <span class="ticker-tag" id="tickerTag">RENEWS</span>
+  <span class="ticker-tag" id="tickerTag">Échéance</span>
   <div class="ticker-stream" id="tickerStream"></div>
   <div class="ticker-dots" id="tickerDots"></div>
 </div>
@@ -54,13 +54,13 @@
   <div class="card" style="padding:18px">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
       <div>
-        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Valeur nette totale</div>
-        <div id="netWorthTotal" style="font-size:40px;font-weight:400;letter-spacing:-.03em;color:var(--text-primary);line-height:1.05;margin-top:2px">CHF 0</div>
-        <div id="netWorthBreakdown" style="font-size:11px;color:var(--text-tertiary);margin-top:4px"></div>
-        <div id="nwCfSavings" style="font-size:11px;margin-top:3px"></div>
+        <div style="font-size:12px;color:var(--text-tertiary);text-transform:none;letter-spacing:0.04em;font-weight:500">Valeur nette totale</div>
+        <div id="netWorthTotal" style="font-size:40px;font-weight:400;letter-spacing:-.03em;color:var(--text-primary);line-height:1.05;margin-top:2px">Chf 0</div>
+        <div id="netWorthBreakdown" style="font-size:12px;color:var(--text-tertiary);margin-top:4px"></div>
+        <div id="nwCfSavings" style="font-size:12px;margin-top:3px"></div>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
-        <span style="font-size:11px;color:var(--text-tertiary)">CHF</span>
+        <span style="font-size:12px;color:var(--text-tertiary)">CHF</span>
         <select id="netWorthCurrency" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;cursor:pointer">
           <option value="CHF">CHF</option>
           <option value="USD">USD</option>
@@ -152,24 +152,24 @@
     <div class="card-grid" style="gap:10px">
       <!-- Bank accounts -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubBankToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Bank accounts</span><span style="display:flex;align-items:center;gap:8px"><span id="bankTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubBankToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Comptes bancaires</span><span style="display:flex;align-items:center;gap:8px"><span id="bankTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubBankBody">
           <div id="bankList" class="nw-list"></div>
           <div class="quick-add">
-            <input type="text" placeholder="Account name" id="bankName" />
-            <input type="number" placeholder="Amount" id="bankAmount" step="0.01" />
+            <input type="text" placeholder="Nom du compte" id="bankName" />
+            <input type="number" placeholder="Montant" id="bankAmount" step="0.01" />
             <button class="quick-add-btn" id="bankAddBtn">+</button>
           </div>
         </div>
       </div>
       <!-- Stocks / Investments -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubStocksToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Stocks / Investments</span><span style="display:flex;align-items:center;gap:8px"><span id="stocksTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubStocksToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Actions et placements</span><span style="display:flex;align-items:center;gap:8px"><span id="stocksTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubStocksBody">
           <div id="stocksList" class="nw-list"></div>
           <div class="quick-add">
-            <input type="text" placeholder="Stock / fund" id="stocksName" />
-            <input type="number" placeholder="Value" id="stocksAmount" step="0.01" />
+            <input type="text" placeholder="Action ou fonds" id="stocksName" />
+            <input type="number" placeholder="Valeur" id="stocksAmount" step="0.01" />
             <button class="quick-add-btn" id="stocksAddBtn">+</button>
           </div>
         </div>
@@ -180,20 +180,20 @@
         <div class="fin-acc-body" id="nwSubCryptoBody">
           <div id="cryptoList" class="nw-list"></div>
           <div class="quick-add">
-            <input type="text" placeholder="Coin / wallet" id="cryptoName" />
-            <input type="number" placeholder="Value" id="cryptoAmount" step="0.01" />
+            <input type="text" placeholder="Jeton ou portefeuille" id="cryptoName" />
+            <input type="number" placeholder="Valeur" id="cryptoAmount" step="0.01" />
             <button class="quick-add-btn" id="cryptoAddBtn">+</button>
           </div>
         </div>
       </div>
       <!-- Other assets -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubOtherToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Other assets</span><span style="display:flex;align-items:center;gap:8px"><span id="otherTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubOtherToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Autres biens</span><span style="display:flex;align-items:center;gap:8px"><span id="otherTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubOtherBody">
           <div id="otherList" class="nw-list"></div>
           <div class="quick-add">
-            <input type="text" placeholder="Asset name" id="otherName" />
-            <input type="number" placeholder="Value" id="otherAmount" step="0.01" />
+            <input type="text" placeholder="Nom du bien" id="otherName" />
+            <input type="number" placeholder="Valeur" id="otherAmount" step="0.01" />
             <button class="quick-add-btn" id="otherAddBtn">+</button>
           </div>
         </div>
@@ -205,16 +205,16 @@
 <!-- ===== ACTIVE SUBSCRIPTIONS ===== -->
 <div class="section" data-section="subs">
   <div class="section-title">
-    <span class="section-title-text">ACTIVE SUBSCRIPTIONS</span>
+    <span class="section-title-text">Active subscriptions</span>
   </div>
   <div class="card" style="background:linear-gradient(135deg, rgba(83,74,183,0.07), rgba(216,90,48,0.05));border:1px solid rgba(83,74,183,0.20)">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:12px">
       <div>
-        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Monthly burn</div>
-        <div id="subsTotal" style="font-size:28px;font-weight:700;color:var(--text-primary);line-height:1.1;margin-top:2px">CHF 0 <span style="font-size:13px;color:var(--text-tertiary);font-weight:500">/ mo</span></div>
-        <div id="subsYearly" style="font-size:11px;color:var(--text-tertiary);margin-top:2px"></div>
+        <div style="font-size:12px;color:var(--text-tertiary);text-transform:none;letter-spacing:0.04em;font-weight:500">Monthly burn</div>
+        <div id="subsTotal" style="font-size:28px;font-weight:700;color:var(--text-primary);line-height:1.1;margin-top:2px">Chf 0 <span style="font-size:13px;color:var(--text-tertiary);font-weight:500">/ mo</span></div>
+        <div id="subsYearly" style="font-size:12px;color:var(--text-tertiary);margin-top:2px"></div>
       </div>
-      <div id="subsCount" style="font-size:11px;color:var(--text-tertiary)"></div>
+      <div id="subsCount" style="font-size:12px;color:var(--text-tertiary)"></div>
     </div>
     <div id="subsList"></div>
     <div class="empty-state" id="subsEmpty">No subscriptions yet</div>
@@ -222,7 +222,7 @@
     <div class="fin-acc-body" id="subsFormBody">
       <div class="quick-add" style="flex-wrap:wrap;gap:6px;margin-top:10px">
         <input type="text" placeholder="Service (e.g. Netflix)" id="subName" style="flex:1.5;min-width:120px" />
-        <input type="number" placeholder="Amount" id="subAmount" step="0.01" style="flex:1;max-width:100px" />
+        <input type="number" placeholder="Montant" id="subAmount" step="0.01" style="flex:1;max-width:100px" />
         <select id="subCurrency" style="padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-md);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);max-width:90px">
           <option value="CHF">CHF</option>
           <option value="USD">USD</option>
@@ -245,7 +245,7 @@
           <span class="sub-auto-track"><span class="sub-auto-thumb"></span></span>
           <span class="sub-auto-label">Auto-deduct</span>
         </label>
-        <button class="quick-add-btn" id="subAddBtn" onclick="window.__addSub && window.__addSub()">+ Add</button>
+        <button class="quick-add-btn" id="subAddBtn" onclick="window.__addSub && window.__addSub()">Ajouter</button>
       </div>
     </div>
   </div>
@@ -284,7 +284,7 @@
 
   <!-- Items list -->
   <div class="ord-section-h">
-    <span class="ord-section-label">ITEMS ON THE WAY</span>
+    <span class="ord-section-label">Items on the way</span>
     <span class="ord-section-count" id="ordCount">0 items</span>
   </div>
   <div id="ordList"></div>
@@ -304,11 +304,11 @@
   <div class="card wish-hero">
     <div class="wish-hero-top">
       <div>
-        <div class="wish-hero-eyebrow">WISHLIST TOTAL</div>
-        <div class="wish-hero-num" id="wishTotal">CHF 0</div>
+        <div class="wish-hero-eyebrow">Wishlist total</div>
+        <div class="wish-hero-num" id="wishTotal">Chf 0</div>
       </div>
       <div class="wish-hero-pct-wrap">
-        <div class="wish-hero-pct-label">% OF NET WORTH</div>
+        <div class="wish-hero-pct-label">% of net worth</div>
         <div class="wish-hero-pct-num" id="wishPctOfNwHero">—</div>
       </div>
     </div>
@@ -333,14 +333,14 @@
           <option value="CAD">CA$</option>
           <option value="DZD">DZD</option>
         </select>
-        <button class="wish-add-btn" id="wishAddBtn" onclick="window.__addWish && window.__addWish()">+ Add</button>
+        <button class="wish-add-btn" id="wishAddBtn" onclick="window.__addWish && window.__addWish()">Ajouter</button>
       </div>
     </div>
   </div>
 
   <!-- Items list -->
   <div class="wish-section-h">
-    <span class="wish-section-label">YOUR WISHES</span>
+    <span class="wish-section-label">Your wishes</span>
     <span class="wish-section-count" id="wishCount">0 items</span>
   </div>
   <div id="wishList"></div>
@@ -375,8 +375,8 @@
   <!-- Income -->
   <div class="cf-dir-card">
     <div class="cf-dir-head">
-      <span class="cf-dir-title">REVENUS</span>
-      <span class="cf-dir-total" id="cfIncomeTotal">CHF 0</span>
+      <span class="cf-dir-title">Revenus</span>
+      <span class="cf-dir-total" id="cfIncomeTotal">Chf 0</span>
     </div>
     <div id="cfIncomeList"></div>
     <button class="cf-add-btn" id="cfAddIncomeBtn">+ Ajouter un revenu</button>
@@ -386,8 +386,8 @@
   <!-- Expenses -->
   <div class="cf-dir-card">
     <div class="cf-dir-head">
-      <span class="cf-dir-title">DÉPENSES</span>
-      <span class="cf-dir-total" id="cfExpenseTotal">CHF 0</span>
+      <span class="cf-dir-title">Dépenses</span>
+      <span class="cf-dir-total" id="cfExpenseTotal">Chf 0</span>
     </div>
     <div id="cfExpenseList"></div>
     <button class="cf-add-btn" id="cfAddExpenseBtn">+ Ajouter une dépense</button>
@@ -443,12 +443,12 @@
     <div class="adv-empty" id="advEmpty">Cliquez sur "Analyser ce mois" pour générer une analyse de vos finances.</div>
     <!-- Insights -->
     <div id="advInsightsWrap" hidden>
-      <div class="adv-section-title">INSIGHTS</div>
+      <div class="adv-section-title">Insights</div>
       <div id="advInsightsList"></div>
     </div>
     <!-- Actions -->
     <div id="advActionsWrap" hidden>
-      <div class="adv-section-title">ACTIONS PRIORITAIRES</div>
+      <div class="adv-section-title">Actions prioritaires</div>
       <div id="advActionsList"></div>
       <div class="adv-savings-total" id="advSavingsTotal" hidden></div>
     </div>

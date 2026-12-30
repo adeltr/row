@@ -55,6 +55,7 @@
     </a>
     <span class="ios-header-title" aria-hidden="true">${page.name}</span>
     <div class="ios-header-actions">
+      <a class="ios-header-btn${page.active === 'bilan' ? ' active' : ''}" href="bilan.html" aria-label="Bilan"${page.active === 'bilan' ? ' aria-current="page"' : ''}>${ICONS.bilan}</a>
       <div id="user-menu"></div>
       <button class="ios-header-btn" id="ios-theme-btn" aria-label="Changer de thème"></button>
     </div>
@@ -88,7 +89,6 @@
       { href: 'index.html',   key: 'goals',   label: 'Routine'  },
       { href: 'health.html',  key: 'intake',  label: 'Santé'    },
       { href: 'gym.html',     key: 'gym',     label: 'Gym'      },
-      { href: 'bilan.html',   key: 'bilan',   label: 'Bilan'    },
       { href: 'finance.html', key: 'finance', label: 'Finances' },
       { href: 'focus.html',   key: 'focus',   label: 'Focus'    },
       { href: 'library.html', key: 'library', label: 'Lecture'  },
@@ -116,9 +116,18 @@
     ltWrap.innerHTML = buildLargeTitle();
     const header = document.getElementById('ios-page-header');
     header.after(ltWrap.firstChild);
-    // Sur grand écran, le titre s'aligne sur la colonne de contenu de la page
+    // Au-delà du téléphone, le titre s'aligne sur la colonne de contenu de la page
     const col = document.querySelector('main, .shell, .po-shell, .page');
-    if (col && innerWidth >= 900) document.getElementById('ios-large-title').style.maxWidth = getComputedStyle(col).maxWidth;
+    const alignTitle = () => {
+      const lt = document.getElementById('ios-large-title');
+      if (!col || !lt) return;
+      if (innerWidth <= 640) { lt.style.margin = lt.style.maxWidth = ''; return; }
+      const edge = col.getBoundingClientRect().left + parseFloat(getComputedStyle(col).paddingLeft);
+      lt.style.maxWidth = 'none';
+      lt.style.margin = `0 0 0 ${Math.max(0, edge - document.body.getBoundingClientRect().left - parseFloat(getComputedStyle(document.body).paddingLeft) - parseFloat(getComputedStyle(lt).paddingLeft) + 4)}px`;
+    };
+    alignTitle();
+    window.addEventListener('resize', alignTitle, { passive: true });
 
     // 2. Un seul #user-menu : celui de la barre du haut
     document.querySelectorAll('#user-menu').forEach(el => {

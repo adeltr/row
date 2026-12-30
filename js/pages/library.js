@@ -148,7 +148,7 @@ function renderReading(books) {
   stats.innerHTML = `
     <div style="background:var(--bg-card);border-radius:10px;padding:10px 16px;font-size:12px;color:var(--text-tertiary)">
       <span style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:var(--text-primary)">${books.length}</span>
-      <span style="margin-left:6px">in progress</span>
+      <span style="margin-left:6px">En cours</span>
     </div>`;
   if (!books.length) { list.innerHTML = ''; empty.hidden = false; return; }
   empty.hidden = true;
@@ -173,8 +173,8 @@ function renderReading(books) {
       </div>
       <div class="lib-progress-track"><div class="lib-progress-fill" style="width:${pct}%"></div></div>
       <div class="lib-page-input-row">
-        <input class="lib-page-input" type="number" placeholder="Current page" value="${b.current_page||''}" data-id="${b.id}" min="0" max="${b.pages||9999}">
-        <button class="lib-page-save-btn" data-id="${b.id}">Save progress</button>
+        <input class="lib-page-input" type="number" placeholder="Page actuelle" value="${b.current_page||''}" data-id="${b.id}" min="0" max="${b.pages||9999}">
+        <button class="lib-page-save-btn" data-id="${b.id}">Enregistrer</button>
       </div>
       <div class="lib-reading-meta">${days !== null ? `Started ${days} day${days!==1?'s':''} ago` : ''}${b.pages && pct > 0 && days ? ` · ~${Math.round((b.pages - b.current_page) / Math.max(1, (b.current_page/Math.max(1,days))))} days remaining` : ''}</div>
       <div class="lib-reading-actions">
@@ -220,7 +220,7 @@ function openCompleteModal(id, books) {
       <textarea class="lib-modal-input" id="cmNotes" style="min-height:60px;resize:vertical" placeholder="Thoughts, reflections…"></textarea>
     </div>
     <div class="lib-modal-actions">
-      <button class="lib-modal-cancel" id="cmCancel">Cancel</button>
+      <button class="lib-modal-cancel" id="cmCancel">Annuler</button>
       <button class="lib-modal-save" id="cmSave">Finish reading</button>
     </div>
   </div>`;
@@ -299,7 +299,7 @@ function renderCompletedCharts(books, byMonth) {
   const catCounts = {};
   for (const b of books) { if (b.category) catCounts[b.category] = (catCounts[b.category]||0)+1; }
   const cats = Object.entries(catCounts).sort((a,b)=>b[1]-a[1]);
-  if (!cats.length) { catDonut.innerHTML = ''; catLegend.innerHTML = '<span style="color:var(--text-tertiary);font-size:11px">No data</span>'; return; }
+  if (!cats.length) { catDonut.innerHTML = ''; catLegend.innerHTML = '<span style="color:var(--text-tertiary);font-size:12px">Aucune donnée</span>'; return; }
   const total = cats.reduce((s,[,v])=>s+v, 0);
   const PALETTE = ['#6B93FF','#3DD0FF','#ffffff','#6B93FF','#FF8A6E','#FF8A6E','#E07658'];
   let angle = -90;
@@ -313,7 +313,7 @@ function renderCompletedCharts(books, byMonth) {
     const large=sweep>180?1:0;
     const color=PALETTE[i%PALETTE.length];
     paths+=`<path d="M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${large} 0 ${xi1},${yi1} Z" fill="${color}" opacity="0.9"/>`;
-    legend+=`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:9px;height:9px;border-radius:2px;background:${color};flex-shrink:0"></span><span style="font-size:11px;color:var(--text-secondary)">${esc(cat)} <span style="color:var(--text-tertiary)">(${count})</span></span></div>`;
+    legend+=`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:9px;height:9px;border-radius:2px;background:${color};flex-shrink:0"></span><span style="font-size:12px;color:var(--text-secondary)">${esc(cat)} <span style="color:var(--text-tertiary)">(${count})</span></span></div>`;
     angle+=sweep;
   });
   catDonut.innerHTML=paths;
@@ -331,7 +331,7 @@ function renderCompleted(books) {
       <div style="font-size:28px;flex-shrink:0">${CAT_ICONS_LIB[b.category]||'📚'}</div>
       <div class="lib-completed-info">
         <div class="lib-completed-title">${esc(b.title)}</div>
-        <div class="lib-completed-meta">${esc(b.author||'')}${b.finished_at ? ' · Finished '+new Date(b.finished_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''}</div>
+        <div class="lib-completed-meta">${esc(b.author||'')}${b.finished_at ? ' · terminé le '+new Date(b.finished_at).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}) : ''}</div>
         ${b.rating ? `<div class="lib-rating">${stars(b.rating)}</div>` : ''}
         ${takeaway ? `<div class="lib-completed-takeaway">${esc(takeaway)}</div>` : ''}
       </div>
@@ -416,9 +416,9 @@ function openBookModal(book = null) {
       <textarea class="lib-modal-input" id="lmNotes" style="min-height:60px;resize:vertical">${esc(book?.personal_notes||'')}</textarea>
     </div>
     <div class="lib-modal-actions">
-      ${isEdit ? '<button class="lib-modal-delete" id="lmDel">Delete</button>' : ''}
-      <button class="lib-modal-cancel" id="lmCancel">Cancel</button>
-      <button class="lib-modal-save" id="lmSave">Save</button>
+      ${isEdit ? '<button class="lib-modal-delete" id="lmDel">Supprimer</button>' : ''}
+      <button class="lib-modal-cancel" id="lmCancel">Annuler</button>
+      <button class="lib-modal-save" id="lmSave">Enregistrer</button>
     </div>
   </div>`;
   document.body.appendChild(ov);
@@ -558,7 +558,7 @@ function renderNotesList(notes) {
       <div class="lib-note-content">${esc(n.content)}</div>
       <div class="lib-note-meta">
         <span>${n.page ? 'p. '+n.page : ''}</span>
-        <button class="lib-note-del-btn" data-nid="${n.id}">Delete</button>
+        <button class="lib-note-del-btn" data-nid="${n.id}">Supprimer</button>
       </div>
     </div>`).join('');
 }

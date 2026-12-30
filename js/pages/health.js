@@ -57,10 +57,10 @@ const STACK_DEFAULTS = [
 ];
 
 const STACK_WINDOWS = [
-  { key:'morning', icon:'🌅', title:'Morning', time:'7–10 AM',         cutoffHour:10   },
-  { key:'lunch',   icon:'🍽️', title:'Lunch',   time:'12–2 PM',         cutoffHour:14   },
-  { key:'evening', icon:'🌙', title:'Evening', time:'9–11 PM',         cutoffHour:23   },
-  { key:'anytime', icon:'⏱️', title:'Anytime', time:'No fixed window', cutoffHour:null },
+  { key:'morning', icon:'🌅', title:'Matin', time:'7 h à 10 h',         cutoffHour:10   },
+  { key:'lunch',   icon:'🍽️', title:'Midi',   time:'12 h à 14 h',         cutoffHour:14   },
+  { key:'evening', icon:'🌙', title:'Soir', time:'21 h à 23 h',         cutoffHour:23   },
+  { key:'anytime', icon:'⏱️', title:'À tout moment', time:'', cutoffHour:null },
 ];
 
 const SUPPLEMENT_DB = [
@@ -108,7 +108,7 @@ async function renderStack() {
   await loadStackData();
   const total = _sItems.length;
   const taken = _sItems.filter(i => _sTaken[i.id]).length;
-  document.getElementById('stackProgressText').textContent = `${taken} / ${total} taken today · resets at 6 AM`;
+  document.getElementById('stackProgressText').textContent = `${taken} / ${total} pris aujourd’hui · remis à zéro à 6 h`;
   document.getElementById('stackProgressBar').style.width = (total ? (taken/total)*100 : 0) + '%';
   if (!window.__rowProgress) window.__rowProgress = {};
   window.__rowProgress.stack = { done: taken, total };
@@ -133,14 +133,14 @@ async function renderStack() {
       row.className = 'stack-item' + (isTaken?' taken':'') + (isMissed?' missed':'');
       let tagHtml = '';
       if (item.tag === 'stack') tagHtml = '<span class="stack-item-tag tag-stack">stack</span>';
-      else if (item.tag === 'not-ordered') tagHtml = '<span class="stack-item-tag tag-not-ordered">not ordered</span>';
+      else if (item.tag === 'not-ordered') tagHtml = '<span class="stack-item-tag tag-not-ordered">à commander</span>';
       row.innerHTML = `
         <button class="stack-check ${isTaken?'checked':''}" data-action="toggle" data-id="${item.id}">${isTaken?'✓':''}</button>
         <div class="stack-item-body">
           <div class="stack-item-name" data-edit="name" data-id="${item.id}"><span class="stack-item-name-text">${escapeHtml(item.name)}</span>${tagHtml}</div>
           <div class="stack-item-meta" data-edit="meta" data-id="${item.id}">${escapeHtml(metaText(item))}</div>
         </div>
-        <button class="stack-low-btn ${isLow?'is-low':''}" data-action="low" data-id="${item.id}">↓ Running low</button>
+        <button class="stack-low-btn ${isLow?'is-low':''}" data-action="low" data-id="${item.id}">Bientôt fini</button>
         <button class="stack-item-del" data-action="del" data-id="${item.id}">×</button>`;
       group.appendChild(row);
     });
@@ -157,7 +157,7 @@ function getStackIssues() {
   _sItems.forEach(item => {
     const win = STACK_WINDOWS.find(w => w.key===(item.intake_window||'anytime'));
     if (win && win.cutoffHour!==null && nowHour>win.cutoffHour && !_sTaken[item.id])
-      missed.push({ type:'missed', text:`${item.name} — missed ${win.title.toLowerCase()} dose` });
+      missed.push({ type:'missed', text:`${item.name} · oublié (${win.title.toLowerCase()})` });
     if (item.low_stock) low.push({ type:'low', text:`${item.name} — running low, reorder soon` });
   });
   return [...missed, ...low];
@@ -333,25 +333,25 @@ function wCalcTarget() {
   return {base,exercise,caffeine,subs,adjust:adj,total:base+exercise+caffeine+subs+adj};
 }
 function wVolMl() { return {bottle:wState.bottleMl||500,glass:wState.glassMl||250,oz:30,ml:1}[wState.unit]||500; }
-function wPlural() { return {bottle:'bottles',glass:'glasses',oz:'oz',ml:'ml'}[wState.unit]||'bottles'; }
-function wSingular() { return {bottle:'bottle',glass:'glass',oz:'oz',ml:'ml'}[wState.unit]||'bottle'; }
+function wPlural() { return {bottle:'bouteilles',glass:'verres',oz:'oz',ml:'ml'}[wState.unit]||'bottles'; }
+function wSingular() { return {bottle:'bouteille',glass:'verre',oz:'oz',ml:'ml'}[wState.unit]||'bottle'; }
 function wFmt(ml) { return ml>=1000?(ml/1000).toFixed(1)+' L':Math.round(ml)+' ml'; }
 
 function wRenderWater() {
   const calc=wCalcTarget(); const tgt=Math.ceil(calc.total/wVolMl()); const cnt=wCount();
-  w$('wWaterUnitLabel').textContent=wPlural().toUpperCase()+' DRANK TODAY';
+  w$('wWaterUnitLabel').textContent=wPlural().replace(/^./,c=>c.toUpperCase())+' aujourd’hui';
   w$('wWaterNum').textContent=cnt; w$('wWaterTarget').textContent='/ '+tgt;
-  w$('wWaterPlusLabel').textContent='Drank a '+wSingular();
+  w$('wWaterPlusLabel').textContent='Ajouter 1 '+wSingular();
   const pct=(cnt/tgt)*100; const fill=w$('wWaterBarFill');
   fill.style.width=Math.min(150,pct)/1.5+'%'; fill.classList.toggle('over',pct>100);
   w$('wWaterBarMin').textContent='0'; w$('wWaterBarMax').textContent=Math.ceil(tgt*1.5)+'+';
   w$('wWaterBarZoneStart').style.left=(65/1.5)+'%'; w$('wWaterBarZoneEnd').style.left=(100/1.5)+'%';
   const h=w$('wWaterHelper');
-  if(cnt===0){h.textContent='Start the day — first one in.';h.classList.remove('good');}
-  else if(pct<50){h.textContent='Behind pace — drink one in the next hour.';h.classList.remove('good');}
-  else if(pct<100){h.textContent=(tgt-cnt)+' to go. Pacing well.';h.classList.remove('good');}
-  else if(pct<130){h.textContent='✓ Target hit — top up if you train this evening.';h.classList.add('good');}
-  else{h.textContent='Strong — way past target.';h.classList.add('good');}
+  if(cnt===0){h.textContent='Commence la journée avec un premier.';h.classList.remove('good');}
+  else if(pct<50){h.textContent='En retard : bois-en un dans l’heure.';h.classList.remove('good');}
+  else if(pct<100){h.textContent=(tgt-cnt)+' à boire. Bon rythme.';h.classList.remove('good');}
+  else if(pct<130){h.textContent='✓ Objectif atteint. Ajoutes-en si tu t’entraînes ce soir.';h.classList.add('good');}
+  else{h.textContent='Bien au-delà de l’objectif.';h.classList.add('good');}
   w$('wWaterMinusBtn').disabled=cnt<=0;
   wRenderWhy(calc,tgt);
   if(!window.__rowProgress) window.__rowProgress={};
@@ -373,13 +373,13 @@ function wRenderWhy(calc,tgt) {
 
 function wRenderHistory() {
   const tgt=Math.ceil(wCalcTarget().total/wVolMl());
-  const dows=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dows=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
   const days=[];
   for(let i=6;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({d,k:wDk(d)});}
   w$('wHistList').innerHTML=days.map(({d,k})=>{
     const cnt=wState.logs[k]||0; const pct=Math.min(100,(cnt/tgt)*100);
-    return `<div class="hist-row"><span class="hist-date">${dows[d.getDay()]} ${d.getMonth()+1}/${d.getDate()}</span><div class="hist-bar-wrap"><div class="hist-bar-fill ${cnt>=tgt?'':'miss'}" style="width:${pct}%"></div></div><span class="hist-count">${cnt}/${tgt}</span></div>`;
-  }).join('')||'<div style="text-align:center;font-size:12px;color:var(--text-tertiary);padding:12px 0">No logs yet.</div>';
+    return `<div class="hist-row"><span class="hist-date">${dows[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}</span><div class="hist-bar-wrap"><div class="hist-bar-fill ${cnt>=tgt?'':'miss'}" style="width:${pct}%"></div></div><span class="hist-count">${cnt}/${tgt}</span></div>`;
+  }).join('')||'<div style="text-align:center;font-size:12px;color:var(--text-tertiary);padding:12px 0">Rien d’enregistré.</div>';
 }
 
 function wRenderSpark(tgt) {
