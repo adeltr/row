@@ -66,7 +66,8 @@ export function analyzeMonth(entries, currentSnapshot, previousSnapshot, subscri
   const totalSubCost = subscriptions ? subscriptions.reduce((s, sub) => {
     if (!sub.amount) return s;
     let monthly = Number(sub.amount);
-    if (sub.renewal === 'yearly') monthly = monthly / 12;
+    if (sub.period === 'yearly') monthly = monthly / 12;
+    else if (sub.period === 'weekly') monthly = monthly * 52 / 12;
     return s + monthly;
   }, 0) : 0;
   if (income > 0 && totalSubCost > income * 0.05) {

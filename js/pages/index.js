@@ -18,10 +18,11 @@ initUserMenu();
 function switchGoalsTab(name, animate = false) {
   localStorage.setItem('goals:active_tab', name);
   document.querySelectorAll('.goals-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  // Hide day-ring when on time blocks so full width is available
+  // Mois et Agenda montrent directement leur contenu
   const dayRing = document.querySelector('.day-ring-wrap');
-  if (dayRing) dayRing.hidden = (name === 'timeblocks');
-  document.getElementById('todayCard').hidden = (name === 'timeblocks');
+  if (dayRing) dayRing.hidden = (name !== 'routine');
+  ['todayCard', 'rtQuick'].forEach(id => { document.getElementById(id).hidden = (name !== 'routine'); });
+  document.querySelector('.ticker-row').hidden = (name !== 'routine');
   document.querySelectorAll('[data-goals-panel]').forEach(p => {
     if (p.dataset.goalsPanel === name) {
       p.removeAttribute('hidden');
@@ -582,6 +583,10 @@ const ANTHROPIC_API_KEY = '';
   let _rtDays        = [];
   let _rtReqId       = 0;
   let _rtSettled     = false; // 1er chargement terminé
+  let _rqDay         = null;  // jour affiché dans la liste à cocher
+  let _rqEdit        = false; // mode « Modifier mes habitudes »
+  const _rtPending   = {};    // 'habitId:date' → état coché ici, pas encore confirmé par Supabase
+  const _rtChain     = {};    // une seule écriture à la fois par case
 
   // ── Realtime ──────────────────────────────────────────────────
   GoalsData.subscribeGoals(() => { loadToday(); });
@@ -888,6 +893,7 @@ const ANTHROPIC_API_KEY = '';
     ({ habits: _habits, logs: _habitLogs, notes: _dayNotes, challenges: _activeChallenges, days: _rtDays } = c.data);
     renderRoutineTracker();
     document.getElementById('rtGrid').classList.add('is-stale');
+    document.getElementById('rtQuick').classList.add('is-stale');
   }
 
   function rtShowLoading() {
@@ -899,6 +905,9 @@ const ANTHROPIC_API_KEY = '';
     }
   }
   function rtShowError(err) {
+    document.getElementById('rtHist').open = true;
+    const rq = document.getElementById('rtQuick');
+    if (!rq.querySelector('.rq-row')) { rq.removeAttribute('aria-busy'); rq.innerHTML = '<div class="rq-empty"><b>Impossible de charger tes habitudes</b><button type="button" class="rq-btn" id="rqRetry">Réessayer</button></div>'; document.getElementById('rqRetry').onclick = () => loadRoutineTracker(); }
     const grid = document.getElementById('rtGrid');
     grid.style.display = 'block';
     grid.innerHTML = `<div class="rt-error" role="alert"><span>Impossible de charger la routine${err && err.message ? ' (' + esc(err.message) + ')' : ''}.</span>
@@ -925,14 +934,16 @@ const ANTHROPIC_API_KEY = '';
       _rtDays = days;
       _habitLogs = {};
       (logs || []).forEach(l => { _habitLogs[l.habit_id + ':' + l.date] = l; });
+      Object.assign(_habitLogs, _rtPending);   // une case cochée pendant le chargement reste cochée
       _dayNotes = {};
       (notes || []).forEach(n => { _dayNotes[n.date] = n; });
       _activeChallenges = challenges || [];
       document.getElementById('rtGrid').classList.remove('is-stale');
+      document.getElementById('rtQuick').classList.remove('is-stale');
       renderRoutineTracker();
       if (_rtSettled) refreshToday();
       _rtSettled = true; // au 1er chargement la carte se remplit déjà seule
-      if (_rtLoadedDays === 10) writeCache(user.id, 'routine', { day: TZ.todayStr(), habits: _habits, logs: _habitLogs, notes: _dayNotes, challenges: _activeChallenges, days: _rtDays });
+      saveRoutineCache();
     } catch (err) {
       console.error('loadRoutineTracker failed:', err);
       if (req !== _rtReqId) return;
@@ -945,6 +956,7 @@ const ANTHROPIC_API_KEY = '';
     renderChallengeBanner();
     renderHabitGrid();
     renderRtProgress();
+    renderQuick();
   }
 
   // Progression du jour : X / N habitudes cochées
@@ -1084,30 +1096,7 @@ const ANTHROPIC_API_KEY = '';
         cb.type = 'checkbox'; cb.className = 'rt-hb-check'; cb.checked = completed;
         cb.setAttribute('aria-label', `${h.name} — ${formatDateFr(ds)}`);
         const isCardio = HabitsData.isCardioHabit(h);
-        cb.addEventListener('change', async () => {
-          if (typeof window.haptic === 'function') window.haptic(cb.checked ? 'success' : 'light');
-          const want = cb.checked;
-          cb.classList.remove('rt-pop'); void cb.offsetWidth; if (want) cb.classList.add('rt-pop');
-          try {
-            if (isCardio && want) {
-              // Champ optionnel : type d'activité (course, natation 1000 m, vélo…)
-              const notes = await openCardioActivityPicker(ds, log && log.notes);
-              if (notes === undefined) { cb.checked = false; return; }   // annulé
-              await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
-            } else {
-              await HabitsData.toggleHabitLog(h.id, ds, want);
-            }
-            _habitLogs[h.id + ':' + ds] = { ...(log || {}), habit_id: h.id, date: ds, completed: want };
-            renderRtProgress();
-            window.allinToast && window.allinToast(want ? `✓ ${h.name}` : `${h.name} décochée`);
-          } catch (e) {
-            console.error('toggle habit failed', e);
-            cb.checked = !want;
-            window.allinToast && window.allinToast('Non enregistré — vérifie ta connexion et réessaie.', 'error');
-            return;
-          }
-          loadRoutineTracker();
-        });
+        cb.addEventListener('change', () => setHabit(h, ds, { completed: cb.checked }));
         cell.appendChild(cb);
         if (isCardio && completed && log && log.notes) {
           const tag = document.createElement('span');
@@ -1117,9 +1106,7 @@ const ANTHROPIC_API_KEY = '';
           tag.addEventListener('click', async e => {
             e.stopPropagation();
             const notes = await openCardioActivityPicker(ds, log.notes);
-            if (notes === undefined) return;
-            await HabitsData.updateHabitLog(h.id, ds, { completed: true, notes: notes || null });
-            loadRoutineTracker();
+            if (notes !== undefined) setHabit(h, ds, { completed: true, notes: notes || null });
           });
           cell.appendChild(tag);
           cell.title = log.notes;
@@ -1138,6 +1125,75 @@ const ANTHROPIC_API_KEY = '';
     const wrap = grid.parentElement;
     wrap.classList.toggle('scrolls', wrap.scrollWidth > wrap.clientWidth + 1);
   }
+
+  // ── Liste à cocher ────────────────────────────────────────────
+  // Coche tout de suite à l'écran, enregistre derrière, revient en arrière si ça échoue.
+  function setHabit(h, ds, fields) {
+    const key = h.id + ':' + ds, before = _habitLogs[key];
+    const next = { ...(before || {}), habit_id: h.id, date: ds, ...fields };
+    _habitLogs[key] = _rtPending[key] = next;
+    window.haptic && window.haptic(next.completed ? 'success' : 'light');
+    renderRoutineTracker();
+    const job = (_rtChain[key] || Promise.resolve()).then(async () => {
+      try {
+        await HabitsData.updateHabitLog(h.id, ds, { completed: !!next.completed, ...('notes' in fields ? { notes: fields.notes } : {}) });
+        if (_rtPending[key] === next) delete _rtPending[key];
+        return true;
+      } catch (e) {
+        console.error('setHabit', e);
+        if (_rtPending[key] === next) { delete _rtPending[key]; if (before) _habitLogs[key] = before; else delete _habitLogs[key]; renderRoutineTracker(); }
+        window.allinToast && window.allinToast(`« ${h.name} » non enregistré. Vérifie ta connexion.`, 'error');
+        return false;
+      }
+    });
+    _rtChain[key] = job;
+    job.then(ok => { if (_rtChain[key] !== job) return; delete _rtChain[key]; if (ok && !Object.keys(_rtPending).length) { saveRoutineCache(); refreshToday(); } });
+    return job;
+  }
+  function saveRoutineCache() {
+    if (_rtLoadedDays === 10) writeCache(user.id, 'routine', { day: TZ.todayStr(), habits: _habits, logs: _habitLogs, notes: _dayNotes, challenges: _activeChallenges, days: _rtDays });
+  }
+
+  function renderQuick() {
+    const box = document.getElementById('rtQuick'), list = _habits.filter(h => h.active);
+    box.removeAttribute('aria-busy');
+    if (!list.length) {
+      box.innerHTML = `<div class="rq-empty"><b>Aucune habitude pour l’instant</b><p>Commence par une ou deux, faciles à tenir.</p><button type="button" class="rq-btn" data-new>Ajouter une habitude</button></div>`;
+      return;
+    }
+    const days = TZ.lastNDays(7, todayDateStr).slice().reverse();
+    if (!days.includes(_rqDay)) _rqDay = todayDateStr;
+    const log = (h, d) => _habitLogs[h.id + ':' + d] || {}, n = d => list.filter(h => log(h, d).completed).length, done = n(_rqDay);
+    const back = TZ.diffDays(_rqDay, todayDateStr), titre = back === 0 ? 'Aujourd’hui' : back === 1 ? 'Hier' : TZ.fmtFr(_rqDay, { weekday: 'long', day: 'numeric', month: 'long' });
+    const all = Object.values(_habitLogs), y = box.querySelector('.rq-days')?.scrollLeft;
+    box.innerHTML = `<div class="rq-days" role="group" aria-label="Jour à remplir">${days.map(d => { const p = n(d) / list.length; return `<button type="button" data-day="${d}" class="${d === _rqDay ? 'on' : ''}" aria-pressed="${d === _rqDay}" aria-label="${TZ.fmtFr(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${n(d)} sur ${list.length}"><span>${TZ.fmtFr(d, { weekday: 'short' }).replace('.', '')}</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" class="p" pathLength="100" stroke-dasharray="${(p * 100).toFixed(1)} 100"${p ? '' : ' style="opacity:0"'}/><text x="20" y="25" text-anchor="middle">${+d.slice(8)}</text></svg></button>`; }).join('')}</div>
+      <div class="rq-top"><div class="rq-tt"><h2>${titre}</h2><span>${done === list.length ? 'Tout est fait' : `${done} sur ${list.length}`}</span></div>${_rqEdit ? '' : `<button type="button" class="rq-link" data-all>${done === list.length ? 'Tout décocher' : 'Tout cocher'}</button>`}<button type="button" class="rq-link" data-edit>${_rqEdit ? 'OK' : 'Modifier'}</button></div>
+      <ul class="rq-list">${list.map(h => { const l = log(h, _rqDay), c = !!l.completed, s = HabitsData.computeStreak(h.id, all, false), cardio = HabitsData.isCardioHabit(h);
+        return `<li class="${c && !_rqEdit ? 'done' : ''}"><button type="button" class="rq-row" data-h="${h.id}" ${_rqEdit ? `aria-label="Modifier ${esc(h.name)}"` : `role="checkbox" aria-checked="${c}"`}><span class="rq-ic" aria-hidden="true">${esc(h.icon || '')}</span><span class="rq-n"><b>${esc(h.name)}</b>${cardio && c && l.notes ? `<small>${esc(l.notes)}</small>` : s > 1 ? `<small>${s} jours de suite</small>` : ''}</span>${_rqEdit ? '<svg class="rq-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' : '<span class="rq-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.600 3.600 7.400-8"/></svg></span>'}</button>
+          ${cardio && c && !_rqEdit ? `<div class="rq-chips" role="group" aria-label="Type d’activité">${HabitsData.CARDIO_ACTIVITIES.map(a => `<button type="button" data-act="${h.id}" data-label="${esc(a.label)}" class="${l.notes && l.notes.includes(a.label) ? 'on' : ''}">${esc(a.label)}</button>`).join('')}<button type="button" data-more="${h.id}">Préciser…</button></div>` : ''}</li>`; }).join('')}</ul>
+      ${_rqEdit ? '<button type="button" class="rq-btn" data-new>Ajouter une habitude</button>' : ''}`;
+    if (y != null) box.querySelector('.rq-days').scrollLeft = y;
+  }
+  document.getElementById('rtQuick').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || b.id === 'rqRetry') return;
+    const d = b.dataset, H = id => _habits.find(h => h.id === id), ds = _rqDay;
+    if (d.day) { _rqDay = d.day; window.haptic && window.haptic('light'); renderQuick(); document.querySelector(`#rtQuick [data-day="${d.day}"]`)?.focus({ preventScroll: true }); }
+    else if ('edit' in d) { _rqEdit = !_rqEdit; renderQuick(); }
+    else if ('new' in d) openHabitModal(null);
+    else if ('all' in d) {
+      const list = _habits.filter(h => h.active), full = list.every(h => (_habitLogs[h.id + ':' + ds] || {}).completed);
+      list.filter(h => !!(_habitLogs[h.id + ':' + ds] || {}).completed === full).forEach(h => setHabit(h, ds, { completed: !full }));
+    }
+    else if (d.act) { const h = H(d.act), cur = (_habitLogs[h.id + ':' + ds] || {}).notes; setHabit(h, ds, { completed: true, notes: cur === d.label ? null : d.label }); }
+    else if (d.more) { const h = H(d.more), v = await openCardioActivityPicker(ds, (_habitLogs[h.id + ':' + ds] || {}).notes); if (v !== undefined) setHabit(h, ds, { completed: true, notes: v || null }); }
+    else if (d.h) {
+      const h = H(d.h); if (_rqEdit) { openHabitModal(h); return; }
+      setHabit(h, ds, { completed: !(_habitLogs[h.id + ':' + ds] || {}).completed });
+      const row = document.querySelector(`#rtQuick [data-h="${h.id}"]`); row?.focus({ preventScroll: true }); row?.querySelector('.rq-ck')?.classList.add('ios-pop');
+    }
+  });
+  // App restée ouverte la nuit : on repart sur le bon jour
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && getActiveDateString() !== todayDateStr) location.reload(); });
 
   // Sélecteur (optionnel) du type d'activité pour l'habitude RUN / CARDIO 5 km.
   // Résout avec : texte de l'activité, '' (sans précision) ou undefined (annulé).
@@ -1349,6 +1405,7 @@ const ANTHROPIC_API_KEY = '';
     if (_activeChallenges.length) { alert('Complete or abandon the current challenge first.'); return; }
     openChallengeModal();
   });
+  document.getElementById('rtHist').addEventListener('toggle', e => { if (e.target.open) renderHabitGrid(); });
   document.getElementById('rtLoadMore').addEventListener('click', async () => {
     _rtLoadedDays += 10;
     document.getElementById('rtLoadLess').style.display = 'block';

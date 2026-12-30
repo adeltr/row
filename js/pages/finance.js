@@ -78,11 +78,13 @@ initUserMenu();
   const netWorthBreakdown = document.getElementById('netWorthBreakdown');
 
   let exchangeRates = { CHF: 1, USD: 1, EUR: 1, GBP: 1, CAD: 1, DZD: 1 };
+  let ratesOk = false;
   async function loadExchangeRates() {
     try {
       const res = await fetch('https://open.er-api.com/v6/latest/CHF');
       const data = await res.json();
-      if (data && data.rates) {
+      if (data && data.rates && data.rates.CAD) {
+        ratesOk = true;
         exchangeRates = {
           CHF: 1,
           USD: data.rates.USD || 1,
@@ -1558,6 +1560,14 @@ initUserMenu();
   // ============================================================
   // BOOT — load all data from Supabase, then render everything.
   // ============================================================
+  const subFromRow = r => ({
+      id: r.id, name: r.name, amount: Number(r.amount) || 0, period: r.period || 'monthly',
+      renewal: r.renewal || null, entered_amount: r.entered_amount, entered_currency: r.entered_currency || 'CHF',
+      fromCat: r.from_cat || null, fromAccount: r.from_account || null,
+      autoDeduct: !!r.auto_deduct,
+      lastDeductedAt: r.last_deducted_at ? new Date(r.last_deducted_at).getTime() : null
+  });
+
   async function initFinance() {
     const [allAssets, activityRows, historyRows, subs, wishlist, orders] = await Promise.all([
       FinanceData.loadAllAssets().catch(() => ({ bank: [], stocks: [], crypto: [], other: [] })),
@@ -1589,13 +1599,7 @@ initUserMenu();
     }));
 
     // Subs: snake_case → camelCase
-    CACHE['subs'] = (subs || []).map(r => ({
-      id: r.id, name: r.name, amount: Number(r.amount) || 0, period: r.period || 'monthly',
-      renewal: r.renewal || null, entered_amount: r.entered_amount, entered_currency: r.entered_currency || 'CHF',
-      fromCat: r.from_cat || null, fromAccount: r.from_account || null,
-      autoDeduct: !!r.auto_deduct,
-      lastDeductedAt: r.last_deducted_at ? new Date(r.last_deducted_at).getTime() : null
-    }));
+    CACHE['subs'] = (subs || []).map(subFromRow);
 
     // Wishlist: snake_case → camelCase
     CACHE['wishlist'] = (wishlist || []).map(r => ({
@@ -1751,28 +1755,7 @@ initUserMenu();
       CfData.computeMonthlySnapshot(_cfMonth, _cfYear),
       CfData.loadMonthlySnapshot(prevM, prevY),
     ]);
-    await autoImportSubs();
     renderCfAll();
-  }
-
-  async function autoImportSubs() {
-    const subs = storeGet('subscriptions') || [];
-    if (!subs.length) return;
-    let imported = false;
-    for (const sub of subs) {
-      if (!sub.amount) continue;
-      let monthly = Number(sub.amount);
-      if (sub.renewal === 'yearly') monthly = monthly / 12;
-      const exists = _cfEntries.find(e => e.direction === 'expense' && e.category === 'subscriptions' && e.name === sub.name && e.is_recurring);
-      if (!exists) {
-        await CfData.addEntry({ month: _cfMonth, year: _cfYear, direction: 'expense', category: 'subscriptions', name: sub.name, amount: Math.round(monthly * 100) / 100, is_recurring: true, notes: 'Auto-importé depuis abonnements' });
-        imported = true;
-      }
-    }
-    if (imported) {
-      _cfEntries = await CfData.loadEntries(_cfMonth, _cfYear);
-      document.getElementById('cfAutoImportNote').hidden = false;
-    }
   }
 
   function renderCfAll() {
@@ -2085,7 +2068,7 @@ initUserMenu();
       const [entries, snapshot, subs] = await Promise.all([
         CfData.loadEntries(_advMonth, _advYear),
         CfData.computeMonthlySnapshot(_advMonth, _advYear),
-        Promise.resolve(storeGet('subscriptions') || []),
+        Promise.resolve(storeGet('subs') || []),
       ]);
       const prevM = _advMonth === 1 ? 12 : _advMonth - 1;
       const prevY = _advMonth === 1 ? _advYear - 1 : _advYear;
@@ -2229,3 +2212,22 @@ initUserMenu();
   _initFinAcc('ordFormToggle',    'ordFormBody',       'ordForm',    false);
   _initFinAcc('wishFormToggle',   'wishFormBody',      'wishForm',   false);
 
+  // ============================================================
+  // IMPORT D'UN RELEVÉ PDF — module chargé seulement à l'ouverture
+  // ============================================================
+  document.querySelectorAll('[data-releve]').forEach(b => b.addEventListener('click', async () => {
+    window.haptic && window.haptic('light');
+    if (!ratesOk) await loadExchangeRates();
+    const { ouvrirReleve } = await import('../releve-ui.js');
+    ouvrirReleve({
+      taux: ratesOk ? exchangeRates : null,
+      onDone: async mois => {
+        if (mois) { _cfYear = +mois.slice(0, 4); _cfMonth = +mois.slice(5); }
+        CACHE['subs'] = (await FinanceData.loadSubs()).map(subFromRow);
+        renderSubs();
+        renderAllNetWorth();
+        if (_cfInited) await loadCashFlow();
+        refreshCfSavings();
+      },
+    });
+  }));

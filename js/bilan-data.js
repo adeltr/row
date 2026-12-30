@@ -2,6 +2,7 @@
 // Chaque source est chargée séparément : si l'une échoue, les autres s'affichent.
 import { supabase } from './supabase.js';
 import * as TZ from './tz.js';
+import { loadVision } from './vision-data.js';
 import { loadActivityKcal } from './nutrition-data.js';
 
 const PAGE = 1000;
@@ -75,7 +76,7 @@ export async function loadBilan() {
   const get = async (key, p, empty = []) => { try { return await p; } catch (e) { console.error('Bilan · ' + key, e); missing[key] = e; return empty; } };
 
   const [gymProfile, exercises, logs, workouts, runs, swims, stretch, active, races, weights, meals, nut, habits, habitLogs, water, focus,
-    history, assets, subs, orders, wishes, cash, yearly, monthly, books, notes] = await Promise.all([
+    history, assets, subs, orders, wishes, cash, yearly, monthly, books, notes, vision] = await Promise.all([
     get('gym_profile', one('gym_profile'), null),
     get('exercises', all('exercises', 'id, name, bw')),
     get('exercise_logs', all('exercise_logs', 'exercise_id, date, sets', q => q.gte('date', since).order('date'))),
@@ -102,12 +103,13 @@ export async function loadBilan() {
     get('monthly_objectives', all('monthly_objectives', '*', q => q.order('year').order('month'))),
     get('books', all('books', 'id, title, author, status, category, finished_at, started_at', q => q.order('created_at'))),
     get('day_notes', all('day_notes', 'date, note', q => q.gte('date', since).order('date'))),
+    get('vision', loadVision(), null),
   ]);
 
   const units = gymProfile?.units === 'lb' ? 'lb' : 'kg';
   const exById = Object.fromEntries(exercises.map(e => [e.id, e]));
   const d = { today, year: +today.slice(0, 4), units, missing, exercises, workouts, runs, swims, stretch, active, races, meals, nut, habits, habitLogs, water, focus,
-    history: history.map(h => ({ date: h.date, total: Number(h.total) })), assets, subs, orders, wishes, cash, yearly, monthly, books, notes,
+    history: history.map(h => ({ date: h.date, total: Number(h.total) })), assets, subs, orders, wishes, cash, yearly, monthly, books, notes, vision,
     weights: weights.map(w => ({ date: w.date, kg: w.unit === 'lb' || w.unit === 'lbs' ? w.weight / 2.20462 : Number(w.weight) })),
     sets: flattenSets(logs, exById, units) };
   d.activityKcal = await loadActivityKcal(today).then(a => a.gym + a.run + a.swim).catch(() => 0);

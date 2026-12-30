@@ -26,6 +26,16 @@
     <div id="user-menu" style="padding-top:6px"></div>
   </div>
 
+  <!-- Goals sub-tab bar -->
+  <div class="goals-tabs" role="tablist">
+    <button class="goals-tab active" data-tab="routine"    role="tab">Routine</button>
+    <button class="goals-tab"        data-tab="monthly"    role="tab">Mois</button>
+    <button class="goals-tab"        data-tab="timeblocks" role="tab">Agenda</button>
+  </div>
+
+  <!-- La liste du jour : ce qu'on vient faire ici, donc en premier -->
+  <section class="rq" id="rtQuick" aria-label="Habitudes à cocher" aria-busy="true"><div class="rq-top"><span class="ios-skel lg"></span></div><span class="ios-skel row"></span><span class="ios-skel row"></span><span class="ios-skel row"></span></section>
+
   <section class="tdy loading" id="todayCard" aria-label="Aujourd’hui"></section>
 
   <div class="ticker-row">
@@ -67,19 +77,12 @@
     </div>
   </div>
 
-  <!-- Goals sub-tab bar -->
-  <div class="goals-tabs" role="tablist">
-    <button class="goals-tab active" data-tab="routine"    role="tab">Routine</button>
-    <button class="goals-tab"        data-tab="monthly"    role="tab">Mois</button>
-    <button class="goals-tab"        data-tab="timeblocks" role="tab">Agenda</button>
-  </div>
-
   <!-- ══ ROUTINE panel ══ -->
   <div data-goals-panel="routine">
 
     <!-- ROUTINE TRACKER -->
     <div class="section">
-      <div class="section-title">Mes habitudes</div>
+      <div class="section-title">Suivi</div>
       <div class="gm-card">
         <div id="rtChallengeWrap"></div>
         <div class="rt-progress" id="rtProgress" hidden></div>
@@ -87,6 +90,7 @@
           <button type="button" class="rt-add-habit-btn" id="rtAddHabitBtn">+ Habitude</button>
           <button type="button" class="rt-start-btn"     id="rtStartChallengeBtn">Lancer un défi</button>
         </div>
+        <details class="rq-hist" id="rtHist"><summary>Historique jour par jour</summary>
         <div class="rt-grid-wrap">
           <div class="rt-grid" id="rtGrid">
             <div class="skeleton" id="rtGridSkeleton" style="height:120px;border-radius:10px;margin:4px"></div>
@@ -96,6 +100,7 @@
           <button type="button" class="rt-load-more" id="rtLoadMore">Jours précédents</button>
           <button type="button" class="rt-load-less" id="rtLoadLess" style="display:none">10 derniers jours</button>
         </div>
+        </details>
       </div>
     </div>
 

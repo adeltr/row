@@ -6,6 +6,8 @@ import * as TZ from '../tz.js';
 import { computeDailyTargets, isProfileComplete, PROTEIN_FIXED_G, projectGoalDate } from '../nutrition-data.js';
 import { loadBilan, loadCurrency, MUSCLES, SPORTS } from '../bilan-data.js';
 import { countUp, scrubAttr } from '../ios-ui.js';
+import { CHAMPS } from '../vision-data.js';
+import { modifierVision, importerVision } from '../vision-ui.js';
 
 await requireAuth();
 initUserMenu();
@@ -232,16 +234,18 @@ function nodes(d) {
 }
 function objectifs(d) {
   const N = nodes(d), out = [], yr = d.yearly.filter(o => o.year >= d.year && o.status !== 'Abandoned'), ym = d.today.slice(0, 7), mo = d.monthly.filter(o => `${o.year}-${String(o.month).padStart(2, '0')}` === ym && o.status !== 'Abandoned');
-  if (!N.length) return empty('Aucun objectif écrit', 'Ajoute tes objectifs de l’année dans Routine, onglet Mois : ils apparaîtront ici avec leur progression.', 'index.html', 'Ouvrir Routine');
-  const obj = o => ({ t: o.title, s: [o.target_date ? 'pour le ' + day(o.target_date, { day: 'numeric', month: 'short', year: 'numeric' }) : 'sans date', o.category].filter(Boolean).join(' · '), v: o.status === 'Completed' ? 'Atteint' : o.progress_mode === 'manual' ? `${o.manual_progress || 0} %` : '' });
-  out.push(card({ title: 'Ta constellation', pill: plur(N.length, 'élément'), cls: 'w2 h2', body: `<canvas class="bl-cloud" id="blCloud" role="img" aria-label="Objectifs, habitudes, livres et notes reliés entre eux"></canvas>${legend([{ l: 'Habitudes', c: C[0] }, { l: 'Objectifs', c: C[1] }, { l: 'Livres', c: C[2] }, { l: 'Notes', c: C[3] }])}`, src: 'Routine et Lecture' }));
-  if (yr.length) out.push(card({ title: 'Objectifs de l’année', pill: `${yr.filter(o => o.status === 'Completed').length} / ${yr.length} atteints`, cls: 'w2', body: rows(yr.map(obj)), src: 'Routine · Année' }));
+  const V = d.vision?.data || {}, plein = CHAMPS.some(([k]) => V[k]), court = (k, l) => V[k] ? `<div class="vs-b"><small>${l}</small><p>${esc(V[k])}</p></div>` : '';
+  out.push(card({ title: 'Ma vision', pill: plein ? (d.vision.local ? 'sur cet appareil' : 'synchronisée') : 'à écrire', cls: 'w4', body: `${plein ? `${V.identite ? `<p class="vs-i">${esc(V.identite)}</p>` : ''}<div class="vs-g">${court('vision', 'Ce que je construis')}${court('non', 'Ce à quoi je dis non')}${court('piege', 'Le piège à surveiller')}</div>${V.anti ? `<details class="vs-a"><summary>Mon anti-vision</summary><p>${esc(V.anti)}</p></details>` : ''}` : '<p class="gl-sub">Écris où tu vas et ce que tu refuses de devenir. Tes objectifs prennent alors leur sens.</p>'}
+    <div class="bl-switch vs-act"><button type="button" data-vision="edit">${plein ? 'Modifier' : 'Écrire ma vision'}</button><label tabindex="0" role="button">Importer un fichier<input type="file" id="vsFile" accept=".json,application/json" hidden></label></div>`, src: 'Privé · visible seulement dans ton compte' }));
+  const obj = o => ({ t: o.title, s: [o.year > d.year ? String(o.year) : '', o.target_date ? 'pour le ' + day(o.target_date, { day: 'numeric', month: 'short', year: 'numeric' }) : 'sans date', o.category].filter(Boolean).join(' · '), v: o.status === 'Completed' ? 'Atteint' : o.progress_mode === 'manual' ? `${o.manual_progress || 0} %` : '' });
+  if (N.length) out.push(card({ title: 'Ta constellation', pill: plur(N.length, 'élément'), cls: 'w2 h2', body: `<canvas class="bl-cloud" id="blCloud" role="img" aria-label="Objectifs, habitudes, livres et notes reliés entre eux"></canvas>${legend([{ l: 'Habitudes', c: C[0] }, { l: 'Objectifs', c: C[1] }, { l: 'Livres', c: C[2] }, { l: 'Notes', c: C[3] }])}`, src: 'Routine et Lecture' }));
+  if (yr.length) out.push(card({ title: 'Objectifs', pill: `${yr.filter(o => o.status === 'Completed').length} / ${yr.length} atteints`, cls: 'w2', body: rows(yr.map(obj)), src: 'Routine · Année' }));
   if (mo.length) out.push(card({ title: 'Objectifs du mois', pill: `${mo.filter(o => o.status === 'Completed').length} / ${mo.length} atteints`, cls: 'w2', body: rows(mo.map(obj)), src: 'Routine · Mois' }));
   const on = d.habits.filter(h => h.active), days = TZ.lastNDays(28, d.today); if (on.length && d.habitLogs.length) { const done = new Set(d.habitLogs.filter(l => l.completed).map(l => l.habit_id + l.date)); out.push(card({ title: 'Habitudes tenues', pill: '28 jours', cls: 'w2', body: meters(on.map(h => { const v = days.filter(x => done.has(h.id + x)).length; return { l: h.name, v: v || .01, s: `${v}/28`, t: `${h.name} · ${v} jours sur 28` }; })), src: 'Routine' })); }
   if (d.focus.length) { const w = mondays(8, d.today).map(m => ({ m, v: sum(d.focus.filter(f => inWeek(TZ.dateStr(new Date(f.started_at)), m)), f => f.seconds) / 3600 })); out.push(card({ title: 'Travail concentré', pill: '8 semaines', cls: 'w2', num: hm(w.at(-1).v * 60), unit: 'cette semaine', body: bars(w.map((x, i) => ({ l: day(x.m, { day: 'numeric' }), v: x.v, hot: i === 7, t: `Semaine du ${day(x.m)} · ${hm(x.v * 60)}` }))), src: 'Focus50' })); }
   const read = d.books.filter(b => b.status === 'completed' && b.finished_at?.startsWith(String(d.year))); if (d.books.length) out.push(card({ title: 'Livres terminés', pill: String(d.year), num: up(read.length), unit: `${d.books.filter(b => b.status === 'reading').length} en cours`, body: read.length ? rows(read.slice(-3).map(b => ({ t: b.title, s: b.author || '' }))) : '', src: 'Lecture' }));
   const undated = yr.filter(o => !o.target_date && o.status === 'Active').length;
-  return { head: yr.length ? [`${plur(yr.length, 'objectif')} pour l’année,`, undated ? `${undated} sans date.` : 'tous datés.'] : ['Tes habitudes tournent,', 'il manque un objectif daté.'], facts: [plur(on.length, 'habitude') + (on.length > 1 ? ' actives' : ' active'), plur(mo.length, 'objectif') + ' ce mois-ci', plur(read.length, 'livre') + (read.length > 1 ? ' terminés' : ' terminé')], html: out.join(''), after: () => cloud($('blCloud'), N) };
+  return { head: !N.length ? ['Où veux-tu aller ?', 'Commence par ta vision.'] : yr.length ? [`${plur(yr.length, 'objectif')} pour l’année,`, undated ? `${undated} sans date.` : 'tous datés.'] : ['Tes habitudes tournent,', 'il manque un objectif daté.'], facts: [plur(on.length, 'habitude') + (on.length > 1 ? ' actives' : ' active'), plur(mo.length, 'objectif') + ' ce mois-ci', plur(read.length, 'livre') + (read.length > 1 ? ' terminés' : ' terminé')], html: out.join(''), after: () => { if (N.length) cloud($('blCloud'), N); } };
 }
 let stopCloud = null;
 function cloud(cv, N) {
@@ -295,10 +299,14 @@ function render() {
 }
 $('blTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.haptic?.('light'); active = b.dataset.k; localStorage.setItem(KEY, active); history.replaceState(null, '', '#' + active); render(); scrollTo({ top: 0 }); });
 $('blGrid').addEventListener('click', e => {
+  if (e.target.closest('[data-vision]')) { modifierVision(data.vision?.data || {}, relire); return; }
   const c = e.target.closest('[data-cal]'), r = e.target.closest('[data-run]');
   if (c) { const [y, m] = calMonth.split('-').map(Number), n = new Date(Date.UTC(y, m - 1 + +c.dataset.cal, 1)); calMonth = n.toISOString().slice(0, 7); render(); }
   if (r) { runPick = +r.dataset.run; render(); }
 });
+// Vision : après un enregistrement, on relit la base plutôt que de deviner
+async function relire() { const m = data.money; data = { ...await loadBilan(), money: m }; render(); }
+$('blGrid').addEventListener('change', e => { if (e.target.id !== 'vsFile' || !e.target.files[0]) return; importerVision(e.target.files[0], { existants: data.yearly.map(o => o.title), annee: +TZ.addDays(data.today, 30).slice(0, 4), onDone: relire }); e.target.value = ''; });
 // Carte qui se soulève et s'incline légèrement vers la souris
 if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
   $('blGrid').addEventListener('pointermove', e => { const c = e.target.closest('.gl-card'); if (!c) return; const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; c.style.transform = `perspective(900px) translateY(-4px) rotateX(${(-y * 1.6).toFixed(2)}deg) rotateY(${(x * 1.6).toFixed(2)}deg)`; });

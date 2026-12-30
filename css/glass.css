@@ -86,7 +86,7 @@ html::after {
 @keyframes gl-drift { from { transform: scale(1.02) translate3d(-1%, -.6%, 0); } to { transform: scale(1.07) translate3d(1%, .8%, 0); } }
 
 /* ── La carte de verre ── */
-html :is(.card, .stack-card, .w-card, .nut-ring-card, .nut-meal, .nut-weekly, .nut-wt-card, .nut-state, .wk-card,
+html :is(.card, .rq, .stack-card, .w-card, .nut-ring-card, .nut-meal, .nut-weekly, .nut-wt-card, .nut-state, .wk-card,
   .gm-card, .day-ring-wrap, .tdy, .goal-ticker, .finance-ticker, .fc-card, .fc-empty, .gl-card,
   .lib-book-card, .lib-reading-card, .lib-stat-card, .lib-chart-card, .lib-completed-card,
   .wt-card, .run-card, .run-section, .stch-checkin-card, .stch-section, .prog-card, .race-card, .shoe-card, .route-card, .hist-card,
@@ -251,3 +251,6 @@ html .prog-card-cover-ph { background: var(--row) !important; filter: grayscale(
 html .ran-section-title { font: 600 15px/1.35 var(--font) !important; color: var(--text-primary) !important; letter-spacing: 0 !important; }
 html :is(.rt-cell, .rt-cell-date, .rt-cell-pct).rt-row-today { background: rgba(107,147,255,.16) !important; }
 html .scrolls :is(.rt-cell-date, .rt-cell-pct).rt-row-today { background: #232d44 !important; }
+
+/* Petits téléphones : les six onglets tiennent sans défiler */
+@media (max-width: 374px) { html .ios-bottom-nav .ios-nav-item { min-width: 0; flex: 1 1 0; padding-left: 0; padding-right: 0; } html .ios-bottom-nav .ios-nav-item span { font-size: 10px; } }

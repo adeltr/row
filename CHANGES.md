@@ -44,6 +44,13 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
+## 30 décembre 2026 — relevés PDF, routine en un geste, vision
+
+- **Routine** : la liste du jour est en premier. Un toucher coche, un second décoche. Bandeau des 7 derniers jours pour rattraper un oubli, « Tout cocher », type de cardio en pastilles sous la ligne (plus de fenêtre). La case change tout de suite ; en cas d'échec elle revient en arrière avec un message. L'ancienne grille est dans « Historique jour par jour ».
+- **Finances** : « Importer un relevé PDF » (Flux et Abonnements). Lecture sur l'appareil avec pdf.js, classement par marchand, corrections retenues sur l'appareil, abonnements repérés, contrôle du total avec le solde du relevé, doublons écartés, annulation possible. Import bloqué si le taux de change manque.
+- **Bilan › Objectifs** : vision, anti-vision, piège, « ce à quoi je dis non ». Modifiable, ou importable depuis un fichier privé.
+- **À exécuter dans Supabase** : `supabase/migrations/20261231_vision.sql` (crée la table `vision`, ne touche à rien d'autre). Sans elle, la vision reste sur l'appareil.
+
 ## À faire une fois
 1. Exécuter dans Supabase → SQL Editor, dans l'ordre : `20261215_allin_ameliorations.sql` (si pas déjà fait) puis `20261221_weigh_ins_nutella.sql`.
 2. Fusionner cette branche dans la branche de production Vercel (`main`). La 1re série d'améliorations (commit 5fd3a30) n'avait jamais été fusionnée dans `main`.

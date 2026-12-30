@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v12';
+const CACHE_NAME = 'allin-v13';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',
@@ -17,6 +17,7 @@ const SHELL_ASSETS = [
   '/library.html',
   '/po-water.html',
   '/auth.html',
+  '/css/feuille.css',
   '/css/glass.css',
   '/css/ios.css',
   '/css/pages/auth.css',
@@ -43,6 +44,8 @@ const SHELL_ASSETS = [
   '/js/ios-ui.js',
   '/js/library-data.js',
   '/js/local-cache.js',
+  '/js/releve-pdf.js',
+  '/js/releve-ui.js',
   '/js/nutrition-data.js',
   '/js/objectives-data.js',
   '/js/photo-fond.js',
@@ -54,6 +57,8 @@ const SHELL_ASSETS = [
   '/js/today-card.js',
   '/js/tz.js',
   '/js/user-menu.js',
+  '/js/vision-data.js',
+  '/js/vision-ui.js',
   '/js/water-data.js',
   '/js/workouts-data.js',
   '/js/pages/auth.js',

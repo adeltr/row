@@ -32,6 +32,22 @@ export async function addEntry(fields) {
   return data;
 }
 
+/** Plusieurs lignes d'un coup (import d'un relevé). Tout passe ou rien. */
+export async function addEntries(rows) {
+  const user_id = await getUserId();
+  const { data, error } = await supabase
+    .from('cash_flow_entries')
+    .insert(rows.map(r => ({ user_id, ...r })))
+    .select();
+  if (error) throw error;
+  return data || [];
+}
+
+export async function deleteEntries(ids) {
+  const { error } = await supabase.from('cash_flow_entries').delete().in('id', ids);
+  if (error) throw error;
+}
+
 export async function updateEntry(id, fields) {
   const { data, error } = await supabase
     .from('cash_flow_entries')

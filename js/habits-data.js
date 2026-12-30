@@ -1,10 +1,11 @@
 import { supabase } from './supabase.js';
 import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
 
+// Session locale : pas d'aller-retour réseau de plus à chaque case cochée
 async function getUserId() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  return user.id;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
+  return session.user.id;
 }
 
 // ── Habits ────────────────────────────────────────────────────────────────────
