@@ -1438,6 +1438,21 @@ body.tb-no-scroll { overflow: hidden; }
 /* Ensure hidden panels stay hidden */
 [data-goals-panel][hidden] { display: none !important; }
 
+/* ── Routine : progression, chargement, erreur, feedback (21/12) ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.rt-grid { min-height: 120px; }
+.rt-progress { margin: 0 0 12px; }
+.rt-progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); }
+.rt-progress-num b { font-size: 22px; color: var(--text-primary); font-weight: 800; }
+.rt-progress-track { height: 8px; border-radius: 999px; background: var(--overlay-active, rgba(255,255,255,.13)); overflow: hidden; }
+.rt-progress-fill { height: 100%; border-radius: 999px; background: var(--success, #30d158); transition: width .35s cubic-bezier(.22,1,.36,1); }
+.rt-error { display: flex; align-items: center; gap: 10px; padding: 14px; font-size: 13px; color: var(--danger-text, #fca5a5); background: rgba(239,68,68,0.08); border-radius: 10px; margin: 4px; flex-wrap: wrap; }
+.rt-retry-btn { margin-left: auto; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+@keyframes rt-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.rt-hb-check.rt-pop { animation: rt-pop .28s cubic-bezier(.22,1,.36,1); }
+.rt-hb-check:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+@media (max-width: 640px) { .rt-hb-check { width: 26px; height: 26px; } }
+
 /* le body a déjà des marges latérales */
 html .ios-large-title { padding-left: 4px; padding-right: 4px; }
 

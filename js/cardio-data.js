@@ -16,8 +16,9 @@ export const RUN_HABIT_MIN_KM = 5;
 // ── Poids actuel (profil nutrition → dernière pesée) ─────────────────────────
 export async function getCurrentWeightKg() {
   try {
-    const { data } = await supabase.from('nutrition_profile').select('weight_kg').maybeSingle();
-    if (data && data.weight_kg) return Number(data.weight_kg);
+    const user_id = await getUserId();
+    const { data } = await supabase.from('nutrition_profile').select('weight_kg').eq('user_id', user_id).limit(1);
+    if (data && data[0] && data[0].weight_kg) return Number(data[0].weight_kg);
   } catch {}
   try {
     const { data } = await supabase.from('body_weight_logs').select('weight, unit').order('date', { ascending: false }).limit(1);

@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <title>All In | Goals</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>(function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('theme:preference')||'dark');})();</script>
@@ -81,6 +81,7 @@
       <div class="section-title">Mes habitudes</div>
       <div class="gm-card">
         <div id="rtChallengeWrap"></div>
+        <div class="rt-progress" id="rtProgress" hidden></div>
         <div class="rt-toolbar">
           <button type="button" class="rt-add-habit-btn" id="rtAddHabitBtn">+ Habitude</button>
           <button type="button" class="rt-start-btn"     id="rtStartChallengeBtn">Lancer un défi</button>
@@ -91,7 +92,7 @@
           </div>
         </div>
         <div class="rt-pager" id="rtPager">
-          <button type="button" class="rt-load-more" id="rtLoadMore">Voir plus</button>
+          <button type="button" class="rt-load-more" id="rtLoadMore">Jours précédents</button>
           <button type="button" class="rt-load-less" id="rtLoadLess" style="display:none">10 derniers jours</button>
         </div>
       </div>

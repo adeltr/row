@@ -445,7 +445,7 @@ main { padding-top: 4px; }
 ═══════════════════════════════════════════════ */
 
 /* Contrôles segmentés de toutes les pages */
-html :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-tabs, .lib-tabs, .obj-tabs, .seg, .nut-seg) {
+html :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-tabs, .lib-tabs, .obj-tabs, .fc-tabs, .seg, .nut-seg) {
   background: var(--fill-3) !important;
   border: none !important;
   border-radius: 9px !important;
@@ -453,7 +453,7 @@ html :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-t
   gap: 0 !important;
   box-shadow: none !important;
 }
-html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab) {
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button) {
   font-family: var(--font) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -469,12 +469,12 @@ html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .
   line-height: 1.15 !important;
   transition: background 0.25s var(--ease-ios), box-shadow 0.25s var(--ease-ios), color 0.2s !important;
 }
-html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab).active {
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button).active {
   background: #636366 !important;
   color: #fff !important;
   box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04) !important;
 }
-[data-theme="light"] :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab).active {
+[data-theme="light"] :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button).active {
   background: #fff !important; color: #000 !important;
 }
 
@@ -583,3 +583,23 @@ html .bot-tab, html .bot-tab.active { background: transparent; border-color: tra
 html .bot-tab.active { color: var(--tint); }
 html .bot-tab-label { text-transform: none; font-weight: 600; white-space: nowrap; }
 html .bot-tab-icon { filter: none; opacity: 1; line-height: 0; }
+
+/* Page Focus : mêmes cartes et titres que le reste */
+html .fc-card { border: none; border-radius: 20px; }
+html .fc-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-transform: none; color: var(--text-primary); margin: 22px 4px 10px; }
+html .fc-title::before, html .fc-title::after { display: none; }
+html .fc-label, html .fc-stats dt { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html .fc-ring .fill { filter: none; }
+html .fc-stats div { border: none; background: var(--fill-3); }
+
+/* Message discret + repère clavier */
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+#allin-toast {
+  position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px);
+  background: var(--bg-elevated); color: var(--text-primary); border-radius: 14px; padding: 11px 16px;
+  font: 500 15px var(--font); z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  max-width: 90vw; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .3s var(--ease-ios);
+}
+#allin-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#allin-toast.error { box-shadow: inset 3px 0 0 var(--danger), 0 10px 30px rgba(0,0,0,.35); }
+#swimDuration::placeholder { font-size: 15px; font-weight: 500; }

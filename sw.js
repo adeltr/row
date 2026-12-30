@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v7';
+const CACHE_NAME = 'allin-v10';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',
@@ -6,16 +6,19 @@ const SHELL_ASSETS = [
   '/topbar.js',
   '/time-blocking.js',
   '/fonts/inter-latin-wght.woff2',
+  '/icons/apple-touch-icon.png',
   '/index.html',
   '/health.html',
   '/gym.html',
   '/finance.html',
   '/library.html',
+  '/focus.html',
   '/po-water.html',
   '/auth.html',
   '/css/ios.css',
   '/css/pages/auth.css',
   '/css/pages/finance.css',
+  '/css/pages/focus.css',
   '/css/pages/gym.css',
   '/css/pages/health.css',
   '/css/pages/index.css',
@@ -28,6 +31,7 @@ const SHELL_ASSETS = [
   '/js/config.js',
   '/js/finance-data.js',
   '/js/financial-advisor.js',
+  '/js/focus-data.js',
   '/js/goals-data.js',
   '/js/gym-data.js',
   '/js/habits-data.js',
@@ -48,6 +52,7 @@ const SHELL_ASSETS = [
   '/js/workouts-data.js',
   '/js/pages/auth.js',
   '/js/pages/finance.js',
+  '/js/pages/focus.js',
   '/js/pages/gym.js',
   '/js/pages/health.js',
   '/js/pages/index-2.js',
@@ -84,8 +89,8 @@ self.addEventListener('fetch', e => {
   // Données (Supabase, Open Food Facts, taux de change) et écritures : toujours le réseau.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Fichiers de l'app : réponse immédiate depuis le cache, puis mise à jour en
-  // arrière-plan. Une nouvelle version s'affiche donc à l'ouverture suivante.
+  // Fichiers de l'app : réseau d'abord, pour qu'un déploiement soit visible dès le
+  // rechargement suivant. Cache en secours hors ligne, ou si le réseau dépasse 2,5 s.
   const fresh = fetch(req).then(resp => {
     if (resp && resp.status === 200 && resp.type === 'basic') {
       const clone = resp.clone();
@@ -93,6 +98,8 @@ self.addEventListener('fetch', e => {
     }
     return resp;
   });
-  e.respondWith(caches.match(req).then(cached => cached || fresh));
+  const cached = () => caches.match(req, { ignoreSearch: true });
+  const slow = new Promise(r => setTimeout(r, 2500)).then(cached).then(c => c || fresh);
+  e.respondWith(Promise.race([fresh, slow]).catch(async () => (await cached()) || Response.error()));
   e.waitUntil(fresh.catch(() => {}));
 });

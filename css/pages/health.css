@@ -532,3 +532,32 @@ main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding
   .nut-wt-form { grid-template-columns: 1fr 1fr; }
   .nut-wt-form button { grid-column: span 2; }
 }
+
+/* ── All In 21/12 : skeletons, cible live, progression, recherche ── */
+@keyframes nut-shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.nut-ring-card.is-loading .nut-ring-stat-val, .nut-ring-card.is-loading .nut-ring-kcal, .nut-ring-card.is-loading .nut-macro-val {
+  color: transparent !important; border-radius: 6px;
+  background: linear-gradient(90deg, var(--overlay-soft, rgba(255,255,255,.04)) 0, var(--overlay-active, rgba(255,255,255,.13)) 50%, var(--overlay-soft, rgba(255,255,255,.04)) 100%);
+  background-size: 400px 100%; animation: nut-shimmer 1.2s linear infinite;
+}
+.nut-ring-card { min-height: 260px; }
+.nut-ring-kcal { font-size: 34px !important; font-weight: 800 !important; letter-spacing: -0.02em; }
+.nut-ring-stat-val { font-size: 22px !important; font-weight: 800 !important; }
+.nut-wt-val { font-size: 34px !important; font-weight: 800 !important; }
+.nut-live-target { font-size: 12.5px; color: var(--text-secondary); margin: 8px 0 0; min-height: 18px; }
+.nut-live-target b { color: var(--accent-gold); font-size: 15px; }
+.nut-field-err { font-size: 12px; color: var(--bad); margin-top: 4px; min-height: 0; }
+.nut-field-err:empty { display: none; }
+.nut-current-target { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--text-secondary); }
+.nut-current-target b { font-size: 18px; color: var(--text-primary); }
+.nut-food-opt { position: relative; }
+.nut-food-opt-star { background: transparent; border: none; color: var(--text-tertiary); font-size: 18px; min-width: 36px; min-height: 36px; cursor: pointer; border-radius: 8px; flex-shrink: 0; }
+.nut-food-opt-star.on { color: var(--accent-gold); }
+.nut-food-opt-star:focus-visible { outline: 2px solid var(--accent-gold); }
+.nut-weekly[open] .nut-weekly-recap { margin-top: 12px; }
+.nut-weekly-recap .wk-card { margin-bottom: 10px; }
+.nut-picker-err { font-size: 12px; color: var(--bad); padding: 4px 2px 0; }
+.nut-picker-err:empty { display: none; }
+@media (max-width: 640px) {
+  .nut-picker-cancel, .nut-picker-confirm, .nut-add-food-btn, .nut-wt-form button, .nut-date-btn, .btn-primary, .btn-secondary { min-height: 44px; }
+}

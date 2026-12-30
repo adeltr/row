@@ -1,0 +1,82 @@
+/* focus.html — styles de la page (extraits du HTML) */
+/* Les couleurs viennent de js/bottom-nav.js, les formes reprennent Routine, Gym et Library. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; filter: blur(40px);
+  background: radial-gradient(60% 50% at 82% 14%, rgba(212,168,83,0.10) 0%, transparent 60%), radial-gradient(50% 40% at 18% 90%, rgba(180,180,200,0.07) 0%, transparent 60%);
+}
+.page { max-width: 760px; margin: 0 auto; padding: 16px 14px 40px; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.fc-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; }
+.fc-title { display: flex; align-items: center; gap: 12px; margin: 26px 2px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-secondary); }
+.fc-title::before { content: ''; width: 18px; height: 1px; background: currentColor; opacity: .6; }
+.fc-title::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .25; }
+.fc-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+.fc-note { margin: 0; color: var(--text-secondary); font-size: 13px; }
+
+/* Anneau du jour, comme sur Routine */
+.fc-today { display: flex; flex-direction: column; align-items: center; padding: 26px 16px 20px; text-align: center; }
+.fc-ring { position: relative; width: 178px; height: 178px; }
+.fc-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.fc-ring circle { fill: none; stroke-width: 11; }
+.fc-ring .track { stroke: var(--overlay-hover); }
+.fc-ring .fill { stroke: var(--accent-gold); stroke-linecap: round; filter: drop-shadow(0 0 7px var(--accent-gold-glow)); transition: stroke-dashoffset .5s ease; }
+.fc-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.fc-ring-text strong { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.fc-today .fc-note { margin-top: 16px; }
+
+.fc-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--bg-secondary); border: 1px solid var(--border-soft); border-radius: 12px; }
+.fc-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font: 700 12px var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.fc-tabs button.active { background: var(--bg); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+
+.fc-total { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.fc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+.fc-stats div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; }
+.fc-stats dt { font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; }
+.fc-stats dd { margin: 6px 0 0; font-size: 16px; font-weight: 700; }
+
+.fc-pick { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.fc-pick b { font-size: 14px; }
+.fc-chart { display: flex; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--border); }
+.fc-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; background: none; border: 0; cursor: pointer; }
+.fc-col i { display: block; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent-gold); opacity: .55; transition: opacity .15s; }
+.fc-col.on i { opacity: 1; }
+.fc-axis { display: flex; margin-top: 8px; color: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; }
+.fc-axis span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.fc-axis.dense span:last-child { justify-content: flex-end; }
+
+.fc-list { list-style: none; margin: 0; padding: 0; }
+.fc-list li + li { border-top: 1px solid var(--border-soft); }
+.fc-type { padding: 14px 0; }
+.fc-type:first-child { padding-top: 0; }
+.fc-type:last-child { padding-bottom: 0; }
+.fc-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fc-line strong { min-width: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.fc-bar { height: 6px; margin: 9px 0 8px; border-radius: 3px; background: var(--overlay-hover); overflow: hidden; }
+.fc-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent-gold); }
+#types:not(:empty) + .fc-note:not(:empty) { margin-top: 14px; }
+
+.fc-day { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 4px; }
+.fc-day:first-child { margin-top: 0; }
+.fc-session { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+.fc-session > div { flex: 1; min-width: 0; }
+.fc-session strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-session b { font-size: 14px; }
+.fc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--text-secondary); }
+.fc-badge { border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 6px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.fc-badge.gold { border-color: var(--accent-gold); color: var(--accent-gold); }
+.fc-del { width: 44px; height: 44px; margin: -8px -14px -8px -8px; border: 0; background: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
+
+.fc-actions { display: flex; gap: 8px; margin-top: 16px; }
+.fc-btn { flex: 1; min-height: 46px; padding: 0 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--overlay-hover); color: var(--text-primary); font: 700 14px var(--font); cursor: pointer; }
+.fc-btn.primary { border: 0; background: var(--btn-primary); color: var(--btn-primary-color); box-shadow: var(--btn-primary-shadow); }
+.fc-btn:disabled { opacity: .5; }
+.fc-more { width: 100%; margin-top: 14px; }
+.fc-import { border-color: var(--accent-gold); box-shadow: 0 0 22px var(--accent-gold-glow); }
+.fc-import h2, .fc-empty h2 { margin: 6px 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.fc-empty { padding: 48px 20px; text-align: center; }
+.fc-empty-icon { font-size: 36px; line-height: 1; }

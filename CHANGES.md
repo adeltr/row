@@ -6,7 +6,7 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 - CSS et JavaScript sortis des pages : `css/pages/*.css`, `js/pages/*.js`.
 - `css/ios.css` : un seul thème partagé (couleurs système, sombre et clair), chargé après la feuille de chaque page. Remplace le CSS injecté par `js/bottom-nav.js`.
 - Supabase JS 2.121.0 et la police Inter servis par l'app (`js/vendor/`, `fonts/`), sans CDN.
-- `sw.js` : réponse depuis le cache puis mise à jour en arrière-plan ; données toujours lues sur le réseau.
+- `sw.js` : réseau d'abord, cache hors ligne ou si le réseau dépasse 2,5 s ; données toujours lues sur le réseau.
 - `js/local-cache.js` : dernier état connu, pour l'affichage immédiat seulement ; effacé à la déconnexion.
 
 **Interface**
@@ -19,6 +19,42 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 - Gym : la date et la rotation suivent l'heure de Montréal.
 - Gym : plantage à l'ouverture quand Stretching était le dernier onglet utilisé.
 - Tapes rapides sur les boutons + / − qui étaient ignorées.
+# Page Focus — 30 déc. 2026
+
+**À faire une fois : exécuter `supabase/migrations/20261230_focus_sessions.sql` dans Supabase → SQL Editor.** Elle ajoute une table, rien d'autre.
+
+- Nouvelle page `focus.html` (onglet Focus) : temps total et comparaison avec la période d'avant, temps par jour ou par semaine, temps moyen par type de tâche, log, Mac et iPhone réunis.
+- Les sessions arrivent de Focus50 par un lien `focus.html#import=…`, à confirmer sur la page. Un renvoi met à jour sans doublon.
+- `sw.js` : cache v9.
+
+---
+
+# Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
+
+## À faire une fois
+1. Exécuter dans Supabase → SQL Editor, dans l'ordre : `20261215_allin_ameliorations.sql` (si pas déjà fait) puis `20261221_weigh_ins_nutella.sql`.
+2. Fusionner cette branche dans la branche de production Vercel (`main`). La 1re série d'améliorations (commit 5fd3a30) n'avait jamais été fusionnée dans `main`.
+
+## Causes trouvées
+- **Profil nutrition aux valeurs par défaut** : sur `main`, `loadProfile()` ignorait les erreurs Supabase et renvoyait `null` → l'UI affichait 70 kg / 170 cm / 2 000 kcal et pouvait les enregistrer. `.maybeSingle()` sans filtre utilisateur échoue aussi dès que plusieurs lignes sont visibles. Le service worker « cache-first » servait en plus d'anciens fichiers après chaque déploiement.
+- **Routine** : la grille n'était chargée qu'à la fin d'un boot séquentiel, sans nouvel essai. Un 1er chargement raté laissait la grille vide jusqu'au clic sur « Load more ».
+
+## Changements
+- Open Food Facts : l'ancien endpoint `cgi/search.pl` répond **503** (vérifié le 21/12), d'où « Nutella : aucun résultat ». Le nouveau moteur `search.openfoodfacts.org` a été testé avec la vraie API : Nutella et Coca Zéro (0 kcal) sont trouvés. Les marques au format `xx:ferrero` sont nettoyées et les doublons supprimés.
+- `js/nutrition-data.js` : `loadProfile` filtre sur `user_id`, lève une erreur au lieu de renvoyer `null`. Cible adaptative : objectif −0,7 kg/sem, écart converti en kcal (1 kg ≈ 7 700 kcal), borné à ±150 kcal, protéines 200 g fixes. Open Food Facts : search.openfoodfacts.org puis l'ancien endpoint en secours, délai max 9 s, cache. « Most used » calculé depuis le journal (90 j).
+- `health.html` : cible recalculée en direct pendant la saisie du poids (carte Poids et modale Profil). Affichage de la cible en vigueur et de la date du dernier ajustement. Squelettes de chargement. Validation inline (profil, aliment perso à 0 kcal). Toasts de confirmation. Bouton « Réessayer » sur les erreurs (profil, journal, récap).
+- Recherche d'aliments : Favoris en haut, puis base locale, puis Open Food Facts lancé automatiquement. Étoile sur chaque résultat. Quand le champ est vide : Favoris et Most used.
+- Carte **Weekly summary** (ouverte par défaut) : poids début/fin, moyennes kcal/protéines, habitudes cochées par jour, projection 90 kg.
+- `index.html` : la routine se charge en premier, en parallèle, avec un nouvel essai automatique, un squelette pendant le chargement, une erreur explicite avec « Réessayer » et des réponses obsolètes ignorées. Ajouts : barre « X / 10 habitudes », animation de la case, toast, `aria-label` par case. Une étape du boot qui échoue ne bloque plus le reste de la page.
+- `gym.html` : onglet renommé **SWIMMING**. Le temps total accepte `mm:ss` (clavier texte).
+- `js/bottom-nav.js` : onglet « Routine », `window.allinToast`, focus clavier visible, clavier numérique automatique sur les champs nombre, `prefers-reduced-motion`.
+- `sw.js` : réseau d'abord pour les fichiers du site (cache = secours hors ligne), cache v7.
+- Migration `20261221_weigh_ins_nutella.sql` : vue `weigh_ins (date, weight_kg)` sur `body_weight_logs` (rétrocompatible, RLS conservée). Ajout de Nutella et de 2 produits de marque à la base locale.
+
+## Non fait / laissé tel quel (risque de casser l'existant)
+- Bouton de navigation en bas sur desktop : la barre iOS existante est conservée telle quelle sur toutes les tailles (c'est la navigation actuelle).
+- Squelettes Gym : seulement l'état de chargement existant (Strength/Stretching ne sont pas modifiés).
+- Pas de refonte des couleurs/thème : on garde les tokens existants (mode sombre respecté).
 
 ---
 

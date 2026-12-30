@@ -9,12 +9,13 @@
 
   // ─── Page map ────────────────────────────────────────────────
   const PAGE_MAP = {
-    'index.html':   { name: 'Objectifs', active: 'goals'   },
-    '':             { name: 'Objectifs', active: 'goals'   },
+    'index.html':   { name: 'Routine',   active: 'goals'   },
+    '':             { name: 'Routine',   active: 'goals'   },
     'health.html':  { name: 'Santé',     active: 'intake'  },
     'gym.html':     { name: 'Gym',       active: 'gym'     },
     'finance.html': { name: 'Finances',  active: 'finance' },
     'library.html': { name: 'Lecture',   active: 'library' },
+    'focus.html':   { name: 'Focus',     active: 'focus'   },
   };
 
   const filename   = location.pathname.split('/').pop() || 'index.html';
@@ -71,6 +72,7 @@
   // ─── Icônes de la barre d'onglets (style SF Symbols) ─────────
   // .fill = remplissage visible seulement sur l'onglet actif
   const ICONS = {
+    focus: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="fill" cx="14" cy="16" r="9"/><circle cx="14" cy="16" r="9"/><path d="M11.5 3.5h5M14 3.5V7M21 8.6l1.6-1.6"/><path class="on-fill" d="M14 11.5V16l3 2"/></svg>`,
     goals: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="fill" cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="10.5"/><path class="on-fill" d="M9.4 14.4l3.2 3.2 6.2-6.8"/></svg>`,
     intake: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="fill" d="M14 24.5c-5.2 0-9-4.3-9-9.6 0-4.6 3-7.6 6.3-7.6 1.2 0 2 .4 2.7.8.7-.4 1.5-.8 2.7-.8 3.3 0 6.3 3 6.3 7.6 0 5.3-3.8 9.6-9 9.6z"/><path d="M14 24.5c-5.2 0-9-4.3-9-9.6 0-4.6 3-7.6 6.3-7.6 1.2 0 2 .4 2.7.8.7-.4 1.5-.8 2.7-.8 3.3 0 6.3 3 6.3 7.6 0 5.3-3.8 9.6-9 9.6z"/><path d="M14 8.1c0-2.4 1.2-4.2 3.6-4.8"/></svg>`,
     gym: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect class="fill" x="5.5" y="8" width="4" height="12" rx="1.6"/><rect class="fill" x="18.5" y="8" width="4" height="12" rx="1.6"/><rect x="5.5" y="8" width="4" height="12" rx="1.6"/><rect x="18.5" y="8" width="4" height="12" rx="1.6"/><path d="M2.5 11v6M25.5 11v6M9.5 14h9"/></svg>`,
@@ -81,11 +83,12 @@
   // ─── Bottom nav HTML ─────────────────────────────────────────
   function buildBottomNav() {
     const tabs = [
-      { href: 'index.html',   key: 'goals',   label: 'Objectifs' },
+      { href: 'index.html',   key: 'goals',   label: 'Routine'  },
       { href: 'health.html',  key: 'intake',  label: 'Santé'     },
       { href: 'gym.html',     key: 'gym',     label: 'Gym'       },
       { href: 'finance.html', key: 'finance', label: 'Finances'  },
       { href: 'library.html', key: 'library', label: 'Lecture'   },
+      { href: 'focus.html',   key: 'focus',   label: 'Focus'     },
     ];
     const items = tabs.map(t => `
   <a href="${t.href}" class="ios-nav-item${page.active === t.key ? ' active' : ''}" aria-label="${t.label}" aria-current="${page.active === t.key ? 'page' : 'false'}">
@@ -118,6 +121,39 @@
     const navWrap = document.createElement('div');
     navWrap.innerHTML = buildBottomNav();
     document.body.appendChild(navWrap.firstChild);
+  }
+
+  // ─── Toast discret (exposé globalement : window.allinToast) ──
+  window.allinToast = function (msg, kind) {
+    let t = document.getElementById('allin-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'allin-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.className = 'show' + (kind === 'error' ? ' error' : '');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => { t.className = kind === 'error' ? 'error' : ''; }, kind === 'error' ? 4000 : 2200);
+  };
+
+  // ─── Clavier numérique sur mobile pour tous les champs nombre ─
+  function enhanceNumberInputs(root) {
+    (root || document).querySelectorAll('input[type="number"]:not([inputmode])').forEach(inp => {
+      const step = inp.getAttribute('step');
+      inp.setAttribute('inputmode', step && !/^\d+$/.test(step) ? 'decimal' : (step ? 'numeric' : 'decimal'));
+    });
+  }
+  function watchNumberInputs() {
+    enhanceNumberInputs(document);
+    let pending = false;
+    new MutationObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; enhanceNumberInputs(document); });
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   // ─── Haptic (exposed globally) ───────────────────────────────
@@ -278,6 +314,7 @@
     setupTheme();
     lockGestures();
     startModalLock();
+    try { watchNumberInputs(); } catch (e) { /* non bloquant */ }
     if (!isAuthPage) { setupNavInteractions(); setupHeaderCollapse(); }
   }
 

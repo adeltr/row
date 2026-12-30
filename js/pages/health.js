@@ -527,12 +527,12 @@ function nutToast(msg) {
 // ── Date navigation ──
 document.getElementById('nutPrevDay').addEventListener('click', () => {
   _nutDate = TZ.addDays(_nutDate, -1);
-  nutRefreshDate(); nutLoad();
+  nutRefreshDate(); nutLoadSafe();
 });
 document.getElementById('nutNextDay').addEventListener('click', () => {
   if (_nutDate >= nutTodayStr()) return;
   _nutDate = TZ.addDays(_nutDate, 1);
-  nutRefreshDate(); nutLoad();
+  nutRefreshDate(); nutLoadSafe();
 });
 function nutRefreshDate() {
   document.getElementById('nutDateLabel').textContent = nutDateLabel(_nutDate);
@@ -545,7 +545,7 @@ setInterval(() => {
   if (t !== _nutLastToday) {
     const wasToday = _nutDate === _nutLastToday;
     _nutLastToday = t;
-    if (wasToday && _nutInited) { _nutDate = t; nutRefreshDate(); nutLoad(); }
+    if (wasToday && _nutInited) { _nutDate = t; nutRefreshDate(); nutLoadSafe(); }
   }
 }, 60000);
 
@@ -578,7 +578,7 @@ async function initNutritionTab() {
   document.getElementById('nutWtDate').max = nutTodayStr();
   nutRenderAll();
   await nutLoadProfile();
-  await nutLoad();
+  await nutLoadSafe();
   nutLoadFoodShortcuts();
   nutLoadWeekly();
   NutData.subscribeNutrition(async () => {
@@ -617,6 +617,17 @@ async function nutLoadProfile() {
     _nutProfile = null;
     nutSetProfileState('error', e);
     nutRecomputeTargets();
+  }
+}
+
+// Journal du jour avec état d'erreur explicite + bouton Réessayer
+async function nutLoadSafe() {
+  try { await nutLoad(); }
+  catch (e) {
+    console.error('nutLoad failed', e);
+    const c = document.getElementById('nutMeals');
+    c.innerHTML = `<div class="nut-state error"><span>Journal alimentaire non chargé${e && e.message ? ' (' + nutEsc(e.message) + ')' : ''}.</span><button type="button" id="nutMealsRetry">Réessayer</button></div>`;
+    document.getElementById('nutMealsRetry').addEventListener('click', () => nutLoadSafe());
   }
 }
 
@@ -700,15 +711,32 @@ function nutLastAdaptStep() {
 
 function nutRenderAdaptLine() {
   const el = document.getElementById('nutAdaptLine');
-  if (!_nutProfile || _nutProfileState !== 'ready' || !('calorie_adjust_kcal' in _nutProfile)) { el.innerHTML = ''; return; }
-  const adj = Number(_nutProfile.calorie_adjust_kcal) || 0;
-  const step = nutLastAdaptStep();
-  const nextSun = TZ.addDays(NutData.lastSundayStr(), 7);
-  let txt = `<b>Cible adaptative</b> : ${adj >= 0 ? '+' : '−'}${Math.abs(adj)} kcal cumulés`;
-  if (step) txt += ` · dimanche dernier : ${step.delta > 0 ? '+150' : step.delta < 0 ? '−150' : 'inchangé'}`;
-  txt += ` · prochain calcul ${TZ.fmtFr(nextSun, { weekday:'long', day:'numeric', month:'long' })}`;
+  if (!_nutProfile || _nutProfileState !== 'ready') { el.innerHTML = ''; return; }
+  const target = _nutTargets.calories;
+  let txt = '';
+  if (target != null) {
+    txt += `<div class="nut-current-target"><span>Cible en vigueur</span><b>${nutInt(target)} kcal</b><span>· protéines ${NutData.PROTEIN_FIXED_G} g fixes</span></div>`;
+  }
+  if ('calorie_adjust_kcal' in _nutProfile) {
+    const adj = Number(_nutProfile.calorie_adjust_kcal) || 0;
+    const { lastStep, lastChange } = NutData.lastAdaptiveChange(_nutProfile);
+    const nextSun = TZ.addDays(NutData.lastSundayStr(), 7);
+    txt += `<div style="margin-top:6px"><b>Cible adaptative</b> (objectif −${String(NutData.TARGET_LOSS_KG_WEEK).replace('.', ',')} kg/sem, ±${NutData.ADAPT_MAX_STEP_KCAL} kcal max) : ${adj >= 0 ? '+' : '−'}${Math.abs(adj)} kcal cumulés`;
+    if (lastChange) txt += ` · dernier ajustement le <b>${TZ.fmtFr(lastChange.week_end, { weekday:'long', day:'numeric', month:'long' })}</b> (${lastChange.delta > 0 ? '+' : '−'}${Math.abs(lastChange.delta)} kcal)`;
+    else if (lastStep) txt += ` · dernier calcul le ${TZ.fmtFr(lastStep.week_end, { day:'numeric', month:'long' })} : inchangé`;
+    else txt += ` · aucun ajustement pour l’instant`;
+    txt += ` · prochain calcul ${TZ.fmtFr(nextSun, { weekday:'long', day:'numeric', month:'long' })}</div>`;
+  }
   el.innerHTML = txt;
 }
+
+// Cible recalculée en direct pendant la saisie (sans rien enregistrer)
+function nutPreviewTarget(overrides) {
+  const base = _nutProfile || {};
+  const t = NutData.computeDailyTargets({ ...base, ...overrides }, _actGymKcal + _actRunKcal + _actSwimKcal);
+  return t.calories;
+}
+function nutParseKg(v) { const n = parseFloat(String(v || '').replace(',', '.')); return Number.isFinite(n) ? n : null; }
 
 function nutRenderBreakdown() {
   const body = document.getElementById('nutBreakdownBody');
@@ -843,17 +871,26 @@ async function nutAfterWeightChange() {
   nutRenderWeight();
 }
 
+document.getElementById('nutWtInput').addEventListener('input', () => {
+  const out = document.getElementById('nutWtLive');
+  const kg = nutParseKg(document.getElementById('nutWtInput').value);
+  if (_nutProfileState !== 'ready' || !_nutProfile || kg == null) { out.innerHTML = ''; return; }
+  if (kg < 30 || kg > 300) { out.innerHTML = '<span style="color:var(--bad)">Poids entre 30 et 300 kg.</span>'; return; }
+  const t = nutPreviewTarget({ weight_kg: kg });
+  out.innerHTML = t != null ? `Avec ${nutKg(kg)} kg → nouvelle cible <b>${nutInt(t)} kcal</b> (actuelle ${nutInt(_nutTargets.calories)})` : '';
+});
 document.getElementById('nutWtSave').addEventListener('click', async () => {
   if (_nutProfileState !== 'ready') { nutToast('Profil en cours de chargement…'); return; }
   const kg = parseFloat(String(document.getElementById('nutWtInput').value).replace(',', '.'));
   const date = document.getElementById('nutWtDate').value || nutTodayStr();
-  if (!kg || kg < 30 || kg > 300) { nutToast('Entre un poids valide (kg).'); return; }
+  if (!kg || kg < 30 || kg > 300) { document.getElementById('nutWtLive').innerHTML = '<span style="color:var(--bad)">Entre un poids valide entre 30 et 300 kg.</span>'; document.getElementById('nutWtInput').focus(); return; }
   if (date > nutTodayStr()) { nutToast('Date dans le futur.'); return; }
   const btn = document.getElementById('nutWtSave');
   btn.disabled = true;
   try {
     await NutData.logWeighIn(date, kg);
     document.getElementById('nutWtInput').value = '';
+    document.getElementById('nutWtLive').innerHTML = '';
     await nutAfterWeightChange();
     window.haptic && window.haptic('success');
     nutToast('Pesée enregistrée · cible recalculée : ' + nutInt(_nutTargets.calories) + ' kcal');
@@ -965,8 +1002,8 @@ function nutRenderMeals() {
 
   container.querySelectorAll('.nut-food-search-input').forEach(inp => {
     let _t = null;
-    inp.addEventListener('input', () => { clearTimeout(_t); _t = setTimeout(() => nutDoSearch(inp), 220); });
-    inp.addEventListener('focus', () => { if (inp.value.trim()) nutDoSearch(inp); });
+    inp.addEventListener('input', () => { clearTimeout(_t); _t = setTimeout(() => nutDoSearch(inp), 350); });
+    inp.addEventListener('focus', () => nutDoSearch(inp));
   });
 
   container.querySelectorAll('.nut-picker-cancel').forEach(btn => {
@@ -991,11 +1028,15 @@ function nutRenderMeals() {
       e.stopPropagation();
       if (!_nutPickerFood) return;
       const meal = btn.dataset.meal;
-      const portion = parseFloat(document.getElementById('nutPortionInput_' + meal).value) || 100;
+      const portion = parseFloat(String(document.getElementById('nutPortionInput_' + meal).value).replace(',', '.'));
+      if (!portion || portion <= 0) { nutToast('Quantité invalide (en g).'); document.getElementById('nutPortionInput_' + meal).focus(); return; }
       btn.disabled = true;
+      const added = _nutPickerFood;
       try {
-        await NutData.addMealLog(NutData.mealLogFields(_nutPickerFood, portion, _nutDate, meal));
-      } catch (err) { console.error(err); nutToast('Ajout impossible.'); btn.disabled = false; return; }
+        await NutData.addMealLog(NutData.mealLogFields(added, portion, _nutDate, meal));
+      } catch (err) { console.error(err); nutToast('Ajout impossible : ' + (err.message || 'erreur réseau') + ' — réessaie.'); btn.disabled = false; return; }
+      window.haptic && window.haptic('success');
+      nutToast('✓ ' + added.name + ' ajouté · ' + Math.round((Number(added.calories_per_100g) || 0) * portion / 100) + ' kcal');
       nutResetPicker(meal);
       _nutPickerFood = null; _nutPickerMeal = null;
       _nutLogs = await NutData.loadDailyLogs(_nutDate);
@@ -1033,77 +1074,133 @@ function nutFoodOptHtml(food, tag) {
     <span class="nut-food-opt-kcal">${portion} g → ${portionKcal}</span>`;
 }
 
+// Ligne de résultat : clic = sélectionner ; ☆ = favori (import OFF si besoin)
+function nutMakeOpt(food, meal, tag) {
+  const opt = document.createElement('div');
+  opt.className = 'nut-food-opt';
+  opt.setAttribute('role', 'option');
+  opt.tabIndex = 0;
+  opt.innerHTML = nutFoodOptHtml(food, tag);
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.className = 'nut-food-opt-star';
+  const paint = () => {
+    const on = !!food.id && _nutFavIds.has(food.id);
+    star.textContent = on ? '★' : '☆'; star.classList.toggle('on', on);
+    star.setAttribute('aria-label', (on ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + food.name);
+  };
+  paint();
+  star.addEventListener('click', async e => {
+    e.stopPropagation();
+    try {
+      if (!food.id && tag === 'off') Object.assign(food, await NutData.importOffFood(food));
+      await nutToggleFav(food);
+      paint();
+    } catch (err) { console.error(err); nutToast('Favori impossible : ' + (err.message || err)); }
+  });
+  opt.appendChild(star);
+  const choose = async () => {
+    if (tag === 'off' && !food.id) {
+      opt.style.opacity = '0.5';
+      try { Object.assign(food, await NutData.importOffFood(food)); }
+      catch (err) { console.error(err); nutToast('Import impossible : ' + (err.message || err)); opt.style.opacity = ''; return; }
+    }
+    nutSelectFood(food, meal);
+  };
+  opt.addEventListener('click', e => { e.stopPropagation(); choose(); });
+  opt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); choose(); } });
+  return opt;
+}
+
+function nutSectionHead(drop, text) {
+  const h = document.createElement('div');
+  h.className = 'nut-food-section-head';
+  h.textContent = text;
+  drop.appendChild(h);
+  return h;
+}
+
+// Champ vide : Favoris puis Most used
+function nutShowShortcutsInDrop(inp) {
+  const meal = inp.dataset.meal;
+  const drop = document.getElementById('nutDrop_' + meal);
+  drop.innerHTML = '';
+  const most = _nutRecents.filter(r => !_nutFavIds.has(r.id));
+  if (!_nutFavs.length && !most.length) { drop.classList.remove('show'); return; }
+  if (_nutFavs.length) { nutSectionHead(drop, '★ Favoris'); _nutFavs.forEach(f => drop.appendChild(nutMakeOpt(f, meal))); }
+  if (most.length) { nutSectionHead(drop, 'Most used'); most.slice(0, 8).forEach(f => drop.appendChild(nutMakeOpt(f, meal))); }
+  drop.classList.add('show');
+}
+
 async function nutDoSearch(inp) {
   const meal = inp.dataset.meal;
   const q = inp.value.trim();
   const drop = document.getElementById('nutDrop_' + meal);
-  if (!q) { drop.classList.remove('show'); drop.innerHTML = ''; return; }
+  if (!q) { nutShowShortcutsInDrop(inp); return; }
 
-  let results = [];
-  try { results = await NutData.loadFoods(q, 8); } catch (e) { console.error(e); }
+  let results = [], localErr = null;
+  try { results = await NutData.loadFoods(q, 8); } catch (e) { console.error(e); localErr = e; }
   if (inp.value.trim() !== q) return; // réponse périmée
   drop.innerHTML = '';
 
-  if (results.length) {
-    drop.insertAdjacentHTML('beforeend', '<div class="nut-food-section-head">Base locale</div>');
-    results.forEach(food => {
-      const opt = document.createElement('div');
-      opt.className = 'nut-food-opt';
-      opt.innerHTML = nutFoodOptHtml(food);
-      opt.addEventListener('click', () => nutSelectFood(food, meal));
-      drop.appendChild(opt);
-    });
-  } else {
-    drop.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--text-tertiary)">Rien dans la base locale.</div>';
+  // 1. Favoris correspondant à la recherche, en haut
+  const ql = q.toLowerCase();
+  const favHits = _nutFavs.filter(f => (f.name || '').toLowerCase().includes(ql));
+  const favIds = new Set(favHits.map(f => f.id));
+  if (favHits.length) { nutSectionHead(drop, '★ Favoris'); favHits.forEach(f => drop.appendChild(nutMakeOpt(f, meal))); }
+
+  // 2. Base locale
+  const local = results.filter(f => !favIds.has(f.id));
+  if (local.length) {
+    nutSectionHead(drop, 'Base locale');
+    local.forEach(food => drop.appendChild(nutMakeOpt(food, meal)));
+  } else if (!favHits.length) {
+    drop.insertAdjacentHTML('beforeend', `<div style="padding:10px 12px;font-size:12px;color:var(--text-tertiary)">${localErr ? 'Base locale indisponible.' : 'Rien dans la base locale.'}</div>`);
   }
 
-  // Recherche Open Food Facts (au clic : l'API publique limite les recherches/minute)
+  // 3. Open Food Facts : lancé automatiquement (produits de marque)
   const offRow = document.createElement('div');
   offRow.className = 'nut-food-custom-row nut-food-off-row';
-  offRow.innerHTML = `<span style="font-size:14px;line-height:1">🌍</span> Chercher « <strong>${nutEsc(q)}</strong> » sur Open Food Facts`;
-  offRow.addEventListener('click', e => { e.stopPropagation(); nutSearchOff(q, meal, offRow); });
   drop.appendChild(offRow);
 
   const cr = document.createElement('div');
   cr.className = 'nut-food-custom-row';
-  cr.innerHTML = `<span style="font-size:15px;line-height:1">+</span> Créer « <strong>${nutEsc(q)}</strong> » (aliment perso)`;
+  cr.innerHTML = `<span style="font-size:15px;line-height:1">+</span> Créer « <strong>${nutEsc(q)}</strong> » (aliment perso, 0 kcal accepté)`;
   cr.addEventListener('click', () => {
     drop.classList.remove('show');
     document.getElementById('nutCfName').value = q;
+    document.getElementById('nutCfErr').textContent = '';
     document.getElementById('nutCustomFoodModalBg').dataset.meal = meal;
     document.getElementById('nutCustomFoodModalBg').classList.add('show');
   });
   drop.appendChild(cr);
   drop.classList.add('show');
+
+  if (q.length >= 2) nutSearchOff(q, meal, offRow, inp);
+  else offRow.remove();
 }
 
-async function nutSearchOff(q, meal, rowEl) {
+async function nutSearchOff(q, meal, rowEl, inp) {
   rowEl.innerHTML = '<span class="nut-spinner"></span> Recherche sur Open Food Facts…';
   let items = [];
   try { items = await NutData.searchOpenFoodFacts(q, 10); }
   catch (e) {
     console.error(e);
-    rowEl.innerHTML = '⚠️ Open Food Facts ne répond pas — réessaie dans un instant.';
+    if (inp && inp.value.trim() !== q) return;
+    rowEl.innerHTML = '⚠️ Open Food Facts ne répond pas. <u>Réessayer</u>';
+    rowEl.onclick = ev => { ev.stopPropagation(); rowEl.onclick = null; nutSearchOff(q, meal, rowEl, inp); };
     return;
   }
+  if (inp && inp.value.trim() !== q) return; // l'utilisateur a continué à taper
   const frag = document.createDocumentFragment();
   const head = document.createElement('div');
   head.className = 'nut-food-section-head';
-  head.textContent = items.length ? `Open Food Facts · ${items.length} résultat${items.length > 1 ? 's' : ''}` : 'Open Food Facts : aucun résultat';
+  head.textContent = items.length ? `Open Food Facts · ${items.length} produit${items.length > 1 ? 's' : ''} (pour 100 g)` : 'Open Food Facts : aucun résultat';
   frag.appendChild(head);
   items.forEach(item => {
-    const opt = document.createElement('div');
-    opt.className = 'nut-food-opt';
-    opt.innerHTML = nutFoodOptHtml(item, 'off');
-    opt.addEventListener('click', async e => {
-      e.stopPropagation();
-      opt.style.opacity = '0.5';
-      try {
-        const food = await NutData.importOffFood(item);
-        nutSelectFood(food, meal);
-      } catch (err) { console.error(err); nutToast('Import impossible.'); opt.style.opacity = ''; }
-    });
-    frag.appendChild(opt);
+    const tmp = document.createElement('div');
+    tmp.appendChild(nutMakeOpt(item, meal, 'off'));
+    frag.appendChild(tmp.firstChild);
   });
   rowEl.replaceWith(frag);
 }
@@ -1164,7 +1261,8 @@ async function nutToggleFav(food) {
 async function nutLoadFoodShortcuts() {
   const [favs, recents] = await Promise.all([
     NutData.loadFavoriteFoods().catch(e => { console.warn(e); return []; }),
-    NutData.loadRecentFoods(10).catch(e => { console.warn(e); return []; }),
+    NutData.getTopUsedFoods(12).catch(e => { console.warn(e); return []; })
+      .then(top => top.length ? top : NutData.loadRecentFoods(10).catch(() => [])),
   ]);
   _nutFavs = favs; _nutFavIds = new Set(favs.map(f => f.id));
   _nutRecents = recents;
@@ -1188,7 +1286,7 @@ function nutRenderShortcuts() {
   const recOnly = _nutRecents.filter(r => !_nutFavIds.has(r.id));
   recEl.innerHTML = recOnly.length
     ? recOnly.map(nutChipHtml).join('')
-    : '<span class="nut-favs-empty">' + (_nutRecents.length ? 'Tous tes récents sont en favoris.' : 'Tes derniers aliments apparaîtront ici.') + '</span>';
+    : '<span class="nut-favs-empty">' + (_nutRecents.length ? 'Tous tes aliments fréquents sont en favoris.' : 'Tes aliments les plus utilisés apparaîtront ici.') + '</span>';
   const all = [..._nutFavs, ..._nutRecents];
   [favEl, recEl].forEach(el => el.querySelectorAll('.nut-fav-chip').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1244,9 +1342,25 @@ document.getElementById('nutQaAdd').addEventListener('click', async () => {
 });
 
 // ── Weekly summary ──
+let _nutWeeklyReq = 0;
 async function nutLoadWeekly() {
+  const req = ++_nutWeeklyReq;
   const weekStart = TZ.mondayOf(_nutDate);
-  const days = await NutData.loadWeeklyTotals(weekStart);
+  const recapEl = document.getElementById('nutWeeklyRecap');
+  // Récap complet (poids début/fin, moyennes, habitudes par jour, projection 90 kg)
+  NutData.loadWeekRecap(weekStart).then(r => {
+    if (req !== _nutWeeklyReq || !recapEl) return;
+    recapEl.innerHTML = wkHtml(r, _nutProfileState === 'ready' ? _nutProfile : null);
+  }).catch(e => {
+    console.error('weekly recap', e);
+    if (req !== _nutWeeklyReq || !recapEl) return;
+    recapEl.innerHTML = '<div class="nut-state error"><span>Résumé de la semaine non chargé.</span><button type="button">Réessayer</button></div>';
+    recapEl.querySelector('button').addEventListener('click', () => nutLoadWeekly());
+  });
+  let days;
+  try { days = await NutData.loadWeeklyTotals(weekStart); }
+  catch (e) { console.error('weekly totals', e); return; }
+  if (req !== _nutWeeklyReq) return;
   const target = _nutTargets.calories || 0;
   const todayStr = nutTodayStr();
 
@@ -1321,18 +1435,43 @@ function nutOpenProfileModal(required = false) {
   document.getElementById('nutProfWtHist').innerHTML = nutWeightHistHtml(_nutWeighIns, false);
   nutSegActive('nutProfSex', _nutProfSexVal);
   nutSegActive('nutProfGoal', _nutProfGoalVal);
+  document.getElementById('nutProfErr').textContent = '';
+  nutProfLivePreview();
   document.getElementById('nutProfileModalBg').classList.add('show');
 }
+
+function nutProfFormFields() {
+  return {
+    weight_kg: nutParseKg(document.getElementById('nutProfWeight').value),
+    height_cm: parseFloat(document.getElementById('nutProfHeight').value) || null,
+    age: parseInt(document.getElementById('nutProfAge').value, 10) || null,
+    sex: _nutProfSexVal,
+    activity_level: document.getElementById('nutProfActivity').value,
+    goal: _nutProfGoalVal,
+  };
+}
+function nutProfLivePreview() {
+  const out = document.getElementById('nutProfLive');
+  if (!out) return;
+  const f = nutProfFormFields();
+  if (!f.weight_kg || !f.height_cm || !f.age) { out.innerHTML = 'Renseigne poids, taille et âge pour voir ta cible.'; return; }
+  const t = nutPreviewTarget(f);
+  out.innerHTML = t != null ? `Cible calculée : <b>${nutInt(t)} kcal</b> · protéines ${NutData.PROTEIN_FIXED_G} g` : '';
+}
+['nutProfWeight','nutProfHeight','nutProfAge','nutProfActivity'].forEach(id => {
+  document.getElementById(id).addEventListener('input', nutProfLivePreview);
+  document.getElementById(id).addEventListener('change', nutProfLivePreview);
+});
 
 function nutSegActive(id, val) {
   document.getElementById(id).querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === val));
 }
 
 document.getElementById('nutProfSex').querySelectorAll('button').forEach(b => {
-  b.addEventListener('click', () => { _nutProfSexVal = b.dataset.v; nutSegActive('nutProfSex', _nutProfSexVal); });
+  b.addEventListener('click', () => { _nutProfSexVal = b.dataset.v; nutSegActive('nutProfSex', _nutProfSexVal); nutProfLivePreview(); });
 });
 document.getElementById('nutProfGoal').querySelectorAll('button').forEach(b => {
-  b.addEventListener('click', () => { _nutProfGoalVal = b.dataset.v; nutSegActive('nutProfGoal', _nutProfGoalVal); });
+  b.addEventListener('click', () => { _nutProfGoalVal = b.dataset.v; nutSegActive('nutProfGoal', _nutProfGoalVal); nutProfLivePreview(); });
 });
 
 document.getElementById('nutProfileBtn').addEventListener('click', () => nutOpenProfileModal(false));
@@ -1344,7 +1483,12 @@ document.getElementById('nutProfSave').addEventListener('click', async () => {
   const w = parseFloat(String(document.getElementById('nutProfWeight').value).replace(',', '.'));
   const h = parseFloat(document.getElementById('nutProfHeight').value);
   const a = parseInt(document.getElementById('nutProfAge').value, 10);
-  if (!w || !h || !a) { alert('Poids, taille et âge sont requis.'); return; }
+  const errEl = document.getElementById('nutProfErr');
+  errEl.textContent = '';
+  if (!w || !h || !a) { errEl.textContent = 'Poids, taille et âge sont requis.'; return; }
+  if (w < 30 || w > 300) { errEl.textContent = 'Poids invalide (30–300 kg).'; return; }
+  if (h < 100 || h > 250) { errEl.textContent = 'Taille invalide (100–250 cm).'; return; }
+  if (a < 13 || a > 100) { errEl.textContent = 'Âge invalide (13–100 ans).'; return; }
   const btn = document.getElementById('nutProfSave');
   btn.disabled = true; btn.textContent = 'Enregistrement…';
   try {
@@ -1368,8 +1512,10 @@ document.getElementById('nutProfSave').addEventListener('click', async () => {
     }
     document.getElementById('nutProfileModalBg').classList.remove('show');
     nutRecomputeTargets(); nutRenderWeight(); nutLoadWeekly();
+    window.haptic && window.haptic('success');
+    nutToast('Profil enregistré · cible : ' + nutInt(_nutTargets.calories) + ' kcal' + (weightChanged ? ' · pesée ajoutée à l’historique' : ''));
   } catch (e) {
-    console.error(e); alert('Enregistrement impossible : ' + (e.message || e));
+    console.error(e); document.getElementById('nutProfErr').textContent = 'Enregistrement impossible : ' + (e.message || e) + ' — réessaie.';
   } finally {
     btn.textContent = 'Enregistrer';
     btn.disabled = _nutProfileState !== 'ready';
@@ -1381,23 +1527,35 @@ document.getElementById('nutCfCancel').addEventListener('click', () => {
   document.getElementById('nutCustomFoodModalBg').classList.remove('show');
 });
 document.getElementById('nutCfSave').addEventListener('click', async () => {
+  const errEl = document.getElementById('nutCfErr');
+  errEl.textContent = '';
   const name = document.getElementById('nutCfName').value.trim();
   const rawKcal = document.getElementById('nutCfKcal').value.trim();
   const kcal = rawKcal === '' ? 0 : parseFloat(rawKcal.replace(',', '.'));
-  if (!name) { alert('Le nom est requis.'); return; }
-  if (!Number.isFinite(kcal) || kcal < 0) { alert('Calories invalides (0 ou plus).'); return; }
-  const food = await NutData.addCustomFood({
-    name,
-    calories_per_100g: kcal,
-    protein_g:  parseFloat(document.getElementById('nutCfProtein').value) || 0,
-    carbs_g:    parseFloat(document.getElementById('nutCfCarbs').value)   || 0,
-    fat_g:      parseFloat(document.getElementById('nutCfFat').value)     || 0,
-    default_portion_g: parseFloat(document.getElementById('nutCfPortion').value) || 100,
-  });
+  if (!name) { errEl.textContent = 'Le nom est requis.'; document.getElementById('nutCfName').focus(); return; }
+  if (!Number.isFinite(kcal) || kcal < 0) { errEl.textContent = 'Calories invalides : 0 ou plus (0 kcal accepté, ex. Coca Zéro).'; return; }
+  const n = id => { const v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return Number.isFinite(v) && v >= 0 ? v : 0; };
+  const btn = document.getElementById('nutCfSave');
+  btn.disabled = true;
+  let food;
+  try {
+    food = await NutData.addCustomFood({
+      name,
+      calories_per_100g: kcal,
+      protein_g: n('nutCfProtein'),
+      carbs_g:   n('nutCfCarbs'),
+      fat_g:     n('nutCfFat'),
+      default_portion_g: n('nutCfPortion') || 100,
+    });
+  } catch (e) {
+    console.error(e); errEl.textContent = 'Création impossible : ' + (e.message || e); btn.disabled = false; return;
+  }
+  btn.disabled = false;
   const meal = document.getElementById('nutCustomFoodModalBg').dataset.meal || _nutPickerMeal || 'snacks';
   document.getElementById('nutCustomFoodModalBg').classList.remove('show');
   ['nutCfName','nutCfKcal','nutCfProtein','nutCfCarbs','nutCfFat'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('nutCfPortion').value = '100';
+  nutToast('Aliment « ' + food.name + ' » créé (' + kcal + ' kcal / 100 g)');
   const picker = document.getElementById('nutPicker_' + meal);
   if (picker) { picker.classList.add('show'); nutSelectFood(food, meal); _nutPickerMeal = meal; }
 });
