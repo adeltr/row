@@ -194,7 +194,7 @@ initUserMenu();
     const wField = $('weightField');
     const oneRmLbl = $('oneRmLabel');
     const grid = $('logGrid');
-    $('weightLabel').textContent = 'Weight (' + unit() + ')';
+    $('weightLabel').textContent = 'Poids (' + unit() + ')';
     if (ex && ex.bw) {
       banner.classList.add('show');
       wField.style.display = 'none';
@@ -225,7 +225,7 @@ initUserMenu();
   function renderRx() {
     const wrap = $('rxWrap');
     const ex = getCurrentEx();
-    if (!ex) { wrap.innerHTML = '<div class="po-rx-empty">Pick a gym and day above.</div>'; return; }
+    if (!ex) { wrap.innerHTML = '<div class="po-rx-empty">Choisis une salle et un jour ci-dessus.</div>'; return; }
     const logs = getLogs();
     const rx = getRx(ex, logs);
     if (!rx) {
@@ -236,7 +236,7 @@ initUserMenu();
       const reason = ex.bw
         ? 'Aim for ' + ex.repMin + '-' + ex.repMax + ' clean reps. Once you hit ' + ex.repMax + '+, push for more.'
         : 'Hit ' + ex.repMin + '-' + ex.repMax + ' reps. Once logged, the coach will start prescribing.';
-      wrap.innerHTML = '<div class="po-rx-card"><div class="po-rx-label">' + escape(ex.name) + ' · starting point</div><div class="po-rx-headline">' + head + '</div><span class="po-rx-tag hold">Start here</span><p class="po-rx-reason">' + reason + '</p></div>';
+      wrap.innerHTML = '<div class="po-rx-card"><div class="po-rx-label">' + escape(ex.name) + ' · starting point</div><div class="po-rx-headline">' + head + '</div><span class="po-rx-tag hold">Commence ici</span><p class="po-rx-reason">' + reason + '</p></div>';
       return;
     }
     const head = rx.bw
@@ -313,12 +313,12 @@ initUserMenu();
       return '<div class="po-hist-row">'
         + '<div class="po-hist-date">' + dStr + '</div>'
         + '<div class="po-hist-set">' + setStr + '</div>'
-        + '<button class="po-hist-del" data-idx="' + realIdx + '" aria-label="Delete">×</button>'
+        + '<button class="po-hist-del" data-idx="' + realIdx + '" aria-label="Supprimer">×</button>'
         + '</div>';
     }).join('');
     wrap.querySelectorAll('.po-hist-del').forEach(b => {
       b.addEventListener('click', () => {
-        if (!confirm('Delete this log?')) return;
+        if (!confirm('Supprimer cette entrée ?')) return;
         const realIdx = parseInt(b.dataset.idx, 10);
         const arr = state.logs[state.currentEx] || [];
         const origIdx = arr.length - 1 - realIdx;
@@ -525,7 +525,7 @@ initUserMenu();
     $('poTwPastCount').textContent = past.length;
     const body = $('poTwPastBody');
     if (!past.length) {
-      body.innerHTML = '<div class="po-tw-past-empty">No past workouts yet.</div>';
+      body.innerHTML = '<div class="po-tw-past-empty">Aucune séance passée.</div>';
       return;
     }
     const u = state.units;
@@ -618,7 +618,7 @@ initUserMenu();
     const reps = parseInt($('repsRow').dataset.value, 10) || 0;
     if (reps <= 0) { alert('Pick a rep count.'); return; }
     const w = ex.bw ? 0 : (parseFloat($('weightInput').value) || 0);
-    if (!ex.bw && w <= 0) { alert('Enter a weight.'); return; }
+    if (!ex.bw && w <= 0) { alert('Entre un poids.'); return; }
     const dateStr = TZ.todayStr();
     const arr = state.logs[ex.id] || [];
     // Le jour est celui de Montréal, jamais l'heure UTC : après 19 h l'UTC est déjà
@@ -667,7 +667,7 @@ initUserMenu();
   }
   function openExModal(mode, ex) {
     editingExId = mode === 'edit' ? ex.id : null;
-    $('exModalTitle').textContent = mode === 'edit' ? 'Edit exercise' : 'Add exercise';
+    $('exModalTitle').textContent = mode === 'edit' ? 'Modifier l’exercice' : 'Ajouter un exercice';
     $('exDelete').style.display = mode === 'edit' ? 'block' : 'none';
     if (mode === 'edit') {
       $('exName').value = ex.name;
@@ -707,9 +707,9 @@ initUserMenu();
   $('exModalCancel').addEventListener('click', () => $('exModalBg').classList.remove('show'));
   $('exModalSave').addEventListener('click', () => {
     const name = $('exName').value.trim();
-    if (!name) { alert('Name is required.'); return; }
-    if (!modalGym) { alert('Pick a gym.'); return; }
-    if (!modalDay) { alert('Pick a day.'); return; }
+    if (!name) { alert('Le nom est obligatoire.'); return; }
+    if (!modalGym) { alert('Choisis une salle.'); return; }
+    if (!modalDay) { alert('Choisis un jour.'); return; }
     const isBw = $('exBw').checked;
     const repMin = parseInt($('exRepMin').value, 10) || 6;
     const repMax = parseInt($('exRepMax').value, 10) || 8;
@@ -745,7 +745,7 @@ initUserMenu();
   });
   $('exDelete').addEventListener('click', () => {
     if (!editingExId) return;
-    if (!confirm('Delete this exercise and all its logs?')) return;
+    if (!confirm('Supprimer cet exercice et toutes ses séries ?')) return;
     const idToDelete = editingExId;
     state.exercises = state.exercises.filter(e => e.id !== idToDelete);
     delete state.logs[idToDelete];
@@ -759,7 +759,7 @@ initUserMenu();
   // ============================================================
   // ROTATION EDITOR (tap the day pill)
   // Edit the split cycle in place: rename, reorder, add, delete.
-  // "Today is →" jumps the cycle anchor to any entry, so you can change
+  // "Aujourd’hui →" jumps the cycle anchor to any entry, so you can change
   // both the order AND which day in that order is "today".
   // ============================================================
   let rotDraft = null;          // working copy while modal is open
@@ -780,13 +780,13 @@ initUserMenu();
       const isToday = (i === rotDraftTodayIdx);
       return '<div class="rot-row ' + (isToday ? 'is-today' : '') + '" data-i="' + i + '">'
         + '<span class="rot-row-num">' + (i + 1) + '</span>'
-        + '<input type="text" value="' + escape(name) + '" placeholder="e.g. Arms" maxlength="30">'
+        + '<input type="text" value="' + escape(name) + '" placeholder="ex. Bras" maxlength="30">'
         + (isToday
             ? '<span class="rot-today-tag">Aujourd’hui</span>'
-            : '<button type="button" class="rot-today-btn" data-action="today">Today is →</button>')
+            : '<button type="button" class="rot-today-btn" data-action="today">Aujourd’hui →</button>')
         + '<button type="button" class="rot-mini" data-action="up"   aria-label="Move up">↑</button>'
         + '<button type="button" class="rot-mini" data-action="down" aria-label="Move down">↓</button>'
-        + '<button type="button" class="rot-mini rot-mini-del" data-action="del" aria-label="Delete">×</button>'
+        + '<button type="button" class="rot-mini rot-mini-del" data-action="del" aria-label="Supprimer">×</button>'
         + '</div>';
     }).join('');
     list.querySelectorAll('.rot-row').forEach(row => {
@@ -811,7 +811,7 @@ initUserMenu();
         renderRotList();
       });
       if (delBtn) delBtn.addEventListener('click', () => {
-        if (rotDraft.length <= 1) { alert('Need at least one day in the cycle.'); return; }
+        if (rotDraft.length <= 1) { alert('Il faut au moins un jour dans le cycle.'); return; }
         rotDraft.splice(i, 1);
         if (rotDraftTodayIdx >= rotDraft.length) rotDraftTodayIdx = rotDraft.length - 1;
         else if (i < rotDraftTodayIdx) rotDraftTodayIdx--;
@@ -825,7 +825,7 @@ initUserMenu();
   }
 
   $('rotAddBtn').addEventListener('click', () => {
-    rotDraft.push('New day');
+    rotDraft.push('Nouveau jour');
     renderRotList();
     // Focus the newly added input
     setTimeout(() => {
@@ -841,7 +841,7 @@ initUserMenu();
   $('rotSave').addEventListener('click', () => {
     // Trim + drop empty entries
     const cleaned = rotDraft.map(s => (s || '').trim()).filter(Boolean);
-    if (!cleaned.length) { alert('Need at least one day in the cycle.'); return; }
+    if (!cleaned.length) { alert('Il faut au moins un jour dans le cycle.'); return; }
     let newTodayIdx = rotDraftTodayIdx;
     if (newTodayIdx >= cleaned.length) newTodayIdx = 0;
     state.splitRotation = cleaned;
@@ -864,14 +864,14 @@ initUserMenu();
     });
     $('setGyms').innerHTML = state.gyms.map((g, i) =>
       '<div class="po-set-row" data-i="' + i + '">'
-      + '<input type="text" value="' + escape(g.name) + '" data-field="name" placeholder="Gym name">'
-      + '<button class="po-mini-btn" data-action="del" aria-label="Delete">×</button>'
+      + '<input type="text" value="' + escape(g.name) + '" data-field="name" placeholder="Nom de la salle">'
+      + '<button class="po-mini-btn" data-action="del" aria-label="Supprimer">×</button>'
       + '</div>'
     ).join('');
     $('setDays').innerHTML = state.days.map((d, i) =>
       '<div class="po-set-row" data-i="' + i + '">'
-      + '<input type="text" value="' + escape(d.name) + '" data-field="name" placeholder="Day name">'
-      + '<button class="po-mini-btn" data-action="del" aria-label="Delete">×</button>'
+      + '<input type="text" value="' + escape(d.name) + '" data-field="name" placeholder="Nom du jour">'
+      + '<button class="po-mini-btn" data-action="del" aria-label="Supprimer">×</button>'
       + '</div>'
     ).join('');
     $('setGyms').querySelectorAll('.po-set-row').forEach(row => {
@@ -881,8 +881,8 @@ initUserMenu();
         saveState();
       });
       row.querySelector('[data-action="del"]').addEventListener('click', () => {
-        if (state.gyms.length <= 1) { alert('You need at least one gym.'); return; }
-        if (!confirm('Remove "' + state.gyms[i].name + '"? Exercises tagged to this gym will become invisible until you reassign them.')) return;
+        if (state.gyms.length <= 1) { alert('Il faut au moins une salle.'); return; }
+        if (!confirm('Retirer « ' + state.gyms[i].name + ' » ? Ses exercices seront masqués jusqu’à ce que tu les ranges ailleurs.')) return;
         state.gyms.splice(i, 1);
         if (!state.gyms.find(g => g.id === state.filterGym)) state.filterGym = state.gyms[0].id;
         saveState(); renderSettings(); renderAll();
@@ -895,8 +895,8 @@ initUserMenu();
         saveState();
       });
       row.querySelector('[data-action="del"]').addEventListener('click', () => {
-        if (state.days.length <= 1) { alert('You need at least one day.'); return; }
-        if (!confirm('Remove "' + state.days[i].name + '"?')) return;
+        if (state.days.length <= 1) { alert('Il faut au moins un jour.'); return; }
+        if (!confirm('Retirer « ' + state.days[i].name + ' » ?')) return;
         state.days.splice(i, 1);
         if (!state.days.find(d => d.id === state.filterDay)) state.filterDay = state.days[0].id;
         saveState(); renderSettings(); renderAll();
@@ -938,14 +938,14 @@ initUserMenu();
     });
   });
   $('setAddGym').addEventListener('click', () => {
-    const name = (prompt('New gym name:') || '').trim();
+    const name = (prompt('Nom de la nouvelle salle :') || '').trim();
     if (!name) return;
     const id = 'g_' + Date.now();
     state.gyms.push({ id, name });
     saveState(); renderSettings(); renderAll();
   });
   $('setAddDay').addEventListener('click', () => {
-    const name = (prompt('New day name:') || '').trim();
+    const name = (prompt('Nom du nouveau jour :') || '').trim();
     if (!name) return;
     const id = 'd_' + Date.now();
     state.days.push({ id, name });
@@ -967,15 +967,15 @@ initUserMenu();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!confirm('Replace ALL current data with the imported file? This cannot be undone.')) return;
+        if (!confirm('Remplacer toutes les données par ce fichier ? C’est définitif.')) return;
         state = normalize(parsed);
         saveState(); renderSettings(); renderAll();
-      } catch (err) { alert('Import failed: ' + err.message); }
+      } catch (err) { alert('Import impossible : ' + err.message); }
     };
     reader.readAsText(file);
   });
   $('setReset').addEventListener('click', () => {
-    if (!confirm('Delete EVERYTHING (logs, exercises, weight, settings)? This cannot be undone.')) return;
+    if (!confirm('Tout supprimer (séries, exercices, poids, réglages) ? C’est définitif.')) return;
     localStorage.removeItem(LS_CONFIG_KEY);
     state = normalize({});
     GymData.saveGymProfile({ units: state.units }).catch(console.error);
@@ -1431,7 +1431,7 @@ initUserMenu();
       });
     }
     if (!photos.length) $('wtProgressCount').textContent = '0 photos';
-    else if (photos.length === 1) $('wtProgressCount').textContent = '1 photo · latest ' + photoFmtDate(photos[0].dateKey);
+    else if (photos.length === 1) $('wtProgressCount').textContent = '1 photo · ' + photoFmtDate(photos[0].dateKey);
     else $('wtProgressCount').textContent = photos.length + ' photos · latest ' + photoFmtDate(photos[0].dateKey);
   }
   async function photosAdd(dataUrl) {
@@ -1454,7 +1454,7 @@ initUserMenu();
       photos.unshift(entry);
       photosRender();
     } catch (e) {
-      alert('Photo upload failed: ' + (e.message || e));
+      alert('Envoi de la photo impossible : ' + (e.message || e));
     }
   }
   async function fileToPhoto(file) {
@@ -1472,7 +1472,7 @@ initUserMenu();
       photos.unshift(entry);
       photosRender();
     } catch (e) {
-      alert('Photo upload failed: ' + (e.message || e));
+      alert('Envoi de la photo impossible : ' + (e.message || e));
     }
   }
 
@@ -1502,7 +1502,7 @@ initUserMenu();
         $('wtCamVideo').srcObject = camStream;
       } catch (e2) {
         closeCam();
-        alert('Camera unavailable. Use "From Library" instead.');
+        alert('Appareil photo indisponible. Choisis une photo existante.');
         throw e2;
       }
     }
@@ -1641,7 +1641,7 @@ initUserMenu();
     if (!activePhotoId) return;
     if (!pvDeleteConfirm) {
       pvDeleteConfirm = true;
-      deleteBtn.textContent = 'Confirm delete?';
+      deleteBtn.textContent = 'Confirmer la suppression ?';
       deleteBtn.classList.add('is-confirm');
       setTimeout(() => {
         pvDeleteConfirm = false;
@@ -1664,7 +1664,7 @@ initUserMenu();
   $('wtViewerCompare').addEventListener('click', () => {
     if (!activePhotoId) return;
     const otherId = defaultCompareFor(activePhotoId);
-    if (!otherId) { alert('Need at least one other photo to compare.'); return; }
+    if (!otherId) { alert('Il faut une autre photo pour comparer.'); return; }
     openCompare(activePhotoId, otherId);
   });
   $('wtCompareBack').addEventListener('click', () => {
@@ -1845,12 +1845,12 @@ initUserMenu();
         startBtn.onclick = () => openWorkoutPlayer(active.program.id, active.todaySession.id, active.todaySession.name, active.todaySession.exercises || []);
       } else if (active.todaySchedule && active.todaySchedule.rest_label) {
         document.getElementById('gymBannerSession').textContent = 'Aujourd’hui · ' + active.todaySchedule.rest_label;
-        startBtn.textContent = 'Rest Day';
+        startBtn.textContent = 'Repos';
         startBtn.disabled = true;
         startBtn.style.opacity = '0.5';
         startBtn.onclick = null;
       } else {
-        document.getElementById('gymBannerSession').textContent = 'No session scheduled today';
+        document.getElementById('gymBannerSession').textContent = 'Pas de séance prévue aujourd’hui';
         startBtn.textContent = 'Browse Programs';
         startBtn.disabled = false;
         startBtn.onclick = () => switchStrengthTab('programs');
@@ -1951,7 +1951,7 @@ initUserMenu();
 
   async function loadProgGrid() {
     const grid = document.getElementById('progGrid');
-    grid.innerHTML = '<div class="prog-loading">Loading...</div>';
+    grid.innerHTML = '<div class="prog-loading">Chargement…</div>';
     try {
       const { loadPublicPrograms } = await getProgMod();
       let programs = await loadPublicPrograms({
@@ -1961,13 +1961,13 @@ initUserMenu();
       });
       const q = (document.getElementById('progSearch').value || '').trim().toLowerCase();
       if (q) programs = programs.filter(p => (p.name||'').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q));
-      if (!programs.length) { grid.innerHTML = '<div class="prog-empty">No programs found.</div>'; return; }
+      if (!programs.length) { grid.innerHTML = '<div class="prog-empty">Aucun programme trouvé.</div>'; return; }
       grid.innerHTML = programs.map(renderProgCard).join('');
       grid.querySelectorAll('.prog-card').forEach(card => {
         card.addEventListener('click', () => { _progState._fromMine = false; showProgDetail(card.dataset.id); });
       });
     } catch(e) {
-      grid.innerHTML = '<div class="prog-empty">Failed to load programs.</div>';
+      grid.innerHTML = '<div class="prog-empty">Les programmes n’ont pas pu être chargés.</div>';
       console.error(e);
     }
   }
@@ -2000,7 +2000,7 @@ initUserMenu();
     _progState.selectedId = programId;
     showProgView('detail');
     const content = document.getElementById('progDetailContent');
-    content.innerHTML = '<div class="prog-loading">Loading...</div>';
+    content.innerHTML = '<div class="prog-loading">Chargement…</div>';
     try {
       const { loadProgramFull, loadRatings } = await getProgMod();
       const [{ program: p, sessions, schedule }, ratings] = await Promise.all([
@@ -2025,7 +2025,7 @@ initUserMenu();
         });
       });
     } catch(e) {
-      content.innerHTML = '<div class="prog-empty">Failed to load.</div>';
+      content.innerHTML = '<div class="prog-empty">Chargement impossible.</div>';
       console.error(e);
     }
   }
@@ -2040,7 +2040,7 @@ initUserMenu();
         const sess = sessions.find(x => x.id === s.session_id);
         label = sess ? sess.name.replace(/^SÉANCE\s*\d+\s*[:\-–]?\s*/i,'').split(' ').slice(0,2).join(' ') || sess.name.substring(0,8) : '?';
         cls = 'active'; tip = sess ? sess.name : '';
-      } else if (s && s.rest_label) { label = 'REST'; cls = 'rest'; tip = s.rest_label; }
+      } else if (s && s.rest_label) { label = 'Repos'; cls = 'rest'; tip = s.rest_label; }
       return `<div class="prog-sched-day" title="${escHtml(tip)}"><div class="prog-sched-d">${d}</div><div class="prog-sched-s ${cls}">${escHtml(label.substring(0,9))}</div></div>`;
     }).join('');
 
@@ -2055,17 +2055,17 @@ initUserMenu();
           </div>
         </div>`).join('');
       return `<div class="prog-sess-item">
-        <div class="prog-sess-hd"><button class="prog-sess-toggle">▸</button><span class="prog-sess-name">${escHtml(s.name)}</span><span class="prog-sess-ct">${(s.exercises||[]).length} ex</span><button class="prog-sess-start" data-sess-id="${s.id}">▶ Start</button></div>
-        <div class="prog-sess-body" hidden>${exHTML||'<div class="prog-empty" style="padding:10px">No exercises.</div>'}</div>
+        <div class="prog-sess-hd"><button class="prog-sess-toggle">▸</button><span class="prog-sess-name">${escHtml(s.name)}</span><span class="prog-sess-ct">${(s.exercises||[]).length} ex</span><button class="prog-sess-start" data-sess-id="${s.id}">▶ Commencer</button></div>
+        <div class="prog-sess-body" hidden>${exHTML||'<div class="prog-empty" style="padding:10px">Aucun exercice.</div>'}</div>
       </div>`;
     }).join('');
 
     const ratingHTML = ratings.length
       ? ratings.slice(0,5).map(r=>`<div class="prog-rating-row"><span class="prog-rating-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><span class="prog-rating-comment">${escHtml(r.comment||'')}</span></div>`).join('')
-      : '<div class="prog-empty">No ratings yet.</div>';
+      : '<div class="prog-empty">Aucune note.</div>';
 
     const copyBtn = `<button class="prog-action-btn prog-detail-copy">Copy</button>`;
-    const activeBtn = `<button class="prog-action-btn prog-detail-setactive">▶ Set Active</button>`;
+    const activeBtn = `<button class="prog-action-btn prog-detail-setactive">▶ Activer</button>`;
     const editBtn = p.is_official ? '' : `<button class="prog-action-btn prog-detail-edit">Modifier</button>`;
 
     return `<div class="prog-detail-head">
@@ -2083,7 +2083,7 @@ initUserMenu();
     <div class="prog-section-label">Semaine type</div>
     <div class="prog-sched-mini">${schedMini}</div>
     <div class="prog-section-label">SESSIONS (${sessions.length})</div>
-    <div class="prog-sess-list">${sessHTML||'<div class="prog-empty">No sessions.</div>'}</div>
+    <div class="prog-sess-list">${sessHTML||'<div class="prog-empty">Aucune séance.</div>'}</div>
     <div class="prog-section-label">Avis</div>
     <div class="prog-ratings-wrap">${ratingHTML}</div>`;
   }
@@ -2095,7 +2095,7 @@ initUserMenu();
       await copyProgramToMine(programId);
       btn.textContent = '✓ Copied!';
       setTimeout(() => { btn.disabled = false; btn.textContent = 'Copy'; }, 2000);
-    } catch(e) { btn.disabled = false; btn.textContent = 'Copy'; alert('Copy failed: ' + e.message); }
+    } catch(e) { btn.disabled = false; btn.textContent = 'Copy'; alert('Copie impossible : ' + e.message); }
   }
 
   async function setProgActive(programId, btn) {
@@ -2103,19 +2103,19 @@ initUserMenu();
     try {
       const { setActiveProgram } = await getProgMod();
       await setActiveProgram(programId);
-      btn.textContent = '✓ Active!';
+      btn.textContent = '✓ Actif';
       loadActiveBanner();
-      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Set Active'; }, 2000);
-    } catch(e) { btn.disabled = false; btn.textContent = '▶ Set Active'; alert('Failed: ' + e.message); }
+      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Activer'; }, 2000);
+    } catch(e) { btn.disabled = false; btn.textContent = '▶ Activer'; alert('Échec : ' + e.message); }
   }
 
   async function loadMineList() {
     const list = document.getElementById('progMineList');
-    list.innerHTML = '<div class="prog-loading">Loading...</div>';
+    list.innerHTML = '<div class="prog-loading">Chargement…</div>';
     try {
       const { loadMyPrograms } = await getProgMod();
       const programs = await loadMyPrograms();
-      if (!programs.length) { list.innerHTML = '<div class="prog-empty">No programs yet. Create one!</div>'; return; }
+      if (!programs.length) { list.innerHTML = '<div class="prog-empty">Aucun programme. Crée le premier.</div>'; return; }
       list.innerHTML = programs.map(p => `
         <div class="prog-mine-row">
           <div class="prog-mine-info">
@@ -2124,9 +2124,9 @@ initUserMenu();
           </div>
           <div class="prog-mine-actions">
             <button class="prog-mine-btn" data-action="view" data-id="${p.id}" title="View">👁</button>
-            <button class="prog-mine-btn" data-action="setactive" data-id="${p.id}" title="Set active">▶</button>
-            <button class="prog-mine-btn" data-action="edit" data-id="${p.id}" title="Edit">✏️</button>
-            <button class="prog-mine-btn danger" data-action="delete" data-id="${p.id}" title="Delete">🗑️</button>
+            <button class="prog-mine-btn" data-action="setactive" data-id="${p.id}" title="Activer">▶</button>
+            <button class="prog-mine-btn" data-action="edit" data-id="${p.id}" title="Modifier">✏️</button>
+            <button class="prog-mine-btn danger" data-action="delete" data-id="${p.id}" title="Supprimer">🗑️</button>
           </div>
         </div>`).join('');
       list.querySelectorAll('[data-action]').forEach(btn => {
@@ -2142,14 +2142,14 @@ initUserMenu();
             const { program } = await loadProgramFull(id);
             openEditor(program);
           } else if (btn.dataset.action === 'delete') {
-            if (!confirm('Delete this program?')) return;
+            if (!confirm('Supprimer ce programme ?')) return;
             const { deleteProgram } = await getProgMod();
             await deleteProgram(id);
             loadMineList();
           }
         });
       });
-    } catch(e) { list.innerHTML = '<div class="prog-empty">Failed to load.</div>'; console.error(e); }
+    } catch(e) { list.innerHTML = '<div class="prog-empty">Chargement impossible.</div>'; console.error(e); }
   }
 
   // ── Editor ────────────────────────────────────────────────────
@@ -2193,9 +2193,9 @@ initUserMenu();
       _progState.editingProg = saved;
       document.getElementById('peSectSessions').style.display = '';
       await refreshEditorSessions(saved.id);
-      btn.textContent = '✓ SAVED';
+      btn.textContent = '✓ Enregistré';
       setTimeout(() => { btn.disabled = false; btn.textContent = 'Enregistrer le programme'; }, 1500);
-    } catch(e) { btn.disabled = false; btn.textContent = 'Enregistrer le programme'; alert('Save failed: ' + e.message); }
+    } catch(e) { btn.disabled = false; btn.textContent = 'Enregistrer le programme'; alert('Enregistrement impossible : ' + e.message); }
   }
 
   async function refreshEditorSessions(programId) {
@@ -2210,7 +2210,7 @@ initUserMenu();
           <button class="prog-mine-btn" data-action="editsess" data-sess-id="${s.id}" data-prog-id="${programId}">Modifier</button>
           <button class="prog-mine-btn danger" data-action="delsess" data-sess-id="${s.id}">✕</button>
         </div>
-      </div>`).join('') || '<div class="prog-empty" style="margin:8px 0">No sessions yet.</div>';
+      </div>`).join('') || '<div class="prog-empty" style="margin:8px 0">Aucune séance.</div>';
     list.querySelectorAll('[data-action]').forEach(btn => {
       btn.addEventListener('click', async () => {
         if (btn.dataset.action === 'editsess') {
@@ -2219,7 +2219,7 @@ initUserMenu();
           const sess = ss.find(s => s.id === btn.dataset.sessId);
           openSessEditor(btn.dataset.sessId, programId, sess);
         } else if (btn.dataset.action === 'delsess') {
-          if (!confirm('Delete session?')) return;
+          if (!confirm('Supprimer cette séance ?')) return;
           const { deleteSession } = await getProgMod();
           await deleteSession(btn.dataset.sessId);
           refreshEditorSessions(programId);
@@ -2240,9 +2240,9 @@ initUserMenu();
       return `<div class="pe-sched-row">
         <span class="pe-sched-day">${d}</span>
         <select class="pe-sched-sel" data-day="${i}" data-prog="${programId}">
-          <option value="">— REST —</option>${opts}
+          <option value="">— Repos —</option>${opts}
         </select>
-        <input class="pe-sched-label" type="text" placeholder="Rest note" value="${escHtml(restLabel)}" data-day="${i}" data-prog="${programId}"${selId?' style="display:none"':''}>
+        <input class="pe-sched-label" type="text" placeholder="Note de repos" value="${escHtml(restLabel)}" data-day="${i}" data-prog="${programId}"${selId?' style="display:none"':''}>
       </div>`;
     }).join('');
     sched.querySelectorAll('.pe-sched-sel').forEach(sel => {
@@ -2280,7 +2280,7 @@ initUserMenu();
     document.getElementById('pse-ex-rest').value = '90';
     document.getElementById('pse-ex-tech').value = '';
     if (sessId) { renderSessExList(sessId, s.exercises || []); }
-    else { document.getElementById('pseExList').innerHTML = '<div class="prog-empty">Save session first to add exercises.</div>'; }
+    else { document.getElementById('pseExList').innerHTML = '<div class="prog-empty">Enregistre d’abord la séance pour ajouter des exercices.</div>'; }
   }
 
   function closeSessEditor() {
@@ -2306,15 +2306,15 @@ initUserMenu();
       let saved;
       if (ov.dataset.sessId) { saved = await updateSession(ov.dataset.sessId, fields); }
       else { saved = await addSession(ov.dataset.progId, fields); ov.dataset.sessId = saved.id; }
-      document.getElementById('pseExList').innerHTML = '<div class="prog-empty">No exercises yet.</div>';
-      btn.textContent = '✓ SAVED';
-      setTimeout(() => { btn.disabled = false; btn.textContent = 'SAVE SESSION'; }, 1500);
-    } catch(e) { btn.disabled = false; btn.textContent = 'SAVE SESSION'; alert('Save failed: ' + e.message); }
+      document.getElementById('pseExList').innerHTML = '<div class="prog-empty">Aucun exercice.</div>';
+      btn.textContent = '✓ Enregistré';
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Enregistrer la séance'; }, 1500);
+    } catch(e) { btn.disabled = false; btn.textContent = 'Enregistrer la séance'; alert('Enregistrement impossible : ' + e.message); }
   }
 
   function renderSessExList(sessId, exercises) {
     const list = document.getElementById('pseExList');
-    if (!exercises.length) { list.innerHTML = '<div class="prog-empty">No exercises yet.</div>'; return; }
+    if (!exercises.length) { list.innerHTML = '<div class="prog-empty">Aucun exercice.</div>'; return; }
     list.innerHTML = exercises.map(ex => `
       <div class="pse-ex-row">
         <div class="pse-ex-name">${escHtml(ex.name)}${ex.is_superset?'<span class="prog-ex-tag ss" style="margin-left:5px">SS</span>':''}</div>
@@ -2325,7 +2325,7 @@ initUserMenu();
       </div>`).join('');
     list.querySelectorAll('[data-action="delex"]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Delete exercise?')) return;
+        if (!confirm('Supprimer cet exercice ?')) return;
         const { deleteExercise, loadProgramFull } = await getProgMod();
         await deleteExercise(btn.dataset.exId);
         const progId = document.getElementById('progSessEditorOverlay').dataset.progId;
@@ -2339,7 +2339,7 @@ initUserMenu();
   async function addExerciseFromForm() {
     const ov = document.getElementById('progSessEditorOverlay');
     const sessId = ov.dataset.sessId;
-    if (!sessId) { alert('Save the session first.'); return; }
+    if (!sessId) { alert('Enregistre d’abord la séance.'); return; }
     const name = document.getElementById('pse-ex-name').value.trim();
     if (!name) { document.getElementById('pse-ex-name').focus(); return; }
     const fields = {
@@ -2360,8 +2360,8 @@ initUserMenu();
       const { sessions } = await loadProgramFull(progId);
       const sess = sessions.find(s => s.id === sessId);
       renderSessExList(sessId, sess ? (sess.exercises||[]) : []);
-    } catch(e) { alert('Add failed: ' + e.message); }
-    btn.disabled = false; btn.textContent = 'ADD EXERCISE';
+    } catch(e) { alert('Ajout impossible : ' + e.message); }
+    btn.disabled = false; btn.textContent = 'Ajouter un exercice';
   }
 
   // Hook into strength-tab switch to lazy-init programs panel
@@ -2400,7 +2400,7 @@ initUserMenu();
 
   async function openWorkoutPlayer(programId, sessionId, sessionName, exercises) {
     if (_wp.logId) {
-      if (!confirm('A workout is already in progress. Quit it?')) return;
+      if (!confirm('Une séance est déjà en cours. La quitter ?')) return;
       _wpStop(true);
     }
     let logId;
@@ -2408,7 +2408,7 @@ initUserMenu();
       const { startWorkout } = await import('../workouts-data.js');
       const log = await startWorkout(programId, sessionId, sessionName);
       logId = log.id;
-    } catch(e) { alert('Could not start workout: ' + e.message); return; }
+    } catch(e) { alert('Impossible de démarrer la séance : ' + e.message); return; }
 
     _wp.logId = logId;
     _wp.programId = programId; _wp.sessionId = sessionId; _wp.sessionName = sessionName;
@@ -2438,7 +2438,7 @@ initUserMenu();
 
   function _wpWireStaticButtons() {
     document.getElementById('wpQuitBtn').onclick = () => {
-      if (confirm('Quit workout? Progress will be lost.')) _wpStop(true);
+      if (confirm('Quitter la séance ? Ce qui n’est pas enregistré sera perdu.')) _wpStop(true);
     };
     document.getElementById('wpFinishBtn').onclick = _wpOpenFinish;
     document.getElementById('wpPrevEx').onclick = () => _wpMove(-1);
@@ -2517,13 +2517,13 @@ initUserMenu();
 
     const currentCardHtml = `
       ${isSuperset ? `<div class="wp-superset-tag">Superset with ${escHtml(partner.name)}</div>` : ''}
-      <div id="wpAutoAdvance" class="wp-auto-advance hidden"><span class="wp-aa-text">Next in <b id="wpAaCount">5</b>s</span><button class="wp-aa-stay" id="wpAaStay">Stay</button></div>
+      <div id="wpAutoAdvance" class="wp-auto-advance hidden"><span class="wp-aa-text">Prochain dans <b id="wpAaCount">5</b>s</span><button class="wp-aa-stay" id="wpAaStay">Stay</button></div>
       <div class="wp-ex-name">${escHtml(ex.name)}</div>
       ${ex.technique ? `<div class="wp-ex-technique">${escHtml(ex.technique)}</div>` : ''}
       <div class="wp-ex-target-line">${target} sets × ${ex.target_reps} · ${ex.rest_sec}s rest</div>
       <div class="wp-sets-head"><span>#</span><span>Avant</span><span>${unitLbl}</span><span>Rép.</span><span></span></div>
       ${rows}
-      <button class="wp-add-set-btn" id="wpAddSet">+ Add set</button>
+      <button class="wp-add-set-btn" id="wpAddSet">+ Ajouter une série</button>
       ${isSuperset ? `<button class="wp-ss-switch" id="wpSsSwitch">Switch to ${escHtml(partner.name)} →</button>` : ''}
     `;
 
@@ -2697,7 +2697,7 @@ initUserMenu();
         notes: document.getElementById('wpFinishNotes').value.trim() || null,
       });
       _wpStop(false);
-    } catch(e) { btn.disabled = false; btn.textContent = 'SAVE WORKOUT'; alert('Save failed: ' + e.message); }
+    } catch(e) { btn.disabled = false; btn.textContent = 'Enregistrer la séance'; alert('Enregistrement impossible : ' + e.message); }
   }
 
   // ── HISTORY (Step 6) ─────────────────────────────────────────
@@ -2719,13 +2719,13 @@ initUserMenu();
   }
 
   async function loadHistoryList(reset) {
-    if (reset) { _histOffset = 0; document.getElementById('histList').innerHTML = '<div class="prog-loading">Loading…</div>'; }
+    if (reset) { _histOffset = 0; document.getElementById('histList').innerHTML = '<div class="prog-loading">Chargement…</div>'; }
     try {
       const { loadWorkoutHistory } = await import('../workouts-data.js');
       const rows = await loadWorkoutHistory(_histLimit, _histOffset);
       const list = document.getElementById('histList');
       if (reset) list.innerHTML = '';
-      if (!rows.length && _histOffset === 0) { list.innerHTML = '<div class="prog-empty">No workouts logged yet. Complete a workout to see it here.</div>'; document.getElementById('histLoadMore').classList.add('hidden'); return; }
+      if (!rows.length && _histOffset === 0) { list.innerHTML = '<div class="prog-empty">Aucune séance notée. Termine une séance pour la voir ici.</div>'; document.getElementById('histLoadMore').classList.add('hidden'); return; }
       rows.forEach(w => {
         const card = document.createElement('div');
         card.className = 'hist-card';
@@ -2746,7 +2746,7 @@ initUserMenu();
       });
       _histOffset += rows.length;
       document.getElementById('histLoadMore').classList.toggle('hidden', rows.length < _histLimit);
-    } catch(e) { document.getElementById('histList').innerHTML = '<div class="prog-empty">Failed to load.</div>'; console.error(e); }
+    } catch(e) { document.getElementById('histList').innerHTML = '<div class="prog-empty">Chargement impossible.</div>'; console.error(e); }
   }
 
   async function loadMoreHistory() { await loadHistoryList(false); }
@@ -2755,7 +2755,7 @@ initUserMenu();
     document.getElementById('histViewList').hidden = true;
     document.getElementById('histViewDetail').hidden = false;
     const content = document.getElementById('histDetailContent');
-    content.innerHTML = '<div class="prog-loading">Loading…</div>';
+    content.innerHTML = '<div class="prog-loading">Chargement…</div>';
     try {
       const { loadWorkoutDetail } = await import('../workouts-data.js');
       const { workout: w, exercises } = await loadWorkoutDetail(workoutLogId);
@@ -2782,8 +2782,8 @@ initUserMenu();
           <div class="hist-det-stats"><span>${dur}</span><span>${vol}</span><span>${exercises.length} exercises</span></div>
           ${w.notes ? `<div style="margin-top:8px;font-size:12px;color:var(--text-2);font-style:italic">${escHtml(w.notes)}</div>` : ''}
         </div>
-        ${exBlocks || '<div class="prog-empty">No exercise data logged.</div>'}`;
-    } catch(e) { content.innerHTML = '<div class="prog-empty">Failed to load detail.</div>'; console.error(e); }
+        ${exBlocks || '<div class="prog-empty">Aucune donnée d’exercice.</div>'}`;
+    } catch(e) { content.innerHTML = '<div class="prog-empty">Le détail n’a pas pu être chargé.</div>'; console.error(e); }
   }
 
   function _histFmtDate(dateStr) {
@@ -2813,7 +2813,7 @@ initUserMenu();
   let _prData = null;
 
   async function _loadPRData() {
-    document.getElementById('prList').innerHTML = '<div class="prog-loading">Loading PRs…</div>';
+    document.getElementById('prList').innerHTML = '<div class="prog-loading">Chargement des records…</div>';
     try {
       const allLogs = await GymData.loadAllLogs();
       const exercises = await GymData.loadExercises();
@@ -2841,7 +2841,7 @@ initUserMenu();
         _prData.push({ exId, name, best1rm, lastDate, sparkData });
       }
       _renderPRList(_prSort);
-    } catch(e) { document.getElementById('prList').innerHTML = '<div class="prog-empty">Failed to load.</div>'; console.error(e); }
+    } catch(e) { document.getElementById('prList').innerHTML = '<div class="prog-empty">Chargement impossible.</div>'; console.error(e); }
   }
 
   function _renderPRList(sort) {
@@ -2851,7 +2851,7 @@ initUserMenu();
       if (sort === 'recent') return b.lastDate.localeCompare(a.lastDate);
       return b.best1rm - a.best1rm; // '1rm'
     });
-    if (!sorted.length) { document.getElementById('prList').innerHTML = '<div class="prog-empty">No exercises logged yet.</div>'; return; }
+    if (!sorted.length) { document.getElementById('prList').innerHTML = '<div class="prog-empty">Aucun exercice noté.</div>'; return; }
     const prIsLb = state.units === 'lb';
     const prConv = v => prIsLb ? v * 2.20462 : v;
     const prUnit = prIsLb ? ' lbs' : ' kg';
@@ -2978,9 +2978,9 @@ initUserMenu();
           ${lastUsed[r.id] ? `<div class="stch-rc-last">Last: ${lastUsed[r.id]}</div>` : ''}
         </div>
         <div class="stch-rc-actions">
-          <button class="stch-rc-btn" data-action="start" data-rid="${escHtml(r.id)}" title="Start session">▶</button>
-          <button class="stch-rc-btn" data-action="edit" data-rid="${escHtml(r.id)}" title="Edit stretches">✎</button>
-          <button class="stch-rc-btn danger" data-action="delete" data-rid="${escHtml(r.id)}" title="Delete">✕</button>
+          <button class="stch-rc-btn" data-action="start" data-rid="${escHtml(r.id)}" title="Commencer">▶</button>
+          <button class="stch-rc-btn" data-action="edit" data-rid="${escHtml(r.id)}" title="Modifier les étirements">✎</button>
+          <button class="stch-rc-btn danger" data-action="delete" data-rid="${escHtml(r.id)}" title="Supprimer">✕</button>
         </div>
       </div>
     `).join('');
@@ -2999,10 +2999,10 @@ initUserMenu();
     const weekLogs  = _stchLogs.filter(l => l.date >= ws);
     const monthLogs = _stchLogs;
     document.getElementById('stchHistTotals').innerHTML = `
-      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${weekLogs.length}</div><div class="stch-hist-stat-lbl">Sessions this week</div></div>
-      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${weekLogs.reduce((s,l)=>s+(l.duration_min||0),0)||'—'}</div><div class="stch-hist-stat-lbl">Min this week</div></div>
+      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${weekLogs.length}</div><div class="stch-hist-stat-lbl">Séances cette semaine</div></div>
+      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${weekLogs.reduce((s,l)=>s+(l.duration_min||0),0)||'—'}</div><div class="stch-hist-stat-lbl">Min cette semaine</div></div>
       <div class="stch-hist-stat"><div class="stch-hist-stat-val">${monthLogs.length}</div><div class="stch-hist-stat-lbl">Sessions (30d)</div></div>
-      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${monthLogs.reduce((s,l)=>s+(l.duration_min||0),0)||'—'}</div><div class="stch-hist-stat-lbl">Min (30d)</div></div>
+      <div class="stch-hist-stat"><div class="stch-hist-stat-val">${monthLogs.reduce((s,l)=>s+(l.duration_min||0),0)||'—'}</div><div class="stch-hist-stat-lbl">Min (30 j)</div></div>
     `;
     document.getElementById('stchHistDayDetail').innerHTML = '';
   }
@@ -3015,7 +3015,7 @@ initUserMenu();
       const panel = document.getElementById('stchHistoryPanel');
       const show = panel.hidden;
       panel.hidden = !show;
-      this.textContent = show ? 'HIDE ▴' : 'SHOW ▾';
+      this.textContent = show ? 'Masquer ▴' : 'Voir ▾';
       this.setAttribute('aria-expanded', String(show));
       if (show) stchRenderCalendar();
     });
@@ -3027,9 +3027,9 @@ initUserMenu();
       if (action === 'start')  { openStchSession(rid); return; }
       if (action === 'edit')   { openStchDetailModal(rid); return; }
       if (action === 'delete') {
-        if (!confirm('Delete this routine and all its stretches?')) return;
+        if (!confirm('Supprimer cette routine et tous ses étirements ?')) return;
         try { const mod = await getStchMod(); await mod.deleteRoutine(rid); await refreshStchData(); }
-        catch (e) { alert('Error: ' + e.message); }
+        catch (e) { alert('Erreur : ' + e.message); }
       }
     });
 
@@ -3069,9 +3069,9 @@ initUserMenu();
         const s = _stchDetailStretches.find(x => x.id === sid);
         if (s) openStchStretchModal(s);
       } else if (saction === 'delete') {
-        if (!confirm('Delete this stretch?')) return;
+        if (!confirm('Supprimer cet étirement ?')) return;
         try { const mod = await getStchMod(); await mod.deleteStretch(sid); await openStchDetailModal(_stchDetailRoutineId); }
-        catch (e) { alert('Error: ' + e.message); }
+        catch (e) { alert('Erreur : ' + e.message); }
       } else if (saction === 'up' || saction === 'down') {
         await stchMoveStretch(sid, saction === 'up' ? -1 : 1);
       }
@@ -3107,7 +3107,7 @@ initUserMenu();
       document.getElementById('stchDurationInput').value = '';
       document.getElementById('stchNotesInput').value = '';
       await refreshStchData();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) { alert('Erreur : ' + e.message); }
   }
 
   function stchShowToast(msg, logId) {
@@ -3120,7 +3120,7 @@ initUserMenu();
         await mod.deleteStretchingLog(logId);
         toast.classList.add('hidden');
         await refreshStchData();
-      } catch (e) { alert('Error: ' + e.message); }
+      } catch (e) { alert('Erreur : ' + e.message); }
     };
     setTimeout(() => toast.classList.add('hidden'), 5000);
   }
@@ -3129,7 +3129,7 @@ initUserMenu();
 
   function openStchRoutineModal(routine) {
     _stchEditRoutineId = routine?.id || null;
-    document.getElementById('stchRoutineModalTitle').textContent = routine ? 'EDIT ROUTINE' : 'NEW ROUTINE';
+    document.getElementById('stchRoutineModalTitle').textContent = routine ? 'Modifier la routine' : 'Nouvelle routine';
     document.getElementById('stchRoutineNameInput').value = routine?.name || '';
     document.getElementById('stchRoutineDescInput').value = routine?.description || '';
     document.getElementById('stchRoutineModal').removeAttribute('hidden');
@@ -3142,7 +3142,7 @@ initUserMenu();
 
   async function handleStchRoutineSave() {
     const name = document.getElementById('stchRoutineNameInput').value.trim();
-    if (!name) { alert('Please enter a routine name.'); return; }
+    if (!name) { alert('Donne un nom à la routine.'); return; }
     const description = document.getElementById('stchRoutineDescInput').value.trim() || '';
     try {
       const mod = await getStchMod();
@@ -3153,7 +3153,7 @@ initUserMenu();
       }
       closeStchRoutineModal();
       await refreshStchData();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) { alert('Erreur : ' + e.message); }
   }
 
   // ── Routine detail modal ───────────────────────────────────────
@@ -3163,7 +3163,7 @@ initUserMenu();
     const mod = await getStchMod();
     let routine;
     try { routine = await mod.loadRoutineWithStretches(routineId); }
-    catch (e) { alert('Error: ' + e.message); return; }
+    catch (e) { alert('Erreur : ' + e.message); return; }
     if (!routine) return;
     _stchDetailStretches = (routine.stretches || []).slice().sort((a, b) => a.order_index - b.order_index);
     document.getElementById('stchDetailTitle').textContent = routine.name;
@@ -3185,10 +3185,10 @@ initUserMenu();
     const mod = await getStchMod();
     let routine;
     try { routine = await mod.loadRoutineWithStretches(routineId); }
-    catch (e) { alert('Error: ' + e.message); return; }
+    catch (e) { alert('Erreur : ' + e.message); return; }
     if (!routine) return;
     const stretches = (routine.stretches || []).slice().sort((a, b) => a.order_index - b.order_index);
-    if (!stretches.length) { alert('No stretches in this routine. Use ✎ to add some first.'); return; }
+    if (!stretches.length) { alert('Cette routine est vide. Ajoute des étirements avec ✎.'); return; }
 
     _sp.routineName = routine.name;
     _sp.routineId   = routineId;
@@ -3323,7 +3323,7 @@ initUserMenu();
   function stchRenderDetailStretches() {
     const list = document.getElementById('stchDetailStretchList');
     if (!_stchDetailStretches.length) {
-      list.innerHTML = '<div class="stch-empty">No stretches yet — add one below.</div>';
+      list.innerHTML = '<div class="stch-empty">Aucun étirement. Ajoute le premier ci-dessous.</div>';
       return;
     }
     list.innerHTML = _stchDetailStretches.map((s, i) => `
@@ -3336,8 +3336,8 @@ initUserMenu();
         <div class="stch-stretch-acts">
           ${i > 0 ? `<button class="stch-stretch-act" data-saction="up" data-sid="${escHtml(s.id)}" title="Move up">↑</button>` : '<span style="width:26px;display:inline-block"></span>'}
           ${i < _stchDetailStretches.length - 1 ? `<button class="stch-stretch-act" data-saction="down" data-sid="${escHtml(s.id)}" title="Move down">↓</button>` : '<span style="width:26px;display:inline-block"></span>'}
-          <button class="stch-stretch-act" data-saction="edit" data-sid="${escHtml(s.id)}" title="Edit">✎</button>
-          <button class="stch-stretch-act danger" data-saction="delete" data-sid="${escHtml(s.id)}" title="Delete">✕</button>
+          <button class="stch-stretch-act" data-saction="edit" data-sid="${escHtml(s.id)}" title="Modifier">✎</button>
+          <button class="stch-stretch-act danger" data-saction="delete" data-sid="${escHtml(s.id)}" title="Supprimer">✕</button>
         </div>
       </div>
     `).join('');
@@ -3364,14 +3364,14 @@ initUserMenu();
       await mod.reorderStretches(_stchDetailRoutineId, copy.map(s => s.id));
       _stchDetailStretches = copy;
       stchRenderDetailStretches();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) { alert('Erreur : ' + e.message); }
   }
 
   // ── Stretch modal ──────────────────────────────────────────────
 
   function openStchStretchModal(stretch) {
     _stchEditStretchId = stretch?.id || null;
-    document.getElementById('stchStretchModalTitle').textContent = stretch ? 'EDIT STRETCH' : 'ADD STRETCH';
+    document.getElementById('stchStretchModalTitle').textContent = stretch ? 'Modifier l’étirement' : 'Ajouter un étirement';
     document.getElementById('stchStretchNameInput').value = stretch?.name || '';
     document.getElementById('stchStretchDescInput').value = stretch?.description || '';
     document.getElementById('stchStretchDurInput').value  = stretch?.duration_sec || 30;
@@ -3382,7 +3382,7 @@ initUserMenu();
       removeBtn.classList.remove('hidden');
       _stchMod.getStretchPhotoUrl(stretch.photo_url).then(url => {
         document.getElementById('stchStretchPhotoPreview').innerHTML =
-          `<img src="${escHtml(url)}" class="stch-photo-preview-img" alt="Current photo">`;
+          `<img src="${escHtml(url)}" class="stch-photo-preview-img" alt="Photo actuelle">`;
       }).catch(() => {});
     } else {
       removeBtn.classList.add('hidden');
@@ -3397,7 +3397,7 @@ initUserMenu();
 
   async function handleStchStretchSave() {
     const name        = document.getElementById('stchStretchNameInput').value.trim();
-    if (!name) { alert('Please enter a stretch name.'); return; }
+    if (!name) { alert('Donne un nom à l’étirement.'); return; }
     const description = document.getElementById('stchStretchDescInput').value.trim() || '';
     const duration_sec = parseInt(document.getElementById('stchStretchDurInput').value) || 30;
     const file        = document.getElementById('stchStretchPhotoInput').files?.[0] || null;
@@ -3413,12 +3413,12 @@ initUserMenu();
       if (file) await mod.uploadStretchPhoto(stretchId, file);
       closeStchStretchModal();
       await openStchDetailModal(_stchDetailRoutineId);
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) { alert('Erreur : ' + e.message); }
   }
 
   async function handleStchPhotoRemove() {
     if (!_stchEditStretchId) return;
-    if (!confirm('Remove this photo?')) return;
+    if (!confirm('Retirer cette photo ?')) return;
     try {
       const mod = await getStchMod();
       await mod.deleteStretchPhoto(_stchEditStretchId);
@@ -3426,7 +3426,7 @@ initUserMenu();
       document.getElementById('stchStretchPhotoRemove').classList.add('hidden');
       const s = _stchDetailStretches.find(x => x.id === _stchEditStretchId);
       if (s) s.photo_url = null;
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) { alert('Erreur : ' + e.message); }
   }
 
 
@@ -3547,7 +3547,7 @@ initUserMenu();
     const btn = document.getElementById('runQuickSame');
 
     if (!sessions.length) {
-      el.innerHTML = '<div class="run-empty">No runs logged yet.</div>';
+      el.innerHTML = '<div class="run-empty">Aucune course notée.</div>';
       btn.classList.add('hidden');
       return;
     }
@@ -3632,7 +3632,7 @@ initUserMenu();
     row.innerHTML = `
       <span class="run-split-km">km ${km}</span>
       <input class="run-split-pace" type="text" placeholder="5:30" inputmode="numeric" data-idx="${idx}">
-      <button class="run-split-rm" title="Remove" data-idx="${idx}">✕</button>`;
+      <button class="run-split-rm" title="Retirer" data-idx="${idx}">✕</button>`;
     list.appendChild(row);
 
     row.querySelector('.run-split-pace').addEventListener('input', e => {
@@ -3655,7 +3655,7 @@ initUserMenu();
       row.innerHTML = `
         <span class="run-split-km">km ${sp.km}</span>
         <input class="run-split-pace" type="text" placeholder="5:30" inputmode="numeric" value="${escHtml(sp.pace)}" data-idx="${idx}">
-        <button class="run-split-rm" title="Remove" data-idx="${idx}">✕</button>`;
+        <button class="run-split-rm" title="Retirer" data-idx="${idx}">✕</button>`;
       list.appendChild(row);
 
       row.querySelector('.run-split-pace').addEventListener('input', e => {
@@ -3778,16 +3778,16 @@ initUserMenu();
         const labels = { '1K':'1K','1mile':'1 Mile','5K':'5K','10K':'10K','HalfMarathon':'Half Marathon','Marathon':'Marathon' };
         for (const pr of newPRs) {
           const t = mod.formatDuration(pr.time_sec);
-          showRunToast(`New ${labels[pr.label] || pr.label} PR! ${t}`, true);
+          showRunToast(`Nouveau record ${labels[pr.label] || pr.label} : ${t}`, true);
           await new Promise(r => setTimeout(r, 1500));
         }
       } else {
-        showRunToast(cardioChecked ? 'Course enregistrée · ✓ RUN / CARDIO coché' : 'Run saved!');
+        showRunToast(cardioChecked ? 'Course enregistrée · ✓ RUN / CARDIO coché' : 'Course enregistrée');
       }
 
     } catch (e) {
       console.error('Save run error:', e);
-      showRunToast('Error: ' + e.message, false);
+      showRunToast('Erreur : ' + e.message, false);
     } finally {
       _runSaving = false;
       document.getElementById('runSaveBtn').disabled = false;
@@ -3835,12 +3835,12 @@ initUserMenu();
     });
     document.getElementById('rhDetailContent').addEventListener('click', async e => {
       if (e.target.closest('#rhDetEditBtn')) {
-        showRunToast('Edit not yet implemented in v1.');
+        showRunToast('La modification n’est pas encore possible.');
       }
       if (e.target.closest('#rhDetDeleteBtn')) {
         const id = e.target.closest('#rhDetDeleteBtn').dataset.id;
         if (!id) return;
-        if (!confirm('Delete this run?')) return;
+        if (!confirm('Supprimer cette course ?')) return;
         const mod = await getRunMod();
         try { await mod.deleteSession(id); } catch (err) { alert(err.message); return; }
         rhHideDetail();
@@ -3858,9 +3858,9 @@ initUserMenu();
     const shoeEl  = document.getElementById('rhFilterShoe');
     const routeEl = document.getElementById('rhFilterRoute');
     const prevS = shoeEl.value, prevR = routeEl.value;
-    shoeEl.innerHTML = '<option value="">All shoes</option>' +
+    shoeEl.innerHTML = '<option value="">Toutes les paires</option>' +
       _runShoes.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.name)}</option>`).join('');
-    routeEl.innerHTML = '<option value="">All routes</option>' +
+    routeEl.innerHTML = '<option value="">Tous les parcours</option>' +
       _runRoutes.map(r => `<option value="${escHtml(r.id)}">${escHtml(r.name)}</option>`).join('');
     if (prevS) shoeEl.value = prevS;
     if (prevR) routeEl.value = prevR;
@@ -3895,7 +3895,7 @@ initUserMenu();
   function rhRenderList(reset) {
     const el = document.getElementById('rhList');
     if (!_rhSessions.length) {
-      el.innerHTML = '<div class="run-empty">No runs match these filters.</div>';
+      el.innerHTML = '<div class="run-empty">Aucune course ne correspond à ces filtres.</div>';
       return;
     }
     const rows = _rhSessions.map(s => {
@@ -3980,7 +3980,7 @@ initUserMenu();
         <div class="rh-det-stats">
           <div class="rh-det-stat"><div class="rh-det-stat-val">${escHtml(dur)}</div><div class="rh-det-stat-lbl">Durée</div></div>
           <div class="rh-det-stat"><div class="rh-det-stat-val">${s.avg_hr||'—'}</div><div class="rh-det-stat-lbl">Avg HR</div></div>
-          <div class="rh-det-stat"><div class="rh-det-stat-val">${s.elevation_m||'—'}</div><div class="rh-det-stat-lbl">Elevation</div></div>
+          <div class="rh-det-stat"><div class="rh-det-stat-val">${s.elevation_m||'—'}</div><div class="rh-det-stat-lbl">Dénivelé</div></div>
         </div>
       </div>
 
@@ -3994,7 +3994,7 @@ initUserMenu();
         <div class="rh-det-row"><span class="rh-det-row-k">Souliers</span><span class="rh-det-row-v">${escHtml(shoe)}</span></div>
         <div class="rh-det-row"><span class="rh-det-row-k">Parcours</span><span class="rh-det-row-v">${escHtml(route)}</span></div>
         ${s.cadence ? `<div class="rh-det-row"><span class="rh-det-row-k">Cadence</span><span class="rh-det-row-v">${s.cadence} spm</span></div>` : ''}
-        ${s.max_hr  ? `<div class="rh-det-row"><span class="rh-det-row-k">MAX HR</span><span class="rh-det-row-v">${s.max_hr} bpm</span></div>` : ''}
+        ${s.max_hr  ? `<div class="rh-det-row"><span class="rh-det-row-k">FC max</span><span class="rh-det-row-v">${s.max_hr} bpm</span></div>` : ''}
         ${conditions ? `<div class="rh-det-row"><span class="rh-det-row-k">Conditions</span><span class="rh-det-row-v">${escHtml(conditions)}</span></div>` : ''}
         ${s.calories_burned ? `<div class="rh-det-row"><span class="rh-det-row-k">Calories</span><span class="rh-det-row-v">${s.calories_burned} kcal</span></div>` : ''}
       </div>
@@ -4122,7 +4122,7 @@ initUserMenu();
     if (zone === 'insufficient') {
       badge.textContent = '—';
       badge.className = 'ran-acwr-badge';
-      desc.textContent = 'Need 14+ days of runs for ACWR calculation.';
+      desc.textContent = 'Il faut au moins 14 jours de courses pour calculer la charge.';
       needle.style.left = '0%';
       return;
     }
@@ -4204,7 +4204,7 @@ initUserMenu();
     const allPaces = weeks.flatMap(w => [w.easyPace, w.tempoPace, w.pace_sec].filter(Boolean));
     const clrT3p = getComputedStyle(document.documentElement).getPropertyValue('--text-3').trim();
     if (!allPaces.length) {
-      svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="monospace" font-size="11" fill="${clrT3p}">No pace data yet</text>`;
+      svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="monospace" font-size="11" fill="${clrT3p}">Pas encore d’allure</text>`;
       return;
     }
     const minPace = Math.min(...allPaces) - 30;
@@ -4348,7 +4348,7 @@ initUserMenu();
     const race  = new Date(dateStr + 'T00:00:00');
     const days  = Math.round((race - today) / 86400000);
     if (days < 0)  return { label: Math.abs(days) + ' days ago', cls: 'past' };
-    if (days === 0) return { label: 'TODAY!', cls: 'soon' };
+    if (days === 0) return { label: 'Aujourd’hui', cls: 'soon' };
     if (days <= 30) return { label: 'dans ' + days + ' jours', cls: 'soon' };
     return { label: 'dans ' + days + ' jours', cls: '' };
   }
@@ -4357,14 +4357,14 @@ initUserMenu();
     // Simple heuristic: green if ACWR optimal + upcoming within 90 days,
     // yellow if caution/detraining, red if danger or no training data
     if (!acwrData || acwrData.zone === 'insufficient')
-      return { cls: 'yellow', label: 'Insufficient training data' };
+      return { cls: 'yellow', label: 'Pas assez de données' };
     if (acwrData.zone === 'danger')
-      return { cls: 'red',    label: 'Reduce load before race' };
+      return { cls: 'red',    label: 'Réduis la charge avant la course' };
     if (acwrData.zone === 'caution')
       return { cls: 'yellow', label: 'Load rising — monitor carefully' };
     if (acwrData.zone === 'detraining')
-      return { cls: 'yellow', label: 'Increase training volume' };
-    return { cls: 'green', label: 'Training load looks good' };
+      return { cls: 'yellow', label: 'Augmente ton volume d’entraînement' };
+    return { cls: 'green', label: 'Charge d’entraînement correcte' };
   }
 
   async function renderUpcomingRaces() {
@@ -4374,7 +4374,7 @@ initUserMenu();
     const el = document.getElementById('raceUpcomingList');
 
     if (!upcoming.length) {
-      el.innerHTML = '<div class="run-empty">No upcoming races — add one to start planning!</div>';
+      el.innerHTML = '<div class="run-empty">Aucune compétition prévue. Ajoute la première.</div>';
       return;
     }
 
@@ -4494,7 +4494,7 @@ initUserMenu();
     if (id) {
       const r = _races.find(x => x.id === id);
       if (!r) return;
-      document.getElementById('raceModalTitle').textContent = 'EDIT RACE';
+      document.getElementById('raceModalTitle').textContent = 'Modifier la compétition';
       document.getElementById('raceNameInput').value  = r.name || '';
       document.getElementById('raceDateInput').value  = r.race_date || '';
       document.getElementById('raceDistInput').value  = r.distance_km || '';
@@ -4503,7 +4503,7 @@ initUserMenu();
       document.getElementById('raceGoalC').value = r.goal_c_sec ? _runMod.formatDuration(r.goal_c_sec) : '';
       document.getElementById('raceNotesInput').value = r.notes || '';
     } else {
-      document.getElementById('raceModalTitle').textContent = 'ADD RACE';
+      document.getElementById('raceModalTitle').textContent = 'Ajouter une compétition';
       document.getElementById('raceNameInput').value  = '';
       document.getElementById('raceDateInput').value  = '';
       document.getElementById('raceDistInput').value  = '';
@@ -4543,17 +4543,17 @@ initUserMenu();
     try {
       if (editId) await mod.updateRace(editId, fields);
       else        await mod.addRace(fields);
-    } catch (e) { showRunToast('Error: ' + e.message); return; }
+    } catch (e) { showRunToast('Erreur : ' + e.message); return; }
 
     closeRaceModal();
     await refreshRaces();
-    showRunToast(editId ? 'Race updated.' : 'Race added!');
+    showRunToast(editId ? 'Compétition modifiée' : 'Compétition ajoutée');
   }
 
   async function deleteRace(id) {
-    if (!confirm('Delete this race?')) return;
+    if (!confirm('Supprimer cette compétition ?')) return;
     const mod = await getRunMod();
-    try { await mod.deleteRace(id); } catch (e) { showRunToast('Error: ' + e.message); return; }
+    try { await mod.deleteRace(id); } catch (e) { showRunToast('Erreur : ' + e.message); return; }
     await refreshRaces();
     showRunToast('Race deleted.');
   }
@@ -4600,7 +4600,7 @@ initUserMenu();
         { name: 'Repetition', pace: zones.rep },
       ];
       document.getElementById('predZones').innerHTML =
-        `<div class="race-pred-zones-title">TRAINING ZONES</div>` +
+        `<div class="race-pred-zones-title">Zones d’entraînement</div>` +
         zoneRows.map(z => `<div class="race-pred-zone-row">
           <span class="race-pred-zone-name">${escHtml(z.name)}</span>
           <span class="race-pred-zone-pace">${escHtml(mod.formatPace(z.pace))}/km</span>
@@ -4644,8 +4644,8 @@ initUserMenu();
 
     if (action === 'edit') { openShoeModal(id); return; }
     if (action === 'delete') {
-      if (!confirm('Delete this shoe? Run history will not be affected.')) return;
-      try { await mod.deleteShoe(id); } catch (err) { showRunToast('Error: ' + err.message); return; }
+      if (!confirm('Supprimer cette paire ? L’historique des courses est conservé.')) return;
+      try { await mod.deleteShoe(id); } catch (err) { showRunToast('Erreur : ' + err.message); return; }
       _runShoes = await mod.loadShoes();
       populateRunSelects();
       renderShoeList();
@@ -4654,11 +4654,11 @@ initUserMenu();
     }
     if (action === 'retire' || action === 'unretire') {
       try { await mod.updateShoe(id, { retired: action === 'retire' }); }
-      catch (err) { showRunToast('Error: ' + err.message); return; }
+      catch (err) { showRunToast('Erreur : ' + err.message); return; }
       _runShoes = await mod.loadShoes();
       populateRunSelects();
       renderShoeList();
-      showRunToast(action === 'retire' ? 'Shoe retired.' : 'Shoe un-retired.');
+      showRunToast(action === 'retire' ? 'Paire retirée' : 'Shoe un-retired.');
       return;
     }
     if (action === 'filter') {
@@ -4723,7 +4723,7 @@ initUserMenu();
           <button class="shoe-card-act" data-shoe-action="edit"   data-shoe-id="${escHtml(s.id)}">Modifier</button>
           ${s.retired
             ? `<button class="shoe-card-act unretire" data-shoe-action="unretire" data-shoe-id="${escHtml(s.id)}">UN-RETIRE</button>`
-            : `<button class="shoe-card-act retire"   data-shoe-action="retire"   data-shoe-id="${escHtml(s.id)}">RETIRE</button>`
+            : `<button class="shoe-card-act retire"   data-shoe-action="retire"   data-shoe-id="${escHtml(s.id)}">Retirer</button>`
           }
           <button class="shoe-card-act danger" data-shoe-action="delete" data-shoe-id="${escHtml(s.id)}">Supprimer</button>
         </div>
@@ -4751,7 +4751,7 @@ initUserMenu();
     if (id) {
       const s = _runShoes.find(x => x.id === id);
       if (!s) return;
-      document.getElementById('shoeModalTitle').textContent = 'EDIT SHOE';
+      document.getElementById('shoeModalTitle').textContent = 'Modifier la paire';
       document.getElementById('shoeNameInput').value     = s.name || '';
       document.getElementById('shoeBrandInput').value    = s.brand || '';
       document.getElementById('shoeModelInput').value    = s.model || '';
@@ -4759,7 +4759,7 @@ initUserMenu();
       document.getElementById('shoePriceInput').value    = s.price || '';
       document.getElementById('shoeMaxKmInput').value    = s.max_km || 800;
     } else {
-      document.getElementById('shoeModalTitle').textContent = 'ADD SHOE';
+      document.getElementById('shoeModalTitle').textContent = 'Ajouter une paire';
       document.getElementById('shoeNameInput').value     = '';
       document.getElementById('shoeBrandInput').value    = '';
       document.getElementById('shoeModelInput').value    = '';
@@ -4792,13 +4792,13 @@ initUserMenu();
     try {
       if (editId) await mod.updateShoe(editId, fields);
       else        await mod.addShoe(fields);
-    } catch (e) { showRunToast('Error: ' + e.message); return; }
+    } catch (e) { showRunToast('Erreur : ' + e.message); return; }
 
     closeShoeModal();
     _runShoes = await mod.loadShoes();
     populateRunSelects();
     renderShoeList();
-    showRunToast(editId ? 'Shoe updated.' : 'Shoe added!');
+    showRunToast(editId ? 'Paire modifiée' : 'Paire ajoutée');
   }
 
   // ── ROUTES TAB ───────────────────────────────────────────────
@@ -4851,7 +4851,7 @@ initUserMenu();
       ${meta ? `<div class="route-card-meta">${escHtml(meta)}</div>` : ''}
       ${r.notes ? `<div style="font-size:12px;color:var(--text-3);margin-bottom:8px">${escHtml(r.notes)}</div>` : ''}
       <div class="route-card-actions">
-        <button class="route-card-act primary" data-route-action="run"    data-route-id="${escHtml(r.id)}">▶ RUN THIS ROUTE</button>
+        <button class="route-card-act primary" data-route-action="run"    data-route-id="${escHtml(r.id)}">▶ Courir ce parcours</button>
         <button class="route-card-act"         data-route-action="detail" data-route-id="${escHtml(r.id)}">STATS</button>
         <button class="route-card-act"         data-route-action="edit"   data-route-id="${escHtml(r.id)}">Modifier</button>
         <button class="route-card-act danger"  data-route-action="delete" data-route-id="${escHtml(r.id)}">Supprimer</button>
@@ -4889,8 +4889,8 @@ initUserMenu();
     if (action === 'edit') { openRouteModal(id); return; }
 
     if (action === 'delete') {
-      if (!confirm('Delete this route? Run history will not be affected.')) return;
-      try { await mod.deleteRoute(id); } catch (err) { showRunToast('Error: ' + err.message); return; }
+      if (!confirm('Supprimer ce parcours ? L’historique des courses est conservé.')) return;
+      try { await mod.deleteRoute(id); } catch (err) { showRunToast('Erreur : ' + err.message); return; }
       _runRoutes = await mod.loadRoutes();
       populateRunSelects();
       renderRouteList();
@@ -4940,7 +4940,7 @@ initUserMenu();
         ${r.notes ? `<div style="font-size:12px;color:var(--text-3);margin-bottom:6px">${escHtml(r.notes)}</div>` : ''}
         <div class="route-det-grid">
           <div class="route-det-stat"><div class="route-det-stat-val">${escHtml(dist)}</div><div class="route-det-stat-lbl">Distance</div></div>
-          <div class="route-det-stat"><div class="route-det-stat-val">${escHtml(elev)}</div><div class="route-det-stat-lbl">Elevation</div></div>
+          <div class="route-det-stat"><div class="route-det-stat-val">${escHtml(elev)}</div><div class="route-det-stat-lbl">Dénivelé</div></div>
           <div class="route-det-stat"><div class="route-det-stat-val">${escHtml(timesLabel)}</div><div class="route-det-stat-lbl">Runs</div></div>
         </div>
       </div>
@@ -4949,18 +4949,18 @@ initUserMenu();
         <div class="rh-det-section-title">PERFORMANCE</div>
         <div class="rh-det-row"><span class="rh-det-row-k">BEST PACE</span><span class="rh-det-row-v">${escHtml(bestPace)}</span></div>
         <div class="rh-det-row"><span class="rh-det-row-k">AVG PACE</span><span class="rh-det-row-v">${escHtml(avgPace)}</span></div>
-        <div class="rh-det-row"><span class="rh-det-row-k">BEST TIME</span><span class="rh-det-row-v">${escHtml(bestTime)}</span></div>
+        <div class="rh-det-row"><span class="rh-det-row-k">Meilleur temps</span><span class="rh-det-row-v">${escHtml(bestTime)}</span></div>
         <div class="rh-det-row"><span class="rh-det-row-k">LAST RUN</span><span class="rh-det-row-v">${escHtml(lastRun)}</span></div>
       </div>
 
       ${recentHtml ? `<div class="rh-det-section">
-        <div class="rh-det-section-title">RECENT RUNS ON THIS ROUTE</div>
+        <div class="rh-det-section-title">Dernières courses sur ce parcours</div>
         ${recentHtml}
       </div>` : ''}
 
       <div class="rh-det-actions">
-        <button class="rh-det-btn" data-route-action="run"    data-route-id="${escHtml(r.id)}">▶ RUN THIS ROUTE</button>
-        <button class="rh-det-btn" data-route-action="filter" data-route-id="${escHtml(r.id)}">VIEW ALL RUNS</button>
+        <button class="rh-det-btn" data-route-action="run"    data-route-id="${escHtml(r.id)}">▶ Courir ce parcours</button>
+        <button class="rh-det-btn" data-route-action="filter" data-route-id="${escHtml(r.id)}">Voir toutes les courses</button>
       </div>`;
 
     document.getElementById('routeList').style.display = 'none';
@@ -4992,13 +4992,13 @@ initUserMenu();
     if (id) {
       const r = _runRoutes.find(x => x.id === id);
       if (!r) return;
-      document.getElementById('routeModalTitle').textContent = 'EDIT ROUTE';
+      document.getElementById('routeModalTitle').textContent = 'Modifier le parcours';
       document.getElementById('routeNameInput').value = r.name || '';
       document.getElementById('routeDistInput').value = r.distance_km || '';
       document.getElementById('routeElevInput').value = r.elevation_m || '';
       document.getElementById('routeNotesInput').value = r.notes || '';
     } else {
-      document.getElementById('routeModalTitle').textContent = 'ADD ROUTE';
+      document.getElementById('routeModalTitle').textContent = 'Ajouter un parcours';
       document.getElementById('routeNameInput').value  = '';
       document.getElementById('routeDistInput').value  = '';
       document.getElementById('routeElevInput').value  = '';
@@ -5027,13 +5027,13 @@ initUserMenu();
     try {
       if (editId) await mod.updateRoute(editId, fields);
       else        await mod.addRoute(fields);
-    } catch (e) { showRunToast('Error: ' + e.message); return; }
+    } catch (e) { showRunToast('Erreur : ' + e.message); return; }
 
     closeRouteModal();
     _runRoutes = await mod.loadRoutes();
     populateRunSelects();
     renderRouteList();
-    showRunToast(editId ? 'Route updated.' : 'Route added!');
+    showRunToast(editId ? 'Parcours modifié' : 'Parcours ajouté');
   }
 
 

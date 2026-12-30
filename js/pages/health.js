@@ -146,7 +146,7 @@ async function renderStack() {
     });
     groupsEl.appendChild(group);
   });
-  if (!groupsEl.children.length) groupsEl.innerHTML = `<div class="stack-window-empty">No items yet — add one below.</div>`;
+  if (!groupsEl.children.length) groupsEl.innerHTML = `<div class="stack-window-empty">Rien pour l’instant. Ajoute le premier ci-dessous.</div>`;
   renderTicker();
 }
 
@@ -168,7 +168,7 @@ function renderTicker() {
   const msg = document.getElementById('stackTickerMsg');
   const cnt = document.getElementById('stackTickerCount');
   _tickIssues = issues;
-  if (!issues.length) { msg.textContent='All caught up — keep it rolling'; ticker.classList.remove('status-low','status-missed'); cnt.textContent=`0/${_sItems.length}`; _tickIdx=0; return; }
+  if (!issues.length) { msg.textContent='Tout est pris, continue comme ça'; ticker.classList.remove('status-low','status-missed'); cnt.textContent=`0/${_sItems.length}`; _tickIdx=0; return; }
   ticker.classList.remove('status-low','status-missed');
   ticker.classList.add(issues.some(i=>i.type==='missed') ? 'status-missed' : 'status-low');
   if (_tickIdx >= issues.length) _tickIdx = 0;
@@ -363,11 +363,11 @@ function wRenderWater() {
 function wRenderWhy(calc,tgt) {
   const wd=wState.profile.weightKg.toFixed(0); const u=wState.weightUnit;
   let h=`<div class="why-row"><span class="why-label">Base (${wd} ${u} × 35 ml)</span><span class="why-val">${wFmt(calc.base)}</span></div>`;
-  if(calc.exercise>0) h+=`<div class="why-row"><span class="why-label">+ Exercise (${wState.profile.activityHrsPerWeek} h/wk)</span><span class="why-val">+ ${wFmt(calc.exercise)}</span></div>`;
-  if(calc.caffeine>0) h+=`<div class="why-row"><span class="why-label">+ Caffeine (${wState.caffeineMgPerDay} mg/day)</span><span class="why-val">+ ${wFmt(calc.caffeine)}</span></div>`;
+  if(calc.exercise>0) h+=`<div class="why-row"><span class="why-label">+ Sport (${wState.profile.activityHrsPerWeek} h/sem.)</span><span class="why-val">+ ${wFmt(calc.exercise)}</span></div>`;
+  if(calc.caffeine>0) h+=`<div class="why-row"><span class="why-label">+ Caféine (${wState.caffeineMgPerDay} mg/jour)</span><span class="why-val">+ ${wFmt(calc.caffeine)}</span></div>`;
   (wState.substances||[]).forEach(s=>{ h+=`<div class="why-row"><span class="why-label">+ ${wEsc(s.name)} (${wEsc(wSubDoseLabel(s))})</span><span class="why-val">+ ${wFmt(wSubExtraMl(s))}</span></div>`; });
-  if(calc.adjust>0) h+=`<div class="why-row"><span class="why-label">+ Sex / age adjustment</span><span class="why-val">+ ${wFmt(calc.adjust)}</span></div>`;
-  h+=`<div class="why-row total"><span class="why-label">Daily target</span><span class="why-val">${wFmt(calc.total)} ≈ ${tgt} ${wPlural()}</span></div>`;
+  if(calc.adjust>0) h+=`<div class="why-row"><span class="why-label">+ Ajustement sexe / âge</span><span class="why-val">+ ${wFmt(calc.adjust)}</span></div>`;
+  h+=`<div class="why-row total"><span class="why-label">Objectif du jour</span><span class="why-val">${wFmt(calc.total)} ≈ ${tgt} ${wPlural()}</span></div>`;
   w$('wWhyBody').innerHTML=h;
 }
 
@@ -423,9 +423,9 @@ wBindSeg('wSetSex','s',v=>{wState.profile.sex=v;wSave();wRenderWater();});
 
 function wRenderSubs() {
   const list=w$('wSubsList');
-  if(!wState.substances||!wState.substances.length){list.innerHTML='<div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:14px 0;font-style:italic;">No substances added.</div>';return;}
-  list.innerHTML=wState.substances.map((s,i)=>`<div class="w-sub-row"><div class="w-sub-row-info"><div class="w-sub-row-name">${wEsc(s.name)}</div><div class="w-sub-row-meta">+ ${wFmt(wSubExtraMl(s))} / day · ${wEsc(s.cat||'')}</div></div><div class="w-sub-row-dose"><input type="number" class="w-sub-dose-input" data-i="${i}" min="0" step="0.5" value="${s.dose!=null?s.dose:s.defaultDose}"><span class="w-sub-dose-unit">${wEsc(s.unit||'')}</span></div><button class="w-sub-row-del" data-i="${i}">×</button></div>`).join('');
-  list.querySelectorAll('.w-sub-dose-input').forEach(inp=>{inp.addEventListener('input',()=>{const i=parseInt(inp.dataset.i,10);wState.substances[i].dose=parseFloat(inp.value)||0;wSave();inp.closest('.w-sub-row').querySelector('.w-sub-row-meta').textContent='+ '+wFmt(wSubExtraMl(wState.substances[i]))+' / day · '+(wState.substances[i].cat||'');wRenderWater();});});
+  if(!wState.substances||!wState.substances.length){list.innerHTML='<div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:14px 0;font-style:italic;">Aucune substance ajoutée.</div>';return;}
+  list.innerHTML=wState.substances.map((s,i)=>`<div class="w-sub-row"><div class="w-sub-row-info"><div class="w-sub-row-name">${wEsc(s.name)}</div><div class="w-sub-row-meta">+ ${wFmt(wSubExtraMl(s))} / jour · ${wEsc(s.cat||'')}</div></div><div class="w-sub-row-dose"><input type="number" class="w-sub-dose-input" data-i="${i}" min="0" step="0.5" value="${s.dose!=null?s.dose:s.defaultDose}"><span class="w-sub-dose-unit">${wEsc(s.unit||'')}</span></div><button class="w-sub-row-del" data-i="${i}">×</button></div>`).join('');
+  list.querySelectorAll('.w-sub-dose-input').forEach(inp=>{inp.addEventListener('input',()=>{const i=parseInt(inp.dataset.i,10);wState.substances[i].dose=parseFloat(inp.value)||0;wSave();inp.closest('.w-sub-row').querySelector('.w-sub-row-meta').textContent='+ '+wFmt(wSubExtraMl(wState.substances[i]))+' / jour · '+(wState.substances[i].cat||'');wRenderWater();});});
   list.querySelectorAll('.w-sub-row-del').forEach(b=>b.addEventListener('click',()=>{wState.substances.splice(parseInt(b.dataset.i,10),1);wSave();wRenderSubs();wRenderWater();}));
 }
 
@@ -433,12 +433,12 @@ w$('wSubSearch').addEventListener('input',e=>{
   const q=e.target.value.trim().toLowerCase(); const res=w$('wSubResults');
   if(!q){res.classList.remove('show');res.innerHTML='';return;}
   const m=SUBSTANCE_DB.filter(s=>s.name.toLowerCase().includes(q)||s.cat.toLowerCase().includes(q)).slice(0,8);
-  if(!m.length){res.innerHTML='<div class="w-search-result"><span class="w-search-result-name">No matches</span></div>';res.classList.add('show');return;}
+  if(!m.length){res.innerHTML='<div class="w-search-result"><span class="w-search-result-name">Aucun résultat</span></div>';res.classList.add('show');return;}
   res.innerHTML=m.map(s=>`<div class="w-search-result" data-id="${s.id}"><span class="w-search-result-name">${wEsc(s.name)} <span class="w-search-result-add">+</span></span><span class="w-search-result-meta">${wEsc(s.cat)} · ${s.defaultDose} ${wEsc(s.unit)} → ~${wFmt((s.defaultDose||0)*(s.mlPerUnit||0))}/day</span></div>`).join('');
   res.classList.add('show');
   res.querySelectorAll('.w-search-result').forEach(el=>el.addEventListener('click',()=>{
     const sub=SUBSTANCE_DB.find(x=>x.id===el.dataset.id); if(!sub) return;
-    if((wState.substances||[]).find(x=>x.id===sub.id)){alert('Already added — edit the dose below.');return;}
+    if((wState.substances||[]).find(x=>x.id===sub.id)){alert('Déjà ajouté. Modifie la dose ci-dessous.');return;}
     wState.substances.push({id:sub.id,name:sub.name,cat:sub.cat,unit:sub.unit,mlPerUnit:sub.mlPerUnit,defaultDose:sub.defaultDose,dose:sub.defaultDose});
     wSave(); w$('wSubSearch').value=''; res.classList.remove('show'); wRenderSubs(); wRenderWater();
   }));
@@ -447,7 +447,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.w-search-wrap')) w
 w$('wSettingsBtn').addEventListener('click',()=>{ wRenderSettings(); w$('wSetModalBg').classList.add('show'); });
 w$('wSetClose').addEventListener('click',()=>w$('wSetModalBg').classList.remove('show'));
 w$('wSetReset').addEventListener('click',async()=>{
-  if(!confirm('Wipe ALL water logs and settings?')) return;
+  if(!confirm('Effacer tout l’historique et les réglages de l’eau ?')) return;
   wState=wNormalize({});
   await WaterData.saveProfile({unit:wState.unit,bottle_ml:wState.bottleMl,glass_ml:wState.glassMl,weight_unit:wState.weightUnit,weight_kg:wState.profile.weightKg,age:wState.profile.age,sex:wState.profile.sex,activity_hrs_per_week:wState.profile.activityHrsPerWeek,caffeine_mg_per_day:wState.caffeineMgPerDay,substances:wState.substances});
   await WaterData.setLogCount(wToday(),0);

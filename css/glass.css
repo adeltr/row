@@ -43,7 +43,7 @@
   --accent-blue: #6B93FF; --accent-purple: #6B93FF; --accent-pink: #6B93FF;
   --color-blue: #6B93FF; --color-purple: #3DD0FF;
   --btn-primary: #fff; --btn-primary-color: #0b111c;
-  --bnav-bg: rgba(20,23,26,.5); --bnav-border: var(--glass-edge); --bnav-solid: #10151d;
+  --sheet: rgba(58,70,92,.44); --bnav-bg: rgba(20,23,26,.5); --bnav-border: var(--glass-edge); --bnav-solid: #10151d;
   --tabbar-inner-bg: var(--glass); --card-shadow: none;
   --ease-in: cubic-bezier(.22,.8,.24,1);
 }
@@ -66,7 +66,7 @@
   --warning: #96300F; --warn: #96300F; --accent-orange: #96300F; --danger: #96300F; --bad: #96300F; --accent-red: #96300F; --danger-text: #96300F;
   --accent-blue: #2F5BD8; --accent-purple: #2F5BD8; --accent-pink: #2F5BD8; --color-blue: #2F5BD8; --color-purple: #00587A;
   --btn-primary: #0b1220; --btn-primary-color: #fff;
-  --bnav-bg: rgba(255,255,255,.7); --bnav-solid: #fff;
+  --sheet: rgba(255,255,255,.64); --bnav-bg: rgba(255,255,255,.7); --bnav-solid: #fff;
 }
 
 /* ── Photo + voile ── */
@@ -111,10 +111,32 @@ html .stack-item.missed { box-shadow: inset 3px 0 0 var(--c4); }
 html .day-ring-fill, html .fc-ring .fill { filter: none !important; stroke: var(--c2) !important; }
 html .tdy-tile { border-radius: 16px; }
 
-/* Feuilles : opaques, pour ne jamais empiler deux verres */
-html :is(.modal, .po-modal, .rt-modal, .bottom-sheet, .stch-modal-inner, .obj-modal, .tb-modal) {
-  background: var(--bg-modal) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+/* Feuilles : du verre aussi. La page derrière est assombrie par le voile et très
+   floutée, pour que le texte reste lisible même au-dessus d'une carte blanche.
+   Le voile ne joue jamais sur l'opacité : elle couperait le flou pendant l'ouverture. */
+@property --dim { syntax: '<number>'; inherits: false; initial-value: .3; }
+@keyframes gl-dim { from { --dim: 0; } }
+html :is(.rl-bg, .cf-modal-overlay, .lib-detail-overlay, .lib-modal-overlay, .obj-modal-bg, .rt-modal-bg, .modal-bg, .po-modal-bg, .race-modal-bg, .stch-modal-overlay, .prog-sess-overlay, .wp-finish-modal) {
+  background: rgba(4,8,16, var(--dim, .3)) !important; opacity: 1; animation: gl-dim .28s ease !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+[data-theme="light"] :is(.rl-bg, .cf-modal-overlay, .lib-detail-overlay, .lib-modal-overlay, .obj-modal-bg, .rt-modal-bg, .modal-bg, .po-modal-bg, .race-modal-bg, .stch-modal-overlay, .prog-sess-overlay, .wp-finish-modal) { background: rgba(20,32,56, calc(var(--dim, .3) * .7)) !important; }
+html :is(.modal, .po-modal, .rt-modal, .bottom-sheet, .stch-modal-inner, .obj-modal, .tb-modal, .rl, .cf-modal, .lib-modal, .lib-detail-modal, .race-modal, .prog-sess-overlay-inner, .wp-finish-inner, .ob-card) {
+  background: var(--sheet) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(170%) !important; backdrop-filter: blur(36px) saturate(170%) !important;
+  border: 1px solid var(--glass-edge) !important; border-top-color: var(--glass-edge-top) !important; box-shadow: none !important;
+}
+/* Au-dessus de la barre d'onglets et du bouton + : sinon ils cachent « Enregistrer » */
+html :is(.cf-modal-overlay, .lib-detail-overlay, .lib-modal-overlay, .obj-modal-bg, .rt-modal-bg, .po-modal-bg, .race-modal-bg, .stch-modal-overlay, .prog-sess-overlay, .wp-finish-modal) { z-index: 9500; }
+html :is(.modal, .po-modal, .rt-modal, .stch-modal-inner, .cf-modal, .lib-modal, .race-modal, .prog-sess-overlay-inner, .wp-finish-inner) { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html .field-row > * { min-width: 0; } html .field-row input { width: 100%; min-width: 0; }
+/* Un seul style de bouton principal, lisible dans les deux thèmes */
+html :is(.pe-save-btn, .pse-add-btn, .wt-save-btn, .wp-save-btn, .stch-log-btn, .stch-modal-save, .stch-sp-complete-btn, .wt-overlay-primary, .cf-modal-save, .adv-analyze-btn, .lib-add-btn, .lib-action-btn.primary, .lib-page-save-btn, .lib-modal-save, .lib-note-save-btn) {
+  background: var(--btn-primary); color: var(--btn-primary-color); font-family: var(--font); font-size: 14px; font-weight: 600; border-radius: 14px; min-height: 44px;
+}
+[data-theme="light"] :is(.lib-fab, .ob-welcome-banner) { color: #fff; }
+[data-theme="light"] .lib-priority-btn.sel { color: #fff; }
+@media (max-width: 599px) { html :is(.modal, .po-modal, .rt-modal, .bottom-sheet, .stch-modal-inner, .obj-modal, .tb-modal, .rl, .cf-modal, .lib-modal, .lib-detail-modal, .race-modal, .prog-sess-overlay-inner, .wp-finish-inner, .ob-card) { border-width: 1px 0 0 !important; } }
 /* Cellules collantes de la grille : opaques pour que rien ne passe dessous */
 html :is(.rt-hd-date, .rt-hd-day-pct, .rt-cell-date, .rt-cell-pct) { background: transparent !important; }
 html .scrolls :is(.rt-hd-date, .rt-hd-day-pct, .rt-cell-date, .rt-cell-pct) { background: var(--gl-sticky, #1a212c) !important; }
@@ -185,9 +207,9 @@ html :is(.lib-fab, .fab) { bottom: calc(86px + env(safe-area-inset-bottom)) !imp
 .gl-enter { animation: gl-in .35s var(--ease-in) backwards; }
 
 /* ── Accessibilité ── */
-@media (prefers-reduced-transparency: reduce) { :root { --glass: var(--solid); --bnav-bg: var(--solid); } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, [data-theme] { --glass: var(--solid); --bnav-bg: var(--solid); } }
-@media (prefers-contrast: more) { :root, [data-theme] { --glass: var(--solid); --bnav-bg: var(--solid); --glass-edge: #fff; --glass-edge-top: #fff; } [data-theme="light"] { --glass-edge: #000; --glass-edge-top: #000; } }
+@media (prefers-reduced-transparency: reduce) { :root, [data-theme] { --glass: var(--solid); --sheet: var(--solid); --bnav-bg: var(--solid); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, [data-theme] { --glass: var(--solid); --sheet: var(--solid); --bnav-bg: var(--solid); } }
+@media (prefers-contrast: more) { :root, [data-theme] { --glass: var(--solid); --sheet: var(--solid); --bnav-bg: var(--solid); --glass-edge: #fff; --glass-edge-top: #fff; } [data-theme="light"] { --glass-edge: #000; --glass-edge-top: #000; } }
 @media (prefers-reduced-motion: reduce) {
   html::before { animation: none !important; translate: none; }
   .gl-enter { animation: ios-fade-in .2s ease backwards !important; }

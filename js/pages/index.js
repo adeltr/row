@@ -378,7 +378,7 @@ const ANTHROPIC_API_KEY = '';
     queueBtn.type = 'button';
     queueBtn.className = 'gm-queue-btn' + (goal.queued ? ' gm-queue-active' : '');
     queueBtn.textContent = '⚡';
-    queueBtn.title = 'Queue for productivity window';
+    queueBtn.title = 'Garder pour la plage de travail';
     if (readOnly) queueBtn.disabled = true;
     queueBtn.addEventListener('click', async () => {
       await GoalsData.updateGoal(goal.id, { queued: !goal.queued });
@@ -411,7 +411,7 @@ const ANTHROPIC_API_KEY = '';
     document.getElementById('gmProgressTotal').textContent = '/ ' + total;
     const label = document.getElementById('gmProgressLabel');
     if (total === 0)         label.textContent = 'aucun objectif';
-    else if (done === total) label.textContent = 'all done — solid day';
+    else if (done === total) label.textContent = 'tout est fait';
     else                     label.textContent = 'complete';
     document.getElementById('todayLabel').textContent = 'Aujourd’hui · ' + formatDate(todayDateStr);
     const bar = document.getElementById('gmBar');
@@ -624,9 +624,9 @@ const ANTHROPIC_API_KEY = '';
     const mSel = document.getElementById('gmLinkMonthly');
     const ySel = document.getElementById('gmLinkYearly');
     const mVal = mSel.value, yVal = ySel.value;
-    mSel.innerHTML = '<option value="">— none —</option>' +
+    mSel.innerHTML = '<option value="">— aucun —</option>' +
       _monthlyObjs.filter(o => o.status === 'Active').map(o => `<option value="${o.id}">${esc(o.title)}</option>`).join('');
-    ySel.innerHTML = '<option value="">— none —</option>' +
+    ySel.innerHTML = '<option value="">— aucun —</option>' +
       _yearlyObjs.filter(o => o.status === 'Active').map(o => `<option value="${o.id}">${esc(o.title)}</option>`).join('');
     mSel.value = mVal; ySel.value = yVal;
   }
@@ -648,7 +648,7 @@ const ANTHROPIC_API_KEY = '';
     const objs   = which === 'month' ? _monthlyObjs : _yearlyObjs;
     listEl.innerHTML = '';
     if (!objs.length) {
-      listEl.innerHTML = '<div class="empty-state">No objectives yet — add one above.</div>';
+      listEl.innerHTML = '<div class="empty-state">Aucun objectif. Ajoute le premier ci-dessus.</div>';
       return;
     }
     objs.forEach(obj => listEl.appendChild(buildObjCard(obj, which)));
@@ -698,7 +698,7 @@ const ANTHROPIC_API_KEY = '';
     delBtn.type = 'button'; delBtn.className = 'obj-action-btn danger'; delBtn.textContent = 'Supprimer';
     delBtn.addEventListener('click', async e => {
       e.stopPropagation();
-      if (!confirm('Delete this objective?')) return;
+      if (!confirm('Supprimer cet objectif ?')) return;
       if (which === 'month') await ObjData.deleteMonthlyObjective(obj.id);
       else await ObjData.deleteYearlyObjective(obj.id);
       loadObjectives();
@@ -722,7 +722,7 @@ const ANTHROPIC_API_KEY = '';
   function renderObjChildren(container, obj, which, linkedGoals) {
     if (which === 'year') {
       const monthly = _monthlyObjs;
-      if (!monthly.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">No monthly objectives for this year.</div>'; return; }
+      if (!monthly.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">Aucun objectif du mois cette année.</div>'; return; }
       monthly.forEach(mo => {
         const moLinked = _monthlyLinked[mo.id] || [];
         const p = computeObjProgress(mo, moLinked);
@@ -736,7 +736,7 @@ const ANTHROPIC_API_KEY = '';
         container.appendChild(row);
       });
     } else {
-      if (!linkedGoals.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">No linked todos yet.</div>'; return; }
+      if (!linkedGoals.length) { container.innerHTML = '<div class="empty-state" style="font-size:12px">Aucune tâche liée.</div>'; return; }
       linkedGoals.forEach(g => {
         const row = document.createElement('div');
         row.className = 'obj-child-row' + (g.done ? ' done-todo' : '');
@@ -767,29 +767,29 @@ const ANTHROPIC_API_KEY = '';
 
     bg.innerHTML = `<div class="obj-modal" role="dialog" aria-modal="true">
       <div class="obj-modal-hd">
-        <span class="obj-modal-ttl">${isNew ? 'New' : 'Edit'} ${which === 'month' ? 'Monthly' : 'Yearly'} Objective</span>
+        <span class="obj-modal-ttl">${isNew ? 'Nouvel objectif' : 'Modifier l’objectif'} ${which === 'month' ? 'du mois' : 'de l’année'}</span>
         <button class="obj-modal-x" type="button">×</button>
       </div>
-      <div class="obj-field"><label class="obj-label">Title</label>
-        <input class="obj-input" id="omTitle" type="text" placeholder="What do you want to achieve?" value="${esc(existingObj?.title||'')}"></div>
+      <div class="obj-field"><label class="obj-label">Titre</label>
+        <input class="obj-input" id="omTitle" type="text" placeholder="Que veux-tu atteindre ?" value="${esc(existingObj?.title||'')}"></div>
       <div class="obj-field"><label class="obj-label">Description</label>
-        <textarea class="obj-input obj-textarea" id="omDesc" placeholder="Optional details…">${esc(existingObj?.description||'')}</textarea></div>
+        <textarea class="obj-input obj-textarea" id="omDesc" placeholder="Détails (facultatif)…">${esc(existingObj?.description||'')}</textarea></div>
       <div class="obj-field obj-row">
-        <div class="obj-half"><label class="obj-label">Category</label>
-          <input class="obj-input" id="omCat" type="text" placeholder="e.g. Health" value="${esc(existingObj?.category||'')}"></div>
-        <div class="obj-half"><label class="obj-label">Target date</label>
+        <div class="obj-half"><label class="obj-label">Catégorie</label>
+          <input class="obj-input" id="omCat" type="text" placeholder="ex. Santé" value="${esc(existingObj?.category||'')}"></div>
+        <div class="obj-half"><label class="obj-label">Date visée</label>
           <input class="obj-input" id="omDate" type="date" value="${existingObj?.target_date || defaultTargetDate}"></div>
       </div>
       <div class="obj-field obj-row">
-        <div class="obj-half"><label class="obj-label">Status</label>
+        <div class="obj-half"><label class="obj-label">État</label>
           <select class="obj-input" id="omStatus">
             <option value="Active"${(!existingObj||existingObj.status==='Active')?' selected':''}>En cours</option>
-            <option value="Completed"${existingObj?.status==='Completed'?' selected':''}>Completed</option>
-            <option value="Abandoned"${existingObj?.status==='Abandoned'?' selected':''}>Abandoned</option>
+            <option value="Completed"${existingObj?.status==='Completed'?' selected':''}>Terminé</option>
+            <option value="Abandoned"${existingObj?.status==='Abandoned'?' selected':''}>Abandonné</option>
           </select></div>
         <div class="obj-half"><label class="obj-label">Progress mode</label>
           <select class="obj-input" id="omMode">
-            <option value="auto"${(!existingObj||existingObj.progress_mode==='auto')?' selected':''}>Auto (from todos)</option>
+            <option value="auto"${(!existingObj||existingObj.progress_mode==='auto')?' selected':''}>Auto (selon les tâches)</option>
             <option value="manual"${existingObj?.progress_mode==='manual'?' selected':''}>Manual</option>
           </select></div>
       </div>
@@ -818,7 +818,7 @@ const ANTHROPIC_API_KEY = '';
 
     if (!isNew) {
       bg.querySelector('#omDel').addEventListener('click', async () => {
-        if (!confirm('Delete this objective?')) return;
+        if (!confirm('Supprimer cet objectif ?')) return;
         if (which === 'month') await ObjData.deleteMonthlyObjective(existingObj.id);
         else await ObjData.deleteYearlyObjective(existingObj.id);
         close(); loadObjectives();
@@ -1001,7 +1001,7 @@ const ANTHROPIC_API_KEY = '';
         <button class="rt-action-btn" id="rtAbandonBtn" type="button" style="border:1px solid rgba(255,138,110,0.22);border-radius:8px;background:transparent;color:var(--danger);font-size:12px;font-weight:600;padding:5px 10px;cursor:pointer;font-family:inherit;">Abandon</button>
       </div>
       <div class="rt-challenge-stats">
-        <div class="rt-cstat"><div class="rt-cstat-num">${elapsed}</div><div class="rt-cstat-lbl">Days done</div></div>
+        <div class="rt-cstat"><div class="rt-cstat-num">${elapsed}</div><div class="rt-cstat-lbl">Jours faits</div></div>
         <div class="rt-cstat"><div class="rt-cstat-num">${remaining}</div><div class="rt-cstat-lbl">Remaining</div></div>
         <div class="rt-cstat"><div class="rt-cstat-num">${streak}</div><div class="rt-cstat-lbl">Série</div></div>
         <div class="rt-cstat"><div class="rt-cstat-num">${successRate}%</div><div class="rt-cstat-lbl">Success</div></div>
@@ -1010,7 +1010,7 @@ const ANTHROPIC_API_KEY = '';
     </div>`;
 
     wrap.querySelector('#rtAbandonBtn').addEventListener('click', async () => {
-      if (!confirm('Abandon this challenge?')) return;
+      if (!confirm('Abandonner ce défi ?')) return;
       await HabitsData.updateChallenge(ch.id, { status: 'abandoned' });
       loadRoutineTracker();
     });
@@ -1246,20 +1246,20 @@ const ANTHROPIC_API_KEY = '';
     bg.className = 'rt-modal-bg';
     bg.innerHTML = `<div class="rt-modal" role="dialog" aria-modal="true">
       <div class="rt-modal-hd">
-        <span class="rt-modal-ttl">${isNew ? 'New' : 'Edit'} Habit</span>
+        <span class="rt-modal-ttl">${isNew ? 'Nouvelle habitude' : 'Modifier l’habitude'}</span>
         <button class="rt-modal-x" type="button">×</button>
       </div>
-      <div class="rt-field"><label class="rt-label">Icon (emoji)</label>
+      <div class="rt-field"><label class="rt-label">Icône (emoji)</label>
         <input class="rt-input" id="rhIcon" type="text" maxlength="4" placeholder="🏃" value="${esc(existingHabit?.icon||'')}"></div>
-      <div class="rt-field"><label class="rt-label">Name</label>
-        <input class="rt-input" id="rhName" type="text" placeholder="e.g. Exercise" value="${esc(existingHabit?.name||'')}"></div>
+      <div class="rt-field"><label class="rt-label">Nom</label>
+        <input class="rt-input" id="rhName" type="text" placeholder="ex. Sport" value="${esc(existingHabit?.name||'')}"></div>
       <div class="rt-field" style="flex-direction:row;gap:10px">
-        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><label class="rt-label">Target value</label>
-          <input class="rt-input" id="rhTarget" type="number" min="0" placeholder="e.g. 8" value="${existingHabit?.target_value||''}"></div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><label class="rt-label">Unit</label>
-          <input class="rt-input" id="rhUnit" type="text" placeholder="glasses" value="${esc(existingHabit?.unit||'')}"></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><label class="rt-label">Objectif</label>
+          <input class="rt-input" id="rhTarget" type="number" min="0" placeholder="ex. 8" value="${existingHabit?.target_value||''}"></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><label class="rt-label">Unité</label>
+          <input class="rt-input" id="rhUnit" type="text" placeholder="verres" value="${esc(existingHabit?.unit||'')}"></div>
       </div>
-      ${!isNew ? `<div class="rt-field"><label class="rt-label">Status</label>
+      ${!isNew ? `<div class="rt-field"><label class="rt-label">État</label>
         <select class="rt-input" id="rhActive">
           <option value="1"${existingHabit?.active?' selected':''}>En cours</option>
           <option value="0"${!existingHabit?.active?' selected':''}>Archived</option>
@@ -1310,7 +1310,7 @@ const ANTHROPIC_API_KEY = '';
         <button class="rt-modal-x" type="button">×</button>
       </div>
       <div class="rt-field">
-        <textarea class="rt-input" id="rtNoteText" maxlength="280" style="resize:vertical;min-height:80px" placeholder="How did the day go? (max 280 chars)">${esc(existing?.note||'')}</textarea>
+        <textarea class="rt-input" id="rtNoteText" maxlength="280" style="resize:vertical;min-height:80px" placeholder="Comment s’est passée la journée ? (280 caractères max)">${esc(existing?.note||'')}</textarea>
         <span style="font-size:12px;color:var(--text-tertiary);text-align:right" id="rtNoteCount">${(existing?.note||'').length}/280</span>
       </div>
       <div class="rt-modal-actions">
@@ -1349,17 +1349,17 @@ const ANTHROPIC_API_KEY = '';
     const activeHabits = _habits.filter(h => h.active);
     bg.innerHTML = `<div class="rt-modal" role="dialog" aria-modal="true">
       <div class="rt-modal-hd">
-        <span class="rt-modal-ttl">Start a Challenge</span>
+        <span class="rt-modal-ttl">Lancer un défi</span>
         <button class="rt-modal-x" type="button">×</button>
       </div>
-      <div class="rt-field"><label class="rt-label">Challenge name</label>
-        <input class="rt-input" id="rcName" type="text" placeholder="e.g. 75 Hard" autocomplete="off"></div>
-      <div class="rt-field"><label class="rt-label">Duration (days)</label>
+      <div class="rt-field"><label class="rt-label">Nom du défi</label>
+        <input class="rt-input" id="rcName" type="text" placeholder="ex. 75 Hard" autocomplete="off"></div>
+      <div class="rt-field"><label class="rt-label">Durée (jours)</label>
         <input class="rt-input" id="rcDays" type="number" min="1" value="75"></div>
       <div class="rt-field"><label class="rt-label">Mode</label>
         <select class="rt-input" id="rcMode">
-          <option value="strict">Strict — missing a day resets streak</option>
-          <option value="lenient">Lenient — just marks the day missed</option>
+          <option value="strict">Strict : un jour manqué remet la série à zéro</option>
+          <option value="lenient">Souple : le jour est juste marqué manqué</option>
         </select></div>
       <div class="rt-field"><label class="rt-label">Include habits</label>
         <div class="rt-chal-habits" id="rcHabits">
@@ -1367,7 +1367,7 @@ const ANTHROPIC_API_KEY = '';
         </div></div>
       <div class="rt-modal-actions">
         <button class="rt-mbtn rt-mbtn-sec" id="rcCancel" type="button">Annuler</button>
-        <button class="rt-mbtn rt-mbtn-pri" id="rcSave" type="button">Start</button>
+        <button class="rt-mbtn rt-mbtn-pri" id="rcSave" type="button">Début</button>
       </div>
     </div>`;
     document.body.appendChild(bg);
@@ -1384,9 +1384,9 @@ const ANTHROPIC_API_KEY = '';
       const days = parseInt(bg.querySelector('#rcDays').value, 10);
       if (!name || !days || days < 1) return;
       const habitIds = [...bg.querySelectorAll('.rt-chal-habit-opt.selected')].map(o => o.dataset.id);
-      if (!habitIds.length) { alert('Select at least one habit.'); return; }
+      if (!habitIds.length) { alert('Choisis au moins une habitude.'); return; }
       const btn = bg.querySelector('#rcSave');
-      btn.disabled = true; btn.textContent = 'Starting…';
+      btn.disabled = true; btn.textContent = 'Lancement…';
       await HabitsData.addChallenge({
         name,
         duration_days: days,
@@ -1402,7 +1402,7 @@ const ANTHROPIC_API_KEY = '';
 
   document.getElementById('rtAddHabitBtn').addEventListener('click', () => openHabitModal(null));
   document.getElementById('rtStartChallengeBtn').addEventListener('click', () => {
-    if (_activeChallenges.length) { alert('Complete or abandon the current challenge first.'); return; }
+    if (_activeChallenges.length) { alert('Termine ou abandonne d’abord le défi en cours.'); return; }
     openChallengeModal();
   });
   document.getElementById('rtHist').addEventListener('toggle', e => { if (e.target.open) renderHabitGrid(); });

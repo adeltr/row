@@ -121,12 +121,12 @@ initUserMenu();
       const name = document.createElement('span');
       name.className = 'nw-name nw-name-edit';
       name.textContent = it.name;
-      name.title = 'Tap to rename';
+      name.title = 'Touche pour renommer';
       name.addEventListener('click', () => beginNwNameEdit(name, items, idx, cat.key));
       const amt = document.createElement('span');
       amt.className = 'nw-amt nw-amt-edit';
       amt.textContent = fmtMoney(it.amount);
-      amt.title = 'Tap to edit · type +500 to add, -200 to subtract, or a new total';
+      amt.title = 'Touche pour modifier : +500 ajoute, -200 retire, ou entre le nouveau total';
       amt.addEventListener('click', () => beginNwAmountEdit(amt, items, idx, cat.key));
       const del = document.createElement('button'); del.className = 'nw-del'; del.textContent = '×';
       del.addEventListener('click', () => {
@@ -284,7 +284,7 @@ initUserMenu();
       const sign = e.delta >= 0 ? '+' : '—';
       const cls = e.delta >= 0 ? 'up' : 'down';
       const amt = fmtMoney(Math.abs(e.delta));
-      const kind = e.kind === 'edit' ? 'EDIT' : (e.kind === 'delete' ? 'DELETE' : 'ADD');
+      const kind = e.kind === 'edit' ? 'modifié' : (e.kind === 'delete' ? 'supprimé' : 'ajouté');
       return '<div class="nw-activity-row" style="color:' + meta.color + '">'
         + '<span class="nw-activity-bar" style="background:' + meta.color + '"></span>'
         + '<div class="nw-activity-info">'
@@ -653,10 +653,10 @@ initUserMenu();
       let metaLine = '';
       const pills = [];
       if (it.fromCat && it.fromAccount) {
-        pills.push('<span class="sub-from-pill">from · ' + escapeHtml(it.fromAccount) + '</span>');
+        pills.push('<span class="sub-from-pill">depuis · ' + escapeHtml(it.fromAccount) + '</span>');
       }
       pills.push(
-        '<button class="sub-row-toggle' + (it.autoDeduct ? ' is-on' : '') + '" data-sub-toggle="' + idx + '" type="button" title="Auto-deduct from the linked account on each renewal">'
+        '<button class="sub-row-toggle' + (it.autoDeduct ? ' is-on' : '') + '" data-sub-toggle="' + idx + '" type="button" title="Déduire du compte lié à chaque renouvellement">'
         + '<span class="sub-row-toggle-dot"></span>'
         + (it.autoDeduct ? 'Auto-deduct ON' : 'Auto-deduct off')
         + '</button>'
@@ -683,16 +683,16 @@ initUserMenu();
       const actions = document.createElement('div');
       actions.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center';
       const editBtn = document.createElement('button');
-      editBtn.title = 'Edit';
+      editBtn.title = 'Modifier';
       editBtn.style.cssText = 'background:transparent;border:1px solid rgba(255,255,255,0.10);color:var(--text-tertiary);cursor:pointer;font-size:12px;padding:3px 7px;border-radius:5px;font-family:inherit;line-height:1';
       editBtn.textContent = '✏';
       editBtn.addEventListener('click', () => editSubInline(idx));
       const del = document.createElement('button');
-      del.title = 'Delete';
+      del.title = 'Supprimer';
       del.style.cssText = 'background:transparent;border:1px solid rgba(255,255,255,0.10);color:var(--text-tertiary);cursor:pointer;font-size:12px;padding:3px 7px;border-radius:5px;font-family:inherit;line-height:1';
       del.textContent = '×';
       del.addEventListener('click', () => {
-        if (!confirm('Delete "' + it.name + '"?')) return;
+        if (!confirm('Supprimer « ' + it.name + ' » ?')) return;
         if (it.id) FinanceData.deleteSub(it.id).catch(console.error);
         items.splice(idx, 1); storeSet('subs', items); renderSubs();
       });
@@ -709,7 +709,7 @@ initUserMenu();
         const arr = storeGet('subs') || [];
         if (!arr[i]) return;
         if (!arr[i].autoDeduct && (!arr[i].fromCat || !arr[i].fromAccount)) {
-          alert('Pick a "From account" first (use the edit button) so the deduction knows where to take the money from.');
+          alert('Choisis d’abord le compte à débiter, avec le bouton Modifier.');
           return;
         }
         arr[i].autoDeduct = !arr[i].autoDeduct;
@@ -736,7 +736,7 @@ initUserMenu();
     const accounts = (typeof listAllNwAccounts === 'function') ? listAllNwAccounts() : [];
     const ICONS = { bank: '🏦', stocks: '📈', crypto: '🪙', other: '💼' };
     if (!accounts.length) {
-      sel.innerHTML = '<option value="">No accounts yet</option>';
+      sel.innerHTML = '<option value="">Aucun compte</option>';
       sel.disabled = true;
       return;
     }
@@ -826,7 +826,7 @@ initUserMenu();
     const accounts = (typeof listAllNwAccounts === 'function') ? listAllNwAccounts() : [];
     const ICONS = { bank: '🏦', stocks: '📈', crypto: '🪙', other: '💼' };
     const currentFrom = (it.fromCat && it.fromAccount) ? (it.fromCat + '::' + it.fromAccount) : '';
-    const fromOpts = '<option value="">No account linked</option>' + accounts.map(a => {
+    const fromOpts = '<option value="">Aucun compte lié</option>' + accounts.map(a => {
       const v = a.catKey + '::' + a.itemName;
       return '<option value="' + v + '"' + (v === currentFrom ? ' selected' : '') + '>' + ICONS[a.catKey] + ' ' + escapeHtml(a.itemName) + '</option>';
     }).join('');
@@ -860,7 +860,7 @@ initUserMenu();
         if (ix > 0) { newFromCat = newFromVal.slice(0, ix); newFromAccount = newFromVal.slice(ix + 2); }
       }
       if (newAuto && (!newFromCat || !newFromAccount)) {
-        alert('Pick a "From account" — auto-deduct needs somewhere to take the money from.');
+        alert('Choisis le compte à débiter.');
         return;
       }
       if (!newName || isNaN(newAmtRaw)) return;
@@ -912,7 +912,7 @@ initUserMenu();
       const autoDeduct = !!(tEl && tEl.checked);
       // Guard: auto-deduct requires a linked account
       if (autoDeduct && (!fromCat || !fromAccount)) {
-        alert('Pick a "From account" first — auto-deduct needs to know where to take the money from.');
+        alert('Choisis d’abord le compte à débiter.');
         return;
       }
       const items = storeGet('subs') || [];
@@ -988,11 +988,11 @@ initUserMenu();
         heroPctEl.className = 'wish-hero-pct-num' + (cls === 'good' ? '' : (cls === 'warn' ? ' warn' : ' bad'));
       }
       if (heroFill) heroFill.style.width = Math.min(100, pct) + '%';
-      if (wishPctEl) wishPctEl.textContent = 'Your wishlist is ' + pct.toFixed(2) + '% of your ' + fmtMoney(grand) + ' net worth';
+      if (wishPctEl) wishPctEl.textContent = 'Tes envies représentent ' + pct.toFixed(2) + '% of your ' + fmtMoney(grand) + ' net worth';
     } else {
       if (heroPctEl) { heroPctEl.textContent = '—'; heroPctEl.className = 'wish-hero-pct-num'; }
       if (heroFill) heroFill.style.width = '0%';
-      if (wishPctEl) wishPctEl.textContent = 'Add accounts in Net Worth first to see this as a %';
+      if (wishPctEl) wishPctEl.textContent = 'Ajoute d’abord tes comptes pour voir le %';
     }
     if (wishCountEl) wishCountEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
 
@@ -1021,7 +1021,7 @@ initUserMenu();
         +   '<div class="wish-row-amt">' + fmtMoney(cost) + '</div>'
         +   '<div class="wish-row-pct ' + cls + '">' + pctText + ' of NW</div>'
         + '</div>'
-        + '<button class="wish-row-x" data-i="' + idx + '" aria-label="Remove">×</button>'
+        + '<button class="wish-row-x" data-i="' + idx + '" aria-label="Retirer">×</button>'
         + '</div>'
         + '<div class="wish-row-bar"><div class="wish-row-bar-fill ' + cls + '" style="width:' + fillPct + '%"></div></div>';
       wishList.appendChild(row);
@@ -1147,7 +1147,7 @@ initUserMenu();
     const prev = sel.value;
     const ICONS = { bank: '🏦', stocks: '📈', crypto: '🪙', other: '💼' };
     if (!accounts.length) {
-      sel.innerHTML = '<option value="">No accounts yet</option>';
+      sel.innerHTML = '<option value="">Aucun compte</option>';
       sel.disabled = true;
       return;
     }
@@ -1204,7 +1204,7 @@ initUserMenu();
       const arr = ordFmtArrival(o.date);
       const arrHtml = arr
         ? '<span class="ord-meta-pill date ' + arr.cls + '">' + arr.label + '</span>'
-        : '<span class="ord-meta-pill date">no arrival</span>';
+        : '<span class="ord-meta-pill date">date d’arrivée inconnue</span>';
       const row = document.createElement('div');
       row.className = 'ord-card cat-' + (o.fromCat || 'bank') + (isDeducted ? ' is-deducted' : '');
       const footHtml = isDeducted
@@ -1213,16 +1213,16 @@ initUserMenu();
           +   '<button class="ord-deduct-undo" data-undo-id="' + o.id + '">Undo</button>'
           + '</div>'
         : '<div class="ord-card-foot">'
-          +   '<button class="ord-deduct-btn" data-deduct-id="' + o.id + '">− Deduct from net worth</button>'
+          +   '<button class="ord-deduct-btn" data-deduct-id="' + o.id + '">− Déduire du patrimoine</button>'
           + '</div>';
       row.innerHTML =
           '<div class="ord-card-h">'
         +   '<div class="ord-card-name">' + escapeHtml(o.name) + '</div>'
         +   '<div class="ord-card-amt">' + fmtMoney(cost) + '</div>'
-        +   '<button class="ord-card-x" data-id="' + o.id + '" aria-label="Remove">×</button>'
+        +   '<button class="ord-card-x" data-id="' + o.id + '" aria-label="Retirer">×</button>'
         + '</div>'
         + '<div class="ord-card-meta">'
-        +   '<span class="ord-meta-pill from">from · ' + fromAccountLabel + '</span>'
+        +   '<span class="ord-meta-pill from">depuis · ' + fromAccountLabel + '</span>'
         +   '<span class="ord-meta-pill pct ' + pctCls + '">' + pctText + '</span>'
         +   arrHtml
         + '</div>'
@@ -1261,7 +1261,7 @@ initUserMenu();
     if (!order) return;
     const accounts = listAllNwAccounts();
     if (!accounts.length) {
-      alert('Add at least one net worth account before deducting.');
+      alert('Ajoute au moins un compte avant de déduire.');
       return;
     }
     const ICONS = { bank: '🏦', stocks: '📈', crypto: '🪙', other: '💼' };
@@ -1275,13 +1275,13 @@ initUserMenu();
         + (insufficient ? 'data-insuf="1" ' : '')
         + '>'
         + ICONS[a.catKey] + ' ' + escapeHtml(a.itemName)
-        + '<small>' + fmtMoney(a.amountCHF) + (insufficient ? ' · not enough' : ' available') + '</small>'
+        + '<small>' + fmtMoney(a.amountCHF) + (insufficient ? ' · pas assez' : ' available') + '</small>'
         + '</button>';
     }).join('');
     const chooser = document.createElement('div');
     chooser.className = 'ord-deduct-chooser';
     chooser.innerHTML =
-        '<div class="ord-deduct-chooser-title">Deduct ' + fmtMoney(cost) + ' from…</div>'
+        '<div class="ord-deduct-chooser-title">Déduire ' + fmtMoney(cost) + ' de…</div>'
       + '<div class="ord-deduct-options">' + optsHtml + '</div>'
       + '<button class="ord-deduct-cancel" type="button">Annuler</button>';
     cardEl.appendChild(chooser);
@@ -1304,7 +1304,7 @@ initUserMenu();
     const items = storeGet('nw:' + catKey) || [];
     const itemIdx = items.findIndex(it => String(it.name) === String(itemName));
     if (itemIdx < 0) {
-      alert('That account no longer exists. Refresh the chooser.');
+      alert('Ce compte n’existe plus. Recharge la page.');
       return;
     }
     const cost = Number(order.amount) || 0;
@@ -1364,7 +1364,7 @@ initUserMenu();
     if (!prev) return;
     const aRaw = parseFloat(costEl && costEl.value);
     if (!costEl || isNaN(aRaw) || aRaw <= 0) {
-      prev.textContent = 'Type a cost — preview will show what % of net worth it takes.';
+      prev.textContent = 'Entre un prix pour voir sa part de ton patrimoine.';
       prev.className = 'ord-add-preview';
       return;
     }

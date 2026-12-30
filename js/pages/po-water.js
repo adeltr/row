@@ -138,7 +138,7 @@ initUserMenu();
   }
   function unitLabelPlural() {
     if (state.unit === 'bottle') return 'bottles';
-    if (state.unit === 'glass')  return 'glasses';
+    if (state.unit === 'glass')  return 'verres';
     if (state.unit === 'oz')     return 'oz';
     return 'ml';
   }
@@ -188,11 +188,11 @@ initUserMenu();
 
     // Helper text
     const helper = $('waterHelper');
-    if (count === 0) { helper.textContent = 'Start the day — first one in.'; helper.classList.remove('good'); }
-    else if (pctRaw < 50) { helper.textContent = 'Behind pace — drink one in the next hour.'; helper.classList.remove('good'); }
+    if (count === 0) { helper.textContent = 'Commence la journée avec une première bouteille.'; helper.classList.remove('good'); }
+    else if (pctRaw < 50) { helper.textContent = 'En retard : bois une bouteille dans l’heure.'; helper.classList.remove('good'); }
     else if (pctRaw < 100) { helper.textContent = (targetUnits - count) + ' to go. Pacing well.'; helper.classList.remove('good'); }
-    else if (pctRaw < 130) { helper.textContent = '✓ Target hit — top up if you train this evening.'; helper.classList.add('good'); }
-    else { helper.textContent = 'Strong — way past target.'; helper.classList.add('good'); }
+    else if (pctRaw < 130) { helper.textContent = '✓ Objectif atteint. Bois un peu plus si tu t’entraînes ce soir.'; helper.classList.add('good'); }
+    else { helper.textContent = 'Bravo, objectif largement dépassé.'; helper.classList.add('good'); }
 
     // Disable minus when at zero
     $('waterMinusBtn').disabled = count <= 0;
@@ -213,15 +213,15 @@ initUserMenu();
     let html = '';
     html += '<div class="why-row"><span class="why-label">Base (' + wDisp + ' ' + u + ' × 35 ml)</span><span class="why-val">' + fmtMl(calc.base) + '</span></div>';
     if (calc.exercise > 0)
-      html += '<div class="why-row"><span class="why-label">+ Exercise (' + state.profile.activityHrsPerWeek + ' h/wk)</span><span class="why-val">+ ' + fmtMl(calc.exercise) + '</span></div>';
+      html += '<div class="why-row"><span class="why-label">+ Sport (' + state.profile.activityHrsPerWeek + ' h/sem.)</span><span class="why-val">+ ' + fmtMl(calc.exercise) + '</span></div>';
     if (calc.caffeine > 0)
-      html += '<div class="why-row"><span class="why-label">+ Caffeine (' + state.caffeineMgPerDay + ' mg/day)</span><span class="why-val">+ ' + fmtMl(calc.caffeine) + '</span></div>';
+      html += '<div class="why-row"><span class="why-label">+ Caféine (' + state.caffeineMgPerDay + ' mg/jour)</span><span class="why-val">+ ' + fmtMl(calc.caffeine) + '</span></div>';
     (state.substances || []).forEach(s => {
       html += '<div class="why-row"><span class="why-label">+ ' + escape(s.name) + ' (' + escape(subDoseLabel(s)) + ')</span><span class="why-val">+ ' + fmtMl(subExtraMl(s)) + '</span></div>';
     });
     if (calc.adjust > 0)
-      html += '<div class="why-row"><span class="why-label">+ Sex / age adjustment</span><span class="why-val">+ ' + fmtMl(calc.adjust) + '</span></div>';
-    html += '<div class="why-row total"><span class="why-label">Daily target</span><span class="why-val">' + fmtMl(calc.total) + ' ≈ ' + targetUnits + ' ' + unitLabelPlural() + '</span></div>';
+      html += '<div class="why-row"><span class="why-label">+ Ajustement sexe / âge</span><span class="why-val">+ ' + fmtMl(calc.adjust) + '</span></div>';
+    html += '<div class="why-row total"><span class="why-label">Objectif du jour</span><span class="why-val">' + fmtMl(calc.total) + ' ≈ ' + targetUnits + ' ' + unitLabelPlural() + '</span></div>';
     wrap.innerHTML = html;
   }
 
@@ -247,7 +247,7 @@ initUserMenu();
         + '<div class="hist-bar-wrap"><div class="hist-bar-fill ' + cls + '" style="width:' + pct + '%"></div></div>'
         + '<span class="hist-count">' + count + '/' + target + '</span>'
         + '</div>';
-    }).join('') || '<div style="text-align:center;font-size:12px;color:var(--text-3);padding:12px 0">No logs yet.</div>';
+    }).join('') || '<div style="text-align:center;font-size:12px;color:var(--text-3);padding:12px 0">Rien de noté.</div>';
   }
 
   function renderSparkline(target) {
@@ -355,20 +355,20 @@ initUserMenu();
   function renderSubsList() {
     const list = $('subsList');
     if (!state.substances || !state.substances.length) {
-      list.innerHTML = '<div style="font-size:12px;color:var(--text-3);text-align:center;padding:14px 0;font-style:italic;">No substances added.</div>';
+      list.innerHTML = '<div style="font-size:12px;color:var(--text-3);text-align:center;padding:14px 0;font-style:italic;">Aucune substance ajoutée.</div>';
       return;
     }
     list.innerHTML = state.substances.map((s, i) =>
       '<div class="sub-row" data-i="' + i + '">'
       + '<div class="sub-row-info">'
       +   '<div class="sub-row-name">' + escape(s.name) + '</div>'
-      +   '<div class="sub-row-meta">+ ' + fmtMl(subExtraMl(s)) + ' / day · ' + escape(s.cat || '') + '</div>'
+      +   '<div class="sub-row-meta">+ ' + fmtMl(subExtraMl(s)) + ' / jour · ' + escape(s.cat || '') + '</div>'
       + '</div>'
       + '<div class="sub-row-dose">'
       +   '<input type="number" class="sub-dose-input" data-i="' + i + '" min="0" step="0.5" value="' + (s.dose != null ? s.dose : s.defaultDose) + '">'
       +   '<span class="sub-dose-unit">' + escape(s.unit || '') + '</span>'
       + '</div>'
-      + '<button class="sub-row-del" data-i="' + i + '" aria-label="Remove">×</button>'
+      + '<button class="sub-row-del" data-i="' + i + '" aria-label="Retirer">×</button>'
       + '</div>'
     ).join('');
     list.querySelectorAll('.sub-dose-input').forEach(inp => {
@@ -379,7 +379,7 @@ initUserMenu();
         // Re-render the meta line for this row + the why card
         const row = inp.closest('.sub-row');
         const meta = row.querySelector('.sub-row-meta');
-        meta.textContent = '+ ' + fmtMl(subExtraMl(state.substances[i])) + ' / day · ' + (state.substances[i].cat || '');
+        meta.textContent = '+ ' + fmtMl(subExtraMl(state.substances[i])) + ' / jour · ' + (state.substances[i].cat || '');
         renderWater();
       });
     });
@@ -400,7 +400,7 @@ initUserMenu();
       s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q)
     ).slice(0, 8);
     if (!matches.length) {
-      results.innerHTML = '<div class="search-result"><span class="search-result-name">No matches</span><span class="search-result-meta">Try a different name or category</span></div>';
+      results.innerHTML = '<div class="search-result"><span class="search-result-name">Aucun résultat</span><span class="search-result-meta">Essaie un autre nom ou une autre catégorie</span></div>';
       results.classList.add('show');
       return;
     }
@@ -417,7 +417,7 @@ initUserMenu();
         const id = el.dataset.id;
         const sub = SUBSTANCE_DB.find(x => x.id === id);
         if (!sub) return;
-        if ((state.substances || []).find(x => x.id === id)) { alert('Already added — edit the dose below.'); return; }
+        if ((state.substances || []).find(x => x.id === id)) { alert('Déjà ajouté. Modifie la dose ci-dessous.'); return; }
         state.substances.push({
           id: sub.id, name: sub.name, cat: sub.cat,
           unit: sub.unit, mlPerUnit: sub.mlPerUnit,
@@ -456,15 +456,15 @@ initUserMenu();
     r.onload = () => {
       try {
         const parsed = JSON.parse(r.result);
-        if (!confirm('Replace ALL current data with the imported file?')) return;
+        if (!confirm('Remplacer toutes les données par ce fichier ?')) return;
         state = normalize(parsed);
         saveState(); renderSettings(); renderAll();
-      } catch (err) { alert('Import failed: ' + err.message); }
+      } catch (err) { alert('Import impossible : ' + err.message); }
     };
     r.readAsText(f);
   });
   $('setReset').addEventListener('click', async () => {
-    if (!confirm('Wipe ALL water logs and settings? This cannot be undone.')) return;
+    if (!confirm('Effacer tout l’historique et les réglages de l’eau ? C’est définitif.')) return;
     state = normalize({});
     await WaterData.saveProfile({
       unit: state.unit,

@@ -39,13 +39,13 @@
         <span class="stack-ticker-dot"></span>
         <span class="stack-ticker-label">Stack</span>
         <span class="stack-ticker-sep">·</span>
-        <span class="stack-ticker-msg" id="stackTickerMsg">All caught up — keep it rolling</span>
+        <span class="stack-ticker-msg" id="stackTickerMsg">Tout est pris, continue comme ça</span>
         <span class="stack-ticker-count" id="stackTickerCount">0/0</span>
       </div>
       <div class="stack-head">
         <div class="sf-eyebrow">Compléments du jour</div>
         <div class="sf-title">Coche au fur et à mesure</div>
-        <div class="stack-progress-text" id="stackProgressText">— / — taken today · resets at 6 AM</div>
+        <div class="stack-progress-text" id="stackProgressText">— / — pris aujourd’hui · remis à zéro à 6 h</div>
       </div>
       <div class="stack-progress-track"><div id="stackProgressBar" class="stack-progress-fill"></div></div>
       <div id="stackGroups"></div>
@@ -60,13 +60,13 @@
   <div data-tab-panel="water" hidden>
     <div class="w-header">
       <h2 class="w-title">Eau</h2>
-      <button class="w-icon-btn" id="wSettingsBtn" title="Settings" aria-label="Settings">
+      <button class="w-icon-btn" id="wSettingsBtn" title="Réglages" aria-label="Réglages">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
     <div class="w-divider"><span>Eau</span></div>
     <div class="w-card">
-      <div class="water-label" id="wWaterUnitLabel">Bottles drank today</div>
+      <div class="water-label" id="wWaterUnitLabel">Bouteilles bues aujourd’hui</div>
       <div class="water-row">
         <span class="water-num" id="wWaterNum">0</span>
         <span class="water-target" id="wWaterTarget">/ 9</span>
@@ -86,10 +86,10 @@
       <div class="water-actions">
         <button class="water-minus-btn" id="wWaterMinusBtn" type="button" aria-label="Undo last">−</button>
         <button class="water-plus-btn" id="wWaterPlusBtn" type="button">
-          <span id="wWaterPlusLabel">Drank a bottle</span><span>↑</span>
+          <span id="wWaterPlusLabel">Une bouteille bue</span><span>↑</span>
         </button>
       </div>
-      <div class="water-helper" id="wWaterHelper">Start the day — first one in.</div>
+      <div class="water-helper" id="wWaterHelper">Commence la journée avec une première bouteille.</div>
       <button class="why-toggle" id="wWhyToggle" type="button" aria-expanded="false">
         <span>Pourquoi cet objectif ?</span><span class="why-arrow">▾</span>
       </button>
@@ -242,75 +242,75 @@
   <div class="modal stack-add-modal">
     <h3>Ajouter un complément</h3>
     <div class="stack-name-wrap" style="margin-bottom:12px">
-      <input id="stackAddName" type="text" placeholder="Name (e.g. B-complex)" class="stack-input" autocomplete="off" spellcheck="false" style="width:100%">
+      <input id="stackAddName" type="text" placeholder="Nom (ex. complexe B)" class="stack-input" autocomplete="off" spellcheck="false" style="width:100%">
       <div id="stackSearchResults" class="stack-search-results" hidden></div>
     </div>
-    <input id="stackAddDose" type="text" placeholder="Dose (e.g. 1 cap)" class="stack-input" style="width:100%;display:block;margin-bottom:12px">
+    <input id="stackAddDose" type="text" placeholder="Dose (ex. 1 gélule)" class="stack-input" style="width:100%;display:block;margin-bottom:12px">
     <select id="stackAddWindow" class="stack-input stack-select" style="width:100%;display:block;margin-bottom:20px">
       <option value="morning">Matin</option>
       <option value="lunch">Midi</option>
       <option value="evening">Soir</option>
       <option value="anytime">N’importe quand</option>
     </select>
-    <button id="stackAddBtn" class="stack-add-btn" style="width:100%;padding:14px;font-size:15px">+ Add to stack</button>
+    <button id="stackAddBtn" class="stack-add-btn" style="width:100%;padding:14px;font-size:15px">+ Ajouter</button>
   </div>
 </div>
 
 <!-- Water settings modal -->
 <div class="modal-bg" id="wSetModalBg">
   <div class="modal">
-    <h3>Water settings</h3>
+    <h3>Réglages de l’eau</h3>
     <div class="modal-section">
-      <h4>Profile</h4>
+      <h4>Profil</h4>
       <div class="field-row">
         <div class="field"><label>Poids</label><input type="number" id="wSetWeight" step="0.5" min="20" max="300"></div>
-        <div class="field"><label>Weight unit</label>
+        <div class="field"><label>Unité de poids</label>
           <div class="seg" id="wSetWeightUnit"><button data-u="kg">kg</button><button data-u="lb">lb</button></div>
         </div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Age</label><input type="number" id="wSetAge" min="13" max="100"></div>
-        <div class="field"><label>Sex</label>
-          <div class="seg" id="wSetSex"><button data-s="m">Male</button><button data-s="f">Female</button><button data-s="o">Autre</button></div>
+        <div class="field"><label>Âge</label><input type="number" id="wSetAge" min="13" max="100"></div>
+        <div class="field"><label>Sexe</label>
+          <div class="seg" id="wSetSex"><button data-s="m">Homme</button><button data-s="f">Femme</button><button data-s="o">Autre</button></div>
         </div>
       </div>
-      <div class="field"><label>Activity (training hours/week)</label><input type="number" id="wSetActivity" min="0" max="40" step="0.5"></div>
+      <div class="field"><label>Activité (heures de sport par semaine)</label><input type="number" id="wSetActivity" min="0" max="40" step="0.5"></div>
     </div>
     <div class="modal-section">
-      <h4>Display</h4>
-      <div class="field"><label>Show water as</label>
-        <div class="seg" id="wSetUnit"><button data-u="bottle">Bottles</button><button data-u="glass">Glasses</button><button data-u="oz">oz</button><button data-u="ml">ml</button></div>
+      <h4>Affichage</h4>
+      <div class="field"><label>Afficher l’eau en</label>
+        <div class="seg" id="wSetUnit"><button data-u="bottle">Bouteilles</button><button data-u="glass">Verres</button><button data-u="oz">oz</button><button data-u="ml">ml</button></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Bottle size (ml)</label><input type="number" id="wSetBottleMl" min="100" max="2000" step="50"></div>
-        <div class="field"><label>Glass size (ml)</label><input type="number" id="wSetGlassMl" min="100" max="500" step="10"></div>
+        <div class="field"><label>Taille d’une bouteille (ml)</label><input type="number" id="wSetBottleMl" min="100" max="2000" step="50"></div>
+        <div class="field"><label>Taille d’un verre (ml)</label><input type="number" id="wSetGlassMl" min="100" max="500" step="10"></div>
       </div>
     </div>
     <div class="modal-section">
-      <h4>Caffeine</h4>
+      <h4>Caféine</h4>
       <div class="field">
-        <label>Average caffeine per day (mg)</label>
+        <label>Caféine moyenne par jour (mg)</label>
         <input type="number" id="wSetCaffeine" min="0" max="1000" step="10">
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">~1 cup coffee = 95 mg · espresso = 75 mg · energy drink = 160 mg.</div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">Un café filtre = 95 mg · un espresso = 75 mg · une boisson énergisante = 160 mg.</div>
       </div>
     </div>
     <div class="modal-section">
-      <h4>Stimulants &amp; meds</h4>
+      <h4>Stimulants et médicaments</h4>
       <div class="field">
-        <label>Search to add</label>
+        <label>Chercher pour ajouter</label>
         <div class="w-search-wrap">
-          <input type="text" class="w-search-input" id="wSubSearch" placeholder="Type a name (Adderall, Concerta…)" autocomplete="off">
+          <input type="text" class="w-search-input" id="wSubSearch" placeholder="Entre un nom (Adderall, Concerta…)" autocomplete="off">
           <div class="w-search-results" id="wSubResults"></div>
         </div>
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">Each substance bumps your daily water target.</div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;line-height:1.4">Chaque substance augmente ton objectif d’eau.</div>
       </div>
       <div class="w-subs-list" id="wSubsList"></div>
     </div>
     <div class="modal-section">
-      <h4>Data</h4>
-      <button class="btn-secondary" id="wSetReset" style="color:var(--bad);border-color:rgba(255,138,138,0.3)">Reset all water data</button>
+      <h4>Données</h4>
+      <button class="btn-secondary" id="wSetReset" style="color:var(--bad);border-color:rgba(255,138,138,0.3)">Effacer les données d’eau</button>
     </div>
-    <div class="modal-actions"><button class="btn-primary" id="wSetClose">Done</button></div>
+    <div class="modal-actions"><button class="btn-primary" id="wSetClose">Terminé</button></div>
   </div>
 </div>
 

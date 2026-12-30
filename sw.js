@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v13';
+const CACHE_NAME = 'allin-v14';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',

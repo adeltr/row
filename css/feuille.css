@@ -2,8 +2,8 @@
 
 .rl-open { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0 0 14px; padding: 12px 16px; border: 1px dashed rgba(255,255,255,.35); border-radius: 20px; background: var(--row); color: var(--text-primary); font-family: var(--font); text-align: left; cursor: pointer; }
 .rl-open svg { flex: 0 0 24px; } .rl-open b { display: block; font-size: 15px; font-weight: 600; } .rl-open span span { font-size: 13px; color: var(--text-secondary); }
-.rl-bg { position: fixed; inset: 0; z-index: 9600; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.5); animation: ios-fade-in .2s ease; }
-.rl { display: flex; flex-direction: column; width: 100%; max-width: 640px; height: 92vh; height: 92dvh; background: var(--bg-modal); border-radius: 28px 28px 0 0; animation: ios-slide-up .35s var(--ease-ios); overflow: hidden; }
+.rl-bg { position: fixed; inset: 0; z-index: 9600; display: flex; align-items: flex-end; justify-content: center; }
+.rl { display: flex; flex-direction: column; width: 100%; max-width: 640px; height: 92vh; height: 92dvh; border-radius: 28px 28px 0 0; animation: ios-slide-up .35s var(--ease-ios); overflow: hidden; }
 @media (min-width: 700px) { .rl-bg { align-items: center; } .rl { height: 86vh; border-radius: 28px; } }
 .rl-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; } .rl-top h2 { margin: 0; font: 600 20px var(--font); letter-spacing: -.02em; }
 .rl-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--row); color: var(--text-primary); font-size: 22px; line-height: 1; cursor: pointer; }

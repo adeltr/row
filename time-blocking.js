@@ -285,18 +285,18 @@
     var bg = document.createElement('div');
     bg.className = 'tb-modal-bg';
     bg.innerHTML = '<div class="tb-modal" role="dialog" aria-modal="true">'
-      + '<div class="tb-modal-hd"><span class="tb-modal-ttl">' + (isNew ? 'New Block' : 'Edit Block') + '</span>'
-      + '<button class="tb-modal-x" aria-label="Close">×</button></div>'
-      + '<div class="tb-mf"><label class="tb-ml">Title</label>'
-      + '<input class="tb-mi" id="tbMTitle" type="text" placeholder="What are you doing?" autocomplete="off" value="' + esc(title) + '"></div>'
+      + '<div class="tb-modal-hd"><span class="tb-modal-ttl">' + (isNew ? 'Nouveau bloc' : 'Modifier le bloc') + '</span>'
+      + '<button class="tb-modal-x" aria-label="Fermer">×</button></div>'
+      + '<div class="tb-mf"><label class="tb-ml">Titre</label>'
+      + '<input class="tb-mi" id="tbMTitle" type="text" placeholder="Que fais-tu ?" autocomplete="off" value="' + esc(title) + '"></div>'
       + '<div class="tb-mf tb-mf-row">'
-      + '<div class="tb-mf-half"><label class="tb-ml">Start</label>'
+      + '<div class="tb-mf-half"><label class="tb-ml">Début</label>'
       + '<input class="tb-mi" id="tbMStart" type="time" value="' + minsToTimeInput(startMins) + '"></div>'
-      + '<div class="tb-mf-half"><label class="tb-ml">End</label>'
+      + '<div class="tb-mf-half"><label class="tb-ml">Fin</label>'
       + '<input class="tb-mi" id="tbMEnd" type="time" value="' + minsToTimeInput(endMins) + '"></div></div>'
-      + '<div class="tb-mf"><label class="tb-ml">Category</label><div class="tb-cats" id="tbMCats"></div></div>'
-      + '<div class="tb-mf"><label class="tb-ml">Link to goal</label>'
-      + '<select class="tb-mi tb-msel" id="tbMGoal"><option value="">— none —</option>'
+      + '<div class="tb-mf"><label class="tb-ml">Catégorie</label><div class="tb-cats" id="tbMCats"></div></div>'
+      + '<div class="tb-mf"><label class="tb-ml">Lier à un objectif</label>'
+      + '<select class="tb-mi tb-msel" id="tbMGoal"><option value="">— aucun —</option>'
       + todayGoals.map(function(g){ return '<option value="' + esc(g) + '"' + (g === linkedGoal ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('')
       + '</select></div>'
       + '<div class="tb-mf"><label class="tb-ml">Notes</label>'
@@ -338,7 +338,7 @@
 
     if (!isNew) {
       bg.querySelector('#tbMDel').addEventListener('click', async function() {
-        if (!confirm('Delete this block?')) return;
+        if (!confirm('Supprimer ce bloc ?')) return;
         await Store.deleteBlock(block.id);
         closeModal();
       });
@@ -351,7 +351,7 @@
       var eStr = bg.querySelector('#tbMEnd').value;
       var sMin = timeInputToMins(sStr);
       var eMin = timeInputToMins(eStr);
-      if (isNaN(sMin) || isNaN(eMin) || eMin <= sMin) { alert('End time must be after start time.'); return; }
+      if (isNaN(sMin) || isNaN(eMin) || eMin <= sMin) { alert('L’heure de fin doit être après l’heure de début.'); return; }
       var sDate = timelineToDate(dateStr, sMin);
       var eDate = timelineToDate(dateStr, eMin);
       var goalVal  = bg.querySelector('#tbMGoal').value;
@@ -791,7 +791,7 @@
     nextBtn.type = 'button'; nextBtn.textContent = '›';
     nextBtn.style.cssText = prevBtn.style.cssText;
     var todayBtn = document.createElement('button');
-    todayBtn.type = 'button'; todayBtn.textContent = 'Today';
+    todayBtn.type = 'button'; todayBtn.textContent = 'Aujourd’hui';
     todayBtn.style.cssText = 'border:1px solid rgba(255,255,255,0.10);border-radius:7px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);font-family:inherit;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;padding:4px 10px;';
 
     prevBtn.addEventListener('click',  function() { navWeek(-7); });
@@ -808,7 +808,7 @@
     var stats = document.createElement('div');
     stats.id = 'tbStats';
     stats.className = 'tb-stats';
-    stats.textContent = 'Loading…';
+    stats.textContent = 'Chargement…';
     card.appendChild(stats);
 
     // Day view scroll + timeline

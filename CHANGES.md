@@ -44,6 +44,12 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
+## 30 décembre 2026 (2) — fenêtres en verre
+
+- Toutes les fenêtres (import de relevé, vision, habitudes, dépenses, livres, gym, eau) passent en verre, avec un contraste mesuré d'au moins 4,5:1 dans les deux thèmes. Fond uni si le téléphone réduit la transparence.
+- La barre du bas ne cache plus les boutons « Enregistrer » (Gym, Finances, Lecture) ; « Nouvel aliment » ne déborde plus.
+- Un seul style de bouton principal. Fenêtres et messages encore en anglais traduits.
+
 ## 30 décembre 2026 — relevés PDF, routine en un geste, vision
 
 - **Routine** : la liste du jour est en premier. Un toucher coche, un second décoche. Bandeau des 7 derniers jours pour rattraper un oubli, « Tout cocher », type de cardio en pastilles sous la ligne (plus de fenêtre). La case change tout de suite ; en cas d'échec elle revient en arrière avec un message. L'ancienne grille est dans « Historique jour par jour ».

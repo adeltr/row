@@ -130,7 +130,7 @@ async function startReading(id) {
   loadQueue();
 }
 async function deleteBook(id) {
-  if (!confirm('Delete this book?')) return;
+  if (!confirm('Supprimer ce livre ?')) return;
   await LibData.deleteBook(id);
   loadQueue();
 }
@@ -206,22 +206,22 @@ function openCompleteModal(id, books) {
   ov.innerHTML = `<div class="lib-modal">
     <div class="lib-modal-title">Mark "${esc(book?.title||'')}" as completed</div>
     <div class="lib-modal-field">
-      <label class="lib-modal-label">Rating</label>
+      <label class="lib-modal-label">Note</label>
       <div class="lib-complete-rating" id="cmRating">
         ${[1,2,3,4,5].map(i=>`<span class="lib-complete-star" data-val="${i}">⭐</span>`).join('')}
       </div>
     </div>
     <div class="lib-modal-field">
-      <label class="lib-modal-label">Key takeaways (optional)</label>
-      <textarea class="lib-modal-input" id="cmTakeaways" style="min-height:80px;resize:vertical" placeholder="What did you learn?"></textarea>
+      <label class="lib-modal-label">À retenir (facultatif)</label>
+      <textarea class="lib-modal-input" id="cmTakeaways" style="min-height:80px;resize:vertical" placeholder="Qu’as-tu appris ?"></textarea>
     </div>
     <div class="lib-modal-field">
-      <label class="lib-modal-label">Personal notes (optional)</label>
+      <label class="lib-modal-label">Notes personnelles (facultatif)</label>
       <textarea class="lib-modal-input" id="cmNotes" style="min-height:60px;resize:vertical" placeholder="Thoughts, reflections…"></textarea>
     </div>
     <div class="lib-modal-actions">
       <button class="lib-modal-cancel" id="cmCancel">Annuler</button>
-      <button class="lib-modal-save" id="cmSave">Finish reading</button>
+      <button class="lib-modal-save" id="cmSave">Terminer la lecture</button>
     </div>
   </div>`;
   document.body.appendChild(ov);
@@ -262,10 +262,10 @@ async function loadCompleted() {
 function renderStats(s) {
   const grid = document.getElementById('libStatsGrid');
   grid.innerHTML = [
-    { val: s.completed,          label: 'Total finished' },
-    { val: s.completedThisYear,  label: 'This year' },
-    { val: s.totalPages > 999 ? Math.round(s.totalPages/1000)+'k' : s.totalPages, label: 'Pages read' },
-    { val: s.avgRating ? '⭐ '+s.avgRating : '—', label: 'Avg rating' },
+    { val: s.completed,          label: 'Total terminés' },
+    { val: s.completedThisYear,  label: 'Cette année' },
+    { val: s.totalPages > 999 ? Math.round(s.totalPages/1000)+'k' : s.totalPages, label: 'Pages lues' },
+    { val: s.avgRating ? '⭐ '+s.avgRating : '—', label: 'Note moyenne' },
     { val: s.reading,            label: 'In progress' },
     { val: s.queue,              label: 'In queue' },
   ].map(x => `<div class="lib-stat-card"><div class="lib-stat-val">${x.val ?? 0}</div><div class="lib-stat-label">${x.label}</div></div>`).join('');
@@ -348,27 +348,27 @@ function openBookModal(book = null) {
   const ov = document.createElement('div');
   ov.className = 'lib-modal-overlay';
   ov.innerHTML = `<div class="lib-modal">
-    <div class="lib-modal-title">${isEdit ? 'Edit book' : 'Add a book'}</div>
+    <div class="lib-modal-title">${isEdit ? 'Modifier le livre' : 'Ajouter un livre'}</div>
     <div class="lib-modal-row">
       <div class="lib-modal-field" style="flex:2">
-        <label class="lib-modal-label">Title *</label>
-        <input class="lib-modal-input" id="lmTitle" type="text" placeholder="Book title" value="${esc(book?.title||'')}">
+        <label class="lib-modal-label">Titre *</label>
+        <input class="lib-modal-input" id="lmTitle" type="text" placeholder="Titre du livre" value="${esc(book?.title||'')}">
       </div>
       <div class="lib-modal-field" style="flex:1">
-        <label class="lib-modal-label">Author</label>
-        <input class="lib-modal-input" id="lmAuthor" type="text" placeholder="Author name" value="${esc(book?.author||'')}">
+        <label class="lib-modal-label">Auteur</label>
+        <input class="lib-modal-input" id="lmAuthor" type="text" placeholder="Nom de l’auteur" value="${esc(book?.author||'')}">
       </div>
     </div>
     <div class="lib-modal-row">
       <div class="lib-modal-field">
-        <label class="lib-modal-label">Category</label>
+        <label class="lib-modal-label">Catégorie</label>
         <select class="lib-modal-input" id="lmCat">
           <option value="">—</option>
           ${['finance','tech','strategy','philosophy','science','fiction','self-help','business','other'].map(c=>`<option value="${c}" ${book?.category===c?'selected':''}>${c}</option>`).join('')}
         </select>
       </div>
       <div class="lib-modal-field">
-        <label class="lib-modal-label">Difficulty</label>
+        <label class="lib-modal-label">Difficulté</label>
         <select class="lib-modal-input" id="lmDiff">
           <option value="">—</option>
           ${['easy','medium','hard','expert'].map(d=>`<option value="${d}" ${book?.difficulty===d?'selected':''}>${DIFF_LABELS[d]}</option>`).join('')}
@@ -378,35 +378,35 @@ function openBookModal(book = null) {
     <div class="lib-modal-row">
       <div class="lib-modal-field">
         <label class="lib-modal-label">Pages</label>
-        <input class="lib-modal-input" id="lmPages" type="number" placeholder="e.g. 320" value="${book?.pages||''}">
+        <input class="lib-modal-input" id="lmPages" type="number" placeholder="ex. 320" value="${book?.pages||''}">
       </div>
       <div class="lib-modal-field">
-        <label class="lib-modal-label">Est. hours</label>
-        <input class="lib-modal-input" id="lmHours" type="number" step="0.5" placeholder="e.g. 6" value="${book?.estimated_hours||''}">
+        <label class="lib-modal-label">Heures estimées</label>
+        <input class="lib-modal-input" id="lmHours" type="number" step="0.5" placeholder="ex. 6" value="${book?.estimated_hours||''}">
       </div>
     </div>
     <div class="lib-modal-field">
-      <label class="lib-modal-label">Priority</label>
+      <label class="lib-modal-label">Priorité</label>
       <div class="lib-priority-row" id="lmPriorityRow">
         ${[1,2,3,4,5].map(i=>`<button type="button" class="lib-priority-btn ${(book?.priority||3)===i?'sel':''}" data-val="${i}">${'★'.repeat(i)}</button>`).join('')}
       </div>
     </div>
     <div class="lib-modal-field">
-      <label class="lib-modal-label">Tags (comma separated)</label>
-      <input class="lib-modal-input" id="lmTags" type="text" placeholder="e.g. investing, must-read" value="${esc((book?.tags||[]).join(', '))}">
+      <label class="lib-modal-label">Étiquettes (séparées par des virgules)</label>
+      <input class="lib-modal-input" id="lmTags" type="text" placeholder="ex. investissement, à lire" value="${esc((book?.tags||[]).join(', '))}">
     </div>
     <div class="lib-modal-row">
       <div class="lib-modal-field">
-        <label class="lib-modal-label">Link to monthly objective</label>
+        <label class="lib-modal-label">Lié à l’objectif du mois</label>
         <select class="lib-modal-input" id="lmObjMonth">
-          <option value="">— none —</option>
+          <option value="">— aucun —</option>
           ${_monthlyObjs.map(o=>`<option value="${o.id}" ${book?.linked_objective_id===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}
         </select>
       </div>
       <div class="lib-modal-field">
-        <label class="lib-modal-label">Link to yearly objective</label>
+        <label class="lib-modal-label">Lié à l’objectif de l’année</label>
         <select class="lib-modal-input" id="lmObjYear">
-          <option value="">— none —</option>
+          <option value="">— aucun —</option>
           ${_yearlyObjs.map(o=>`<option value="${o.id}" ${book?.linked_yearly_id===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}
         </select>
       </div>
@@ -432,7 +432,7 @@ function openBookModal(book = null) {
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   if (isEdit) {
     document.getElementById('lmDel').addEventListener('click', async () => {
-      if (!confirm('Delete this book?')) return;
+      if (!confirm('Supprimer ce livre ?')) return;
       await LibData.deleteBook(book.id); ov.remove(); loadQueue();
     });
   }
@@ -480,21 +480,21 @@ async function openDetailModal(bookId) {
     <div class="lib-detail-body" id="detBody">
       <div data-dtab-panel="info">
         <div class="lib-detail-meta-grid">
-          ${detail.category  ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Category</div><div class="lib-detail-meta-val">${esc(detail.category)}</div></div>` : ''}
+          ${detail.category  ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Catégorie</div><div class="lib-detail-meta-val">${esc(detail.category)}</div></div>` : ''}
           ${detail.pages     ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Pages</div><div class="lib-detail-meta-val">${detail.pages}</div></div>` : ''}
-          ${detail.difficulty? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Difficulty</div><div class="lib-detail-meta-val">${DIFF_LABELS[detail.difficulty]||detail.difficulty}</div></div>` : ''}
-          ${detail.rating    ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Rating</div><div class="lib-detail-meta-val">${stars(detail.rating)}</div></div>` : ''}
+          ${detail.difficulty? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Difficulté</div><div class="lib-detail-meta-val">${DIFF_LABELS[detail.difficulty]||detail.difficulty}</div></div>` : ''}
+          ${detail.rating    ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Note</div><div class="lib-detail-meta-val">${stars(detail.rating)}</div></div>` : ''}
           ${detail.started_at  ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Started</div><div class="lib-detail-meta-val">${detail.started_at}</div></div>` : ''}
-          ${detail.finished_at ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Finished</div><div class="lib-detail-meta-val">${detail.finished_at}</div></div>` : ''}
+          ${detail.finished_at ? `<div class="lib-detail-meta-item"><div class="lib-detail-meta-label">Terminés</div><div class="lib-detail-meta-val">${detail.finished_at}</div></div>` : ''}
         </div>
         ${(detail.key_takeaways||[]).length ? `<div style="margin-bottom:12px"><div class="lib-detail-meta-label" style="margin-bottom:6px">Key takeaways</div>${(detail.key_takeaways||[]).map(t=>`<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px">• ${esc(t)}</div>`).join('')}</div>` : ''}
-        ${detail.personal_notes ? `<div><div class="lib-detail-meta-label" style="margin-bottom:6px">Personal notes</div><div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap">${esc(detail.personal_notes)}</div></div>` : ''}
-        ${detail.status === 'completed' ? `<button class="lib-action-btn" id="detReread" style="margin-top:16px;width:100%">Re-read (move to queue)</button>` : ''}
+        ${detail.personal_notes ? `<div><div class="lib-detail-meta-label" style="margin-bottom:6px">Notes personnelles</div><div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap">${esc(detail.personal_notes)}</div></div>` : ''}
+        ${detail.status === 'completed' ? `<button class="lib-action-btn" id="detReread" style="margin-top:16px;width:100%">Relire (remettre dans la liste)</button>` : ''}
       </div>
       <div data-dtab-panel="notes" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
           <span style="font-size:12px;color:var(--text-tertiary)">${detail.notes.length} note${detail.notes.length!==1?'s':''}</span>
-          <button class="lib-export-btn" id="detExport">Copy all notes</button>
+          <button class="lib-export-btn" id="detExport">Copier toutes les notes</button>
         </div>
         <div id="detNotesList">${renderNotesList(detail.notes)}</div>
         <div class="lib-add-note-form">
@@ -504,9 +504,9 @@ async function openDetailModal(bookId) {
             <option value="idea">Idea</option>
             <option value="summary">Summary</option>
           </select>
-          <textarea id="detNoteContent" placeholder="Add a note, quote, or idea…" style="margin-top:8px;width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:8px;color:var(--text-primary);font-family:var(--font);font-size:13px;padding:10px 12px;outline:none;resize:vertical;min-height:72px"></textarea>
+          <textarea id="detNoteContent" placeholder="Ajoute une note, une citation ou une idée…" style="margin-top:8px;width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:8px;color:var(--text-primary);font-family:var(--font);font-size:13px;padding:10px 12px;outline:none;resize:vertical;min-height:72px"></textarea>
           <div class="lib-note-add-row">
-            <button class="lib-note-save-btn" id="detNoteSave">Add note</button>
+            <button class="lib-note-save-btn" id="detNoteSave">Ajouter la note</button>
           </div>
         </div>
       </div>
@@ -533,7 +533,7 @@ async function openDetailModal(bookId) {
   // Notes
   document.getElementById('detExport')?.addEventListener('click', () => {
     const text = detail.notes.map(n => `[${n.note_type.toUpperCase()}]\n${n.content}`).join('\n\n---\n\n');
-    navigator.clipboard.writeText(text).then(() => { const btn = document.getElementById('detExport'); if (btn) { btn.textContent = 'Copied!'; setTimeout(()=>{ if(btn)btn.textContent='Copy all notes'; }, 1500); } });
+    navigator.clipboard.writeText(text).then(() => { const btn = document.getElementById('detExport'); if (btn) { btn.textContent = 'Copied!'; setTimeout(()=>{ if(btn)btn.textContent='Copier toutes les notes'; }, 1500); } });
   });
 
   document.getElementById('detNoteSave')?.addEventListener('click', async () => {
@@ -551,7 +551,7 @@ async function openDetailModal(bookId) {
 }
 
 function renderNotesList(notes) {
-  if (!notes.length) return '<div style="color:var(--text-tertiary);font-size:12px;padding:8px 0">No notes yet.</div>';
+  if (!notes.length) return '<div style="color:var(--text-tertiary);font-size:12px;padding:8px 0">Aucune note.</div>';
   return notes.map(n => `
     <div class="lib-note-card" data-nid="${n.id}">
       <div class="lib-note-type">${NOTE_TYPE_ICONS[n.note_type]||'•'} ${n.note_type}</div>

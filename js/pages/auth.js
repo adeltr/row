@@ -31,7 +31,7 @@
   forgotLink.addEventListener('click', async () => {
     const email = document.getElementById('email').value.trim();
     if (!email) {
-      errorMsg.textContent = 'Enter your email address first.';
+      errorMsg.textContent = 'Entre d’abord ton adresse courriel.';
       errorMsg.classList.add('show');
       return;
     }
@@ -44,7 +44,7 @@
       errorMsg.textContent = error.message;
       errorMsg.classList.add('show');
     } else {
-      successMsg.textContent = 'Reset link sent — check your email.';
+      successMsg.textContent = 'Lien envoyé, regarde tes courriels.';
       successMsg.classList.add('show');
     }
   });
@@ -69,7 +69,7 @@
       } else {
         const { error } = await signUp(email, password);
         if (error) throw error;
-        successMsg.textContent = 'Account created! Sign in now (or check email if confirmation is enabled).';
+        successMsg.textContent = 'Compte créé. Connecte-toi, ou confirme d’abord ton courriel.';
         successMsg.classList.add('show');
         submitBtn.textContent = 'Create Account';
         submitBtn.disabled = false;

@@ -95,7 +95,7 @@ import { supabase } from '../supabase.js';
     const programs = await loadPublicPrograms().catch(() => []);
     const list = document.getElementById('obProgList');
     if (!programs.length) {
-      list.innerHTML = '<div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:12px">No programs available yet.</div>';
+      list.innerHTML = '<div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:12px">Aucun programme pour l’instant.</div>';
       return;
     }
     list.innerHTML = programs.slice(0, 8).map(p => `
@@ -128,10 +128,10 @@ import { supabase } from '../supabase.js';
 
   // ── Screen 6: Habits ──
   const PRESET_HABITS = [
-    { icon: '💧', name: 'Drink water' },
+    { icon: '💧', name: 'Boire de l’eau' },
     { icon: '🏋️', name: 'Work out' },
     { icon: '🏃', name: 'RUN / CARDIO 5 km' },
-    { icon: '📚', name: 'Read 30 min' },
+    { icon: '📚', name: 'Lire 30 min' },
     { icon: '🧘', name: 'Stretch' },
     { icon: '😴', name: 'Sleep 8h' },
     { icon: '🥗', name: 'Hit calories' },
@@ -234,7 +234,7 @@ import { supabase } from '../supabase.js';
 
     } catch (err) {
       console.error('Onboarding error:', err);
-      btn.disabled = false; btn.textContent = 'Finish setup →';
+      btn.disabled = false; btn.textContent = 'Terminer →';
     }
   }
 })();

@@ -121,7 +121,7 @@
       <div class="gm-card" id="gmCardToday">
         <div class="gm-header">
           <div class="gm-header-left">
-            <div class="gm-eyebrow" id="todayLabel">Today —</div>
+            <div class="gm-eyebrow" id="todayLabel">Aujourd’hui</div>
             <div class="gm-progress-row">
               <span class="gm-progress-num"   id="gmProgressNum">0</span>
               <span class="gm-progress-total" id="gmProgressTotal">/ 0</span>
@@ -150,12 +150,12 @@
           <button type="button" class="gm-link-toggle" id="gmLinkToggle">▸ Relier à un objectif</button>
           <div class="gm-link-panel" id="gmLinkPanel">
             <div class="gm-link-col">
-              <span class="gm-link-label">Monthly</span>
-              <select class="gm-link-sel" id="gmLinkMonthly"><option value="">— none —</option></select>
+              <span class="gm-link-label">Par mois</span>
+              <select class="gm-link-sel" id="gmLinkMonthly"><option value="">— aucun —</option></select>
             </div>
             <div class="gm-link-col">
-              <span class="gm-link-label">Yearly</span>
-              <select class="gm-link-sel" id="gmLinkYearly"><option value="">— none —</option></select>
+              <span class="gm-link-label">Par an</span>
+              <select class="gm-link-sel" id="gmLinkYearly"><option value="">— aucun —</option></select>
             </div>
           </div>
         </div>
@@ -209,11 +209,11 @@
 
     <!-- Screen 1: Welcome -->
     <div class="ob-screen active" id="obScreen1">
-      <div class="ob-title">Welcome to All In 👋</div>
-      <div class="ob-subtitle">Let's set up your dashboard in 2 minutes.</div>
+      <div class="ob-title">Bienvenue dans All In</div>
+      <div class="ob-subtitle">On prépare ton tableau de bord en 2 minutes.</div>
       <div class="ob-field">
-        <label class="ob-label" for="obName">Your name (optional)</label>
-        <input class="ob-input" id="obName" type="text" placeholder="e.g. Alex" autocomplete="given-name">
+        <label class="ob-label" for="obName">Ton prénom (facultatif)</label>
+        <input class="ob-input" id="obName" type="text" placeholder="ex. Alex" autocomplete="given-name">
       </div>
       <div class="ob-btn-row">
         <button class="ob-btn-next" id="obNext1">Continue →</button>
@@ -222,12 +222,12 @@
 
     <!-- Screen 2: Feature Showcase -->
     <div class="ob-screen" id="obScreen2">
-      <div class="ob-title">What All In can do</div>
-      <div class="ob-subtitle">Everything you need, in one app.</div>
+      <div class="ob-title">Ce que fait All In</div>
+      <div class="ob-subtitle">Tout ce qu’il te faut, dans une seule app.</div>
       <div class="ob-features">
         <div class="ob-feature-card">
           <span class="ob-feature-emoji">🎯</span>
-          <div><div class="ob-feature-title">Goals &amp; Habits</div><div class="ob-feature-desc">Set daily, monthly, and yearly objectives. Track habits with streaks and challenges.</div></div>
+          <div><div class="ob-feature-title">Goals &amp; Habits</div><div class="ob-feature-desc">Fixe des objectifs par jour, mois et année. Suis tes habitudes avec des séries et des défis.</div></div>
         </div>
         <div class="ob-feature-card">
           <span class="ob-feature-emoji">🥗</span>
@@ -239,7 +239,7 @@
         </div>
         <div class="ob-feature-card">
           <span class="ob-feature-emoji">🧘</span>
-          <div><div class="ob-feature-title">Stretching</div><div class="ob-feature-desc">Build stretching routines with photos. Track your streak and flexibility progress.</div></div>
+          <div><div class="ob-feature-title">Stretching</div><div class="ob-feature-desc">Crée des routines d’étirement avec photos et suis tes progrès.</div></div>
         </div>
         <div class="ob-feature-card">
           <span class="ob-feature-emoji">🏃</span>
@@ -247,10 +247,10 @@
         </div>
         <div class="ob-feature-card">
           <span class="ob-feature-emoji">💰</span>
-          <div><div class="ob-feature-title">Finance</div><div class="ob-feature-desc">Track net worth, subscriptions, and expenses across bank, stocks, crypto, and more.</div></div>
+          <div><div class="ob-feature-title">Finance</div><div class="ob-feature-desc">Suis ton patrimoine, tes abonnements et tes dépenses.</div></div>
         </div>
       </div>
-      <div class="ob-features-tagline">All of this in one app. Let's set you up.</div>
+      <div class="ob-features-tagline">Tout dans une seule app. On prépare la tienne.</div>
       <div class="ob-btn-row">
         <button class="ob-btn-next" id="obNext2">Continue →</button>
       </div>
@@ -259,7 +259,7 @@
     <!-- Screen 3: Body & Nutrition -->
     <div class="ob-screen" id="obScreen3">
       <div class="ob-title">Body &amp; Nutrition</div>
-      <div class="ob-subtitle">We'll calculate your daily calorie target from this.</div>
+      <div class="ob-subtitle">On calcule ta cible de calories à partir de ça.</div>
       <div class="ob-row2">
         <div class="ob-field">
           <label class="ob-label" for="obWeight">Charge (kg)</label>
@@ -272,31 +272,31 @@
       </div>
       <div class="ob-row2">
         <div class="ob-field">
-          <label class="ob-label" for="obAge">Age</label>
+          <label class="ob-label" for="obAge">Âge</label>
           <input class="ob-input" id="obAge" type="number" min="10" max="100" placeholder="28" inputmode="numeric">
         </div>
         <div class="ob-field">
-          <label class="ob-label">Sex</label>
+          <label class="ob-label">Sexe</label>
           <div class="ob-seg" id="obSexSeg">
-            <div class="ob-seg-btn active" data-val="male">Male</div>
-            <div class="ob-seg-btn" data-val="female">Female</div>
+            <div class="ob-seg-btn active" data-val="male">Homme</div>
+            <div class="ob-seg-btn" data-val="female">Femme</div>
           </div>
         </div>
       </div>
       <div class="ob-field">
-        <label class="ob-label">Activity level</label>
+        <label class="ob-label">Niveau d’activité</label>
         <div class="ob-select-row" id="obActivityRow">
           <div class="ob-opt" data-val="sedentary"><span class="ob-opt-icon">🪑</span>Sedentary<span class="ob-opt-desc">Desk job</span></div>
           <div class="ob-opt" data-val="light"><span class="ob-opt-icon">🚶</span>Light<span class="ob-opt-desc">1–3×/wk</span></div>
           <div class="ob-opt selected" data-val="moderate"><span class="ob-opt-icon">🏃</span>Modéré<span class="ob-opt-desc">3–5×/wk</span></div>
           <div class="ob-opt" data-val="active"><span class="ob-opt-icon">💪</span>En cours<span class="ob-opt-desc">6–7×/wk</span></div>
-          <div class="ob-opt" data-val="very_active"><span class="ob-opt-icon">🔥</span>Very active<span class="ob-opt-desc">2×/day</span></div>
+          <div class="ob-opt" data-val="very_active"><span class="ob-opt-icon">🔥</span>Très actif<span class="ob-opt-desc">2×/jour</span></div>
         </div>
       </div>
       <div class="ob-field">
         <label class="ob-label">Objectif</label>
         <div class="ob-select-row" id="obGoalRow">
-          <div class="ob-opt" data-val="lose"><span class="ob-opt-icon">📉</span>Lose<span class="ob-opt-desc">Cut weight</span></div>
+          <div class="ob-opt" data-val="lose"><span class="ob-opt-icon">📉</span>Lose<span class="ob-opt-desc">Perdre du poids</span></div>
           <div class="ob-opt selected" data-val="maintain"><span class="ob-opt-icon">⚖️</span>Maintain<span class="ob-opt-desc">Stay lean</span></div>
           <div class="ob-opt" data-val="gain"><span class="ob-opt-icon">📈</span>Gain<span class="ob-opt-desc">Build mass</span></div>
         </div>
@@ -309,10 +309,10 @@
 
     <!-- Screen 4: Gym Setup -->
     <div class="ob-screen" id="obScreen4">
-      <div class="ob-title">Gym Setup</div>
-      <div class="ob-subtitle">Configure your training preferences.</div>
+      <div class="ob-title">Réglages Gym</div>
+      <div class="ob-subtitle">Règle tes préférences d’entraînement.</div>
       <div class="ob-field">
-        <label class="ob-label">Weight unit</label>
+        <label class="ob-label">Unité de poids</label>
         <div class="ob-seg" id="obUnitSeg">
           <div class="ob-seg-btn active" data-val="kg">kg</div>
           <div class="ob-seg-btn" data-val="lbs">lbs</div>
@@ -336,19 +336,19 @@
     <!-- Screen 5: Running -->
     <div class="ob-screen" id="obScreen5">
       <div class="ob-title">Running</div>
-      <div class="ob-subtitle">Track runs, ACWR, VDOT &amp; race predictions.</div>
+      <div class="ob-subtitle">Suis tes courses, ta charge et tes prévisions de temps.</div>
       <div class="ob-toggle-row">
-        <span class="ob-toggle-label">Do you run?</span>
+        <span class="ob-toggle-label">Tu cours ?</span>
         <div class="ob-toggle" id="obRunToggle"></div>
       </div>
       <div id="obRunWrap" style="display:none">
         <div class="ob-row2">
           <div class="ob-field">
-            <label class="ob-label" for="obShoeName">Shoe name</label>
+            <label class="ob-label" for="obShoeName">Nom de la paire</label>
             <input class="ob-input" id="obShoeName" type="text" placeholder="Nike Pegasus 41" autocomplete="off">
           </div>
           <div class="ob-field">
-            <label class="ob-label" for="obShoeBrand">Brand</label>
+            <label class="ob-label" for="obShoeBrand">Marque</label>
             <input class="ob-input" id="obShoeBrand" type="text" placeholder="Nike" autocomplete="off">
           </div>
         </div>
@@ -362,15 +362,15 @@
     <!-- Screen 6: Habits & Goals -->
     <div class="ob-screen" id="obScreen6">
       <div class="ob-title">Daily Habits</div>
-      <div class="ob-subtitle">Pick habits to track every day.</div>
+      <div class="ob-subtitle">Choisis les habitudes à suivre chaque jour.</div>
       <div class="ob-habit-grid" id="obHabitGrid"></div>
       <div class="ob-field" style="margin-top:16px">
-        <label class="ob-label" for="obObjTitle">First monthly objective (optional)</label>
-        <input class="ob-input" id="obObjTitle" type="text" placeholder="e.g. Run 100 km this month" autocomplete="off">
+        <label class="ob-label" for="obObjTitle">Premier objectif du mois (facultatif)</label>
+        <input class="ob-input" id="obObjTitle" type="text" placeholder="ex. Courir 100 km ce mois-ci" autocomplete="off">
       </div>
       <div class="ob-btn-row">
         <button class="ob-btn-skip" id="obSkip6">Skip</button>
-        <button class="ob-btn-next" id="obNext6">Finish setup →</button>
+        <button class="ob-btn-next" id="obNext6">Terminer →</button>
       </div>
     </div>
 
@@ -380,7 +380,7 @@
 <!-- Welcome banner (shown after wizard completes) -->
 <div id="obWelcomeBanner" class="ob-welcome-banner" role="status">
   You're all set! Welcome to All In. 💍
-  <span style="opacity:0.55;font-size:12px;margin-left:8px">(tap to dismiss)</span>
+  <span style="opacity:0.55;font-size:12px;margin-left:8px">(touche pour fermer)</span>
 </div>
 
 <script type="module" src="js/pages/index-2.js"></script>
