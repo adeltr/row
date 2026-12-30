@@ -3,6 +3,7 @@ import { requireAuth } from '../auth.js';
 import { initUserMenu } from '../user-menu.js';
 import * as FinanceData from '../finance-data.js';
 import * as CfData from '../cashflow-data.js';
+import * as TZ from '../tz.js';
 import * as Advisor from '../financial-advisor.js';
 await requireAuth();
 initUserMenu();
@@ -36,10 +37,10 @@ initUserMenu();
   // and ORD_FROM_META hasn't been initialized yet.
   // ============================================================
   const ORD_FROM_META = {
-    bank:   { name: 'Bank',   color: '#7DD3FC' },
-    stocks: { name: 'Stocks', color: '#6EE7B7' },
-    crypto: { name: 'Crypto', color: '#FBBF24' },
-    other:  { name: 'Other',  color: '#B794F4' }
+    bank:   { name: 'Bank',   color: '#ffffff' },
+    stocks: { name: 'Stocks', color: '#3DD0FF' },
+    crypto: { name: 'Crypto', color: '#FF8A6E' },
+    other:  { name: 'Other',  color: '#6B93FF' }
   };
 
   // ============================================================
@@ -300,11 +301,11 @@ initUserMenu();
   // Each NW category gets a fixed color; subs get red because outflow.
   // ============================================================
   const NW_SLICE_META = {
-    bank:   { name: 'Bank',     color: '#7DD3FC' },
-    stocks: { name: 'Stocks',   color: '#6EE7B7' },
-    crypto: { name: 'Crypto',   color: '#FBBF24' },
-    other:  { name: 'Other',    color: '#B794F4' },
-    subs:   { name: 'Subs/yr',  color: '#FF8A8A' }
+    bank:   { name: 'Bank',     color: '#ffffff' },
+    stocks: { name: 'Stocks',   color: '#3DD0FF' },
+    crypto: { name: 'Crypto',   color: '#FF8A6E' },
+    other:  { name: 'Other',    color: '#6B93FF' },
+    subs:   { name: 'Subs/yr',  color: '#FF8A6E' }
   };
   function donutArcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
     const x1o = cx + rOuter * Math.cos(startAngle);
@@ -371,7 +372,7 @@ initUserMenu();
     }
     empty.classList.add('hidden');
     total.textContent = fmtMoney(grand).split(' ')[1] || fmtMoney(grand);
-    count.textContent = slices.length + ' slice' + (slices.length === 1 ? '' : 's');
+    count.textContent = slices.length + ' part' + (slices.length === 1 ? '' : 's');
 
     // Sort largest first
     slices.sort((a, b) => b.value - a.value);
@@ -413,7 +414,7 @@ initUserMenu();
     storeSet(NW_HISTORY_KEY, hist);
     clearTimeout(_histSaveTimer);
     _histSaveTimer = setTimeout(() => {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = TZ.todayStr();
       FinanceData.recordHistory(today, v).catch(console.error);
     }, 2000);
   }
@@ -455,7 +456,7 @@ initUserMenu();
     const last = hist[hist.length - 1].v;
     const change = last - first;
     const direction = Math.abs(change) < 0.005 ? 'flat' : (change > 0 ? 'up' : 'down');
-    const color = direction === 'up' ? '#6BE3A4' : direction === 'down' ? '#FF8A8A' : 'var(--text-tertiary)';
+    const color = direction === 'up' ? '#3DD0FF' : direction === 'down' ? '#FF8A6E' : 'var(--text-tertiary)';
     svg.style.color = color;
     if (deltaEl) {
       deltaEl.classList.remove('up', 'down');
@@ -706,7 +707,7 @@ initUserMenu();
         const arr = storeGet('subs') || [];
         if (!arr[i]) return;
         if (!arr[i].autoDeduct && (!arr[i].fromCat || !arr[i].fromAccount)) {
-          alert('Pick a "From account" first (use the ✏ edit button) so the deduction knows where to take the money from.');
+          alert('Pick a "From account" first (use the edit button) so the deduction knows where to take the money from.');
           return;
         }
         arr[i].autoDeduct = !arr[i].autoDeduct;
@@ -1831,7 +1832,7 @@ initUserMenu();
         <div class="cf-cat-entries">
           ${rows.map(e => `
           <div class="cf-entry-row">
-            <span class="cf-entry-name" title="${esc2(e.notes||'')}">${esc2(e.name)}${e.is_recurring ? ' <span style="font-size:10.5px;color:var(--text-tertiary)">(récurrent)</span>' : ''}</span>
+            <span class="cf-entry-name" title="${esc2(e.notes||'')}">${esc2(e.name)}${e.is_recurring ? ' <span style="font-size:11px;color:var(--text-tertiary)">(récurrent)</span>' : ''}</span>
             <span class="cf-entry-amt">${cfFmtEntry(e)}</span>
             <div class="cf-entry-btns">
               <button class="cf-entry-btn" data-id="${e.id}" data-dir="expense" data-action="edit">✏️</button>
@@ -1880,7 +1881,7 @@ initUserMenu();
     const legend = document.getElementById('cfDonutLegend');
     const total = Object.values(breakdown).reduce((s, v) => s + v, 0);
     if (!total) { svg.innerHTML = ''; legend.innerHTML = '<div style="color:var(--text-tertiary);font-size:11px;padding-top:4px">Aucune dépense</div>'; return; }
-    const PALETTE = ['#d4a853','#6BE3A4','#7DD3FC','#B794F4','#FF6B6B','#F2C063','#E07658','#80CBC4'];
+    const PALETTE = ['#6B93FF','#3DD0FF','#ffffff','#6B93FF','#FF8A6E','#FF8A6E','#E07658','#80CBC4'];
     const cats = Object.entries(breakdown).sort((a,b) => b[1]-a[1]);
     let angle = -90;
     const cx = 60, cy = 60, r = 48, rIn = 30;
@@ -1919,8 +1920,8 @@ initUserMenu();
     const scaleY = (v) => PAD_T + chartH - (v / maxVal) * chartH;
     const slotW = W / (history.length || 1);
     let defs = `<defs>
-      <linearGradient id="cfIncGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6BE3A4"/><stop offset="100%" stop-color="#6BE3A4" stop-opacity="0.45"/></linearGradient>
-      <linearGradient id="cfExpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.45"/></linearGradient>
+      <linearGradient id="cfIncGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3DD0FF"/><stop offset="100%" stop-color="#3DD0FF" stop-opacity="0.45"/></linearGradient>
+      <linearGradient id="cfExpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF8A6E"/><stop offset="100%" stop-color="#FF8A6E" stop-opacity="0.45"/></linearGradient>
     </defs>`;
     let rects = '', lines = '';
     history.forEach((s, i) => {
@@ -1944,8 +1945,8 @@ initUserMenu();
     });
     if (savPts.length > 1) {
       const pStr = savPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      lines += `<polyline points="${pStr}" fill="none" stroke="#d4a853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
-      savPts.forEach(p => { lines += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" fill="#d4a853" opacity="0.95"/>`; });
+      lines += `<polyline points="${pStr}" fill="none" stroke="#6B93FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+      savPts.forEach(p => { lines += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" fill="#6B93FF" opacity="0.95"/>`; });
     }
     svg.innerHTML = defs + rects + lines;
   }

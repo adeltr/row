@@ -668,7 +668,7 @@ const ANTHROPIC_API_KEY = '';
       `<div class="obj-meta">${obj.category ? `<span>${esc(obj.category)}</span>` : ''}<span>${obj.status}</span>${obj.target_date ? `<span>Due ${formatDateShort(obj.target_date)}</span>` : ''}</div>` +
       `<div class="obj-prog-row"><div class="obj-prog-bar-wrap"><div class="obj-prog-bar-fill" style="width:${pct}%"></div></div><div class="obj-prog-pct">${pct}%</div></div>` +
       (linked.length ? `<div class="obj-todo-count">${linked.filter(g=>g.done).length} / ${linked.length} todos completed</div>` : '') +
-      (books.length ? `<div class="obj-book-badge">📚 ${books.length} book${books.length !== 1 ? 's' : ''} — ${books.slice(0,3).map(b => esc(b.title)).join(', ')}${books.length > 3 ? '…' : ''}</div>` : '');
+      (books.length ? `<div class="obj-book-badge">${books.length} book${books.length !== 1 ? 's' : ''} — ${books.slice(0,3).map(b => esc(b.title)).join(', ')}${books.length > 3 ? '…' : ''}</div>` : '');
 
     const expandBtn = document.createElement('button');
     expandBtn.type = 'button';
@@ -986,7 +986,7 @@ const ANTHROPIC_API_KEY = '';
     wrap.innerHTML = `<div class="rt-challenge">
       <div class="rt-challenge-hd">
         <div class="rt-challenge-name"><span class="rt-challenge-badge">ACTIVE</span>${esc(ch.name)}</div>
-        <button class="rt-action-btn" id="rtAbandonBtn" type="button" style="border:1px solid rgba(255,107,107,0.22);border-radius:8px;background:transparent;color:var(--danger);font-size:11px;font-weight:600;padding:5px 10px;cursor:pointer;font-family:inherit;">Abandon</button>
+        <button class="rt-action-btn" id="rtAbandonBtn" type="button" style="border:1px solid rgba(255,138,110,0.22);border-radius:8px;background:transparent;color:var(--danger);font-size:11px;font-weight:600;padding:5px 10px;cursor:pointer;font-family:inherit;">Abandon</button>
       </div>
       <div class="rt-challenge-stats">
         <div class="rt-cstat"><div class="rt-cstat-num">${elapsed}</div><div class="rt-cstat-lbl">Days done</div></div>

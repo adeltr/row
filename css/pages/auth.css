@@ -7,20 +7,20 @@
   --bg-input: rgba(255,255,255,0.04);
   --bg-input-focus: rgba(255,255,255,0.07);
   --border: rgba(255,255,255,0.08);
-  --border-focus: rgba(212,168,83,0.55);
+  --border-focus: rgba(107,147,255,0.55);
   --text-primary: #FAFAFA;
   --text-secondary: #B8B6B0;
   --text-muted: rgba(255,255,255,0.3);
-  --accent-gold: #d4a853;
-  --accent-gold-hover: #b8943f;
-  --accent-gold-glow: rgba(212,168,83,0.4);
-  --accent-gold-glow-strong: rgba(212,168,83,0.7);
-  --danger: rgba(239,68,68,0.12);
-  --danger-border: rgba(239,68,68,0.25);
-  --danger-text: #fca5a5;
-  --success-bg: rgba(212,168,83,0.08);
-  --success-border: rgba(212,168,83,0.25);
-  --success-text: #d4a853;
+  --accent-gold: #6B93FF;
+  --accent-gold-hover: #6B93FF;
+  --accent-gold-glow: rgba(107,147,255,0.4);
+  --accent-gold-glow-strong: rgba(107,147,255,0.7);
+  --danger: rgba(255,138,110,0.12);
+  --danger-border: rgba(255,138,110,0.25);
+  --danger-text: #FF8A6E;
+  --success-bg: rgba(107,147,255,0.08);
+  --success-border: rgba(107,147,255,0.25);
+  --success-text: #6B93FF;
   --font: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
   color-scheme: dark;
 }
@@ -30,20 +30,20 @@
   --bg-input: rgba(0,0,0,0.04);
   --bg-input-focus: rgba(0,0,0,0.06);
   --border: rgba(0,0,0,0.10);
-  --border-focus: rgba(184,148,63,0.60);
+  --border-focus: rgba(107,147,255,0.60);
   --text-primary: #1a1a1a;
   --text-secondary: #555555;
   --text-muted: rgba(0,0,0,0.35);
-  --accent-gold: #b8943f;
+  --accent-gold: #6B93FF;
   --accent-gold-hover: #9a7a30;
-  --accent-gold-glow: rgba(184,148,63,0.35);
-  --accent-gold-glow-strong: rgba(184,148,63,0.60);
-  --danger: rgba(239,68,68,0.08);
-  --danger-border: rgba(239,68,68,0.22);
+  --accent-gold-glow: rgba(107,147,255,0.35);
+  --accent-gold-glow-strong: rgba(107,147,255,0.60);
+  --danger: rgba(255,138,110,0.08);
+  --danger-border: rgba(255,138,110,0.22);
   --danger-text: #cc2222;
-  --success-bg: rgba(184,148,63,0.06);
-  --success-border: rgba(184,148,63,0.22);
-  --success-text: #b8943f;
+  --success-bg: rgba(107,147,255,0.06);
+  --success-border: rgba(107,147,255,0.22);
+  --success-text: #6B93FF;
   --font: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
   color-scheme: light;
 }
@@ -72,7 +72,7 @@ body::before {
   content: '';
   position: fixed; inset: 0;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 40%, rgba(212,168,83,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 40%, rgba(107,147,255,0.06) 0%, transparent 70%),
     radial-gradient(ellipse 100% 80% at 50% 100%, rgba(10,10,11,0.9) 0%, transparent 100%);
   pointer-events: none;
   z-index: 0;
@@ -114,10 +114,10 @@ body::before {
 
 @keyframes ring-pulse {
   0%, 100% {
-    filter: drop-shadow(0 0 6px rgba(212,168,83,0.5)) drop-shadow(0 0 14px rgba(212,168,83,0.25));
+    
   }
   50% {
-    filter: drop-shadow(0 0 14px rgba(212,168,83,0.85)) drop-shadow(0 0 28px rgba(212,168,83,0.45));
+    
   }
 }
 
@@ -191,7 +191,7 @@ body::before {
 }
 
 .mode-tab.active {
-  background: rgba(212,168,83,0.15);
+  background: rgba(107,147,255,0.15);
   color: var(--accent-gold);
 }
 
@@ -224,7 +224,7 @@ body::before {
 .field input:focus {
   border-color: var(--border-focus);
   background: var(--bg-input-focus);
-  box-shadow: 0 0 0 3px rgba(212,168,83,0.12);
+  box-shadow: 0 0 0 3px rgba(107,147,255,0.12);
 }
 
 .field input::placeholder { color: var(--text-muted); }
@@ -234,7 +234,7 @@ body::before {
   width: 100%;
   margin-top: 6px;
   padding: 13px;
-  background: linear-gradient(135deg, #d4a853 0%, #b8943f 100%);
+  background: linear-gradient(135deg, #6B93FF 0%, #6B93FF 100%);
   border: none;
   border-radius: 10px;
   color: #0a0a0b;
@@ -245,13 +245,13 @@ body::before {
   text-transform: uppercase;
   cursor: pointer;
   transition: opacity 0.18s, transform 0.12s, box-shadow 0.18s;
-  box-shadow: 0 4px 20px rgba(212,168,83,0.35);
+  box-shadow: 0 4px 20px rgba(107,147,255,0.35);
   -webkit-tap-highlight-color: transparent;
 }
 
 .submit-btn:hover {
   opacity: 0.92;
-  box-shadow: 0 6px 28px rgba(212,168,83,0.5);
+  box-shadow: 0 6px 28px rgba(107,147,255,0.5);
 }
 
 .submit-btn:active { transform: scale(0.98); }
@@ -309,4 +309,4 @@ button, a, label, [role="button"] { touch-action: manipulation; }
 /* ── iOS segmented control ── */
 .mode-tabs { background: rgba(120,120,128,0.16) !important; border: none !important; border-radius: 10px !important; gap: 0 !important; }
 .mode-tab { font-family: var(--font, 'Inter', -apple-system, sans-serif) !important; font-size: 13px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; border-radius: 8px !important; padding: 7px 14px !important; color: var(--text-muted) !important; transition: background 0.2s, color 0.2s, box-shadow 0.2s !important; }
-.mode-tab.active { background: rgba(212,168,83,0.18) !important; color: var(--accent-gold) !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2) !important; }
+.mode-tab.active { background: rgba(107,147,255,0.18) !important; color: var(--accent-gold) !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2) !important; }

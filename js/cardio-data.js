@@ -227,7 +227,7 @@ export async function autoCheckCardioHabit({ kind, dateStr, distanceM = 0, dista
  * points : [{ date, value }] (ordre chronologique). invert : true pour une allure
  * (plus bas = meilleur). fmt : formatage des valeurs.
  */
-export function progressChartSvg(points, { color = '#d4a853', grid = 'rgba(255,255,255,0.08)', text = '#8a8780', fmt = v => String(v), invert = false } = {}) {
+export function progressChartSvg(points, { color = '#6B93FF', grid = 'rgba(255,255,255,0.08)', text = '#8a8780', fmt = v => String(v), invert = false } = {}) {
   if (!points || !points.length) return '';
   const W = 320, H = 130, L = 44, R = 8, T = 10, B = 22;
   const vals = points.map(p => p.value);

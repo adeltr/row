@@ -1,4 +1,5 @@
 // library.html — script de la page (extrait du HTML)
+import * as TZ from '../tz.js';
 import { requireAuth } from '../auth.js';
 import { initUserMenu } from '../user-menu.js';
 import * as LibData from '../library-data.js';
@@ -104,13 +105,13 @@ function renderQueue(books) {
       <div class="lib-book-meta">
         ${priorityStars(b.priority || 0)}
         ${b.estimated_hours ? `<span>${b.estimated_hours}h est.</span>` : ''}
-        ${b.linked_objective_id || b.linked_yearly_id ? `<span class="lib-badge gold">🎯 Linked</span>` : ''}
+        ${b.linked_objective_id || b.linked_yearly_id ? `<span class="lib-badge gold">Linked</span>` : ''}
       </div>
       ${b.tags && b.tags.length ? `<div class="lib-book-badges">${(b.tags||[]).map(t=>`<span class="lib-badge">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="lib-book-actions">
-        <button class="lib-action-btn primary" data-id="${b.id}" data-action="start">📖 Start reading</button>
-        <button class="lib-action-btn" data-id="${b.id}" data-action="edit">✏️ Edit</button>
-        <button class="lib-action-btn danger" data-id="${b.id}" data-action="del">🗑</button>
+        <button class="lib-action-btn primary" data-id="${b.id}" data-action="start">Commencer</button>
+        <button class="lib-action-btn" data-id="${b.id}" data-action="edit">Modifier</button>
+        <button class="lib-action-btn danger" data-id="${b.id}" data-action="del">Supprimer</button>
       </div>
     </div>`).join('');
 
@@ -125,7 +126,7 @@ function renderQueue(books) {
 }
 
 async function startReading(id) {
-  await LibData.updateBook(id, { status: 'reading', started_at: new Date().toISOString().slice(0,10) });
+  await LibData.updateBook(id, { status: 'reading', started_at: TZ.todayStr() });
   loadQueue();
 }
 async function deleteBook(id) {
@@ -177,9 +178,9 @@ function renderReading(books) {
       </div>
       <div class="lib-reading-meta">${days !== null ? `Started ${days} day${days!==1?'s':''} ago` : ''}${b.pages && pct > 0 && days ? ` · ~${Math.round((b.pages - b.current_page) / Math.max(1, (b.current_page/Math.max(1,days))))} days remaining` : ''}</div>
       <div class="lib-reading-actions">
-        <button class="lib-action-btn primary" data-id="${b.id}" data-action="complete">✅ Mark complete</button>
-        <button class="lib-action-btn" data-id="${b.id}" data-action="notes">📝 Notes</button>
-        <button class="lib-action-btn" data-id="${b.id}" data-action="back">⏸ Back to queue</button>
+        <button class="lib-action-btn primary" data-id="${b.id}" data-action="complete">Terminé</button>
+        <button class="lib-action-btn" data-id="${b.id}" data-action="notes">Notes</button>
+        <button class="lib-action-btn" data-id="${b.id}" data-action="back">Remettre à lire</button>
       </div>
     </div>`;
   }).join('');
@@ -203,7 +204,7 @@ function openCompleteModal(id, books) {
   const ov = document.createElement('div');
   ov.className = 'lib-modal-overlay';
   ov.innerHTML = `<div class="lib-modal">
-    <div class="lib-modal-title">✅ Mark "${esc(book?.title||'')}" as completed</div>
+    <div class="lib-modal-title">Mark "${esc(book?.title||'')}" as completed</div>
     <div class="lib-modal-field">
       <label class="lib-modal-label">Rating</label>
       <div class="lib-complete-rating" id="cmRating">
@@ -236,7 +237,7 @@ function openCompleteModal(id, books) {
     const notes     = document.getElementById('cmNotes').value.trim();
     await LibData.updateBook(id, {
       status: 'completed',
-      finished_at: new Date().toISOString().slice(0,10),
+      finished_at: TZ.todayStr(),
       rating: selectedRating || null,
       key_takeaways: takeaways ? [takeaways] : [],
       personal_notes: notes || null,
@@ -287,7 +288,7 @@ function renderCompletedCharts(books, byMonth) {
     const x = i * slotW + slotW / 2;
     const barH = (m.count / max) * (H - PAD * 2);
     const y = H - PAD - barH;
-    return `<rect x="${x - barW/2}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="#d4a853" opacity="${m.count ? '0.85' : '0.15'}"/>
+    return `<rect x="${x - barW/2}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="#6B93FF" opacity="${m.count ? '0.85' : '0.15'}"/>
     <text x="${x}" y="${H - 3}" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.35)" font-family="inherit">${m.label}</text>
     ${m.count ? `<text x="${x}" y="${y - 3}" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.6)" font-family="inherit">${m.count}</text>` : ''}`;
   }).join('');
@@ -300,7 +301,7 @@ function renderCompletedCharts(books, byMonth) {
   const cats = Object.entries(catCounts).sort((a,b)=>b[1]-a[1]);
   if (!cats.length) { catDonut.innerHTML = ''; catLegend.innerHTML = '<span style="color:var(--text-tertiary);font-size:11px">No data</span>'; return; }
   const total = cats.reduce((s,[,v])=>s+v, 0);
-  const PALETTE = ['#d4a853','#6BE3A4','#7DD3FC','#B794F4','#FF6B6B','#F2C063','#E07658'];
+  const PALETTE = ['#6B93FF','#3DD0FF','#ffffff','#6B93FF','#FF8A6E','#FF8A6E','#E07658'];
   let angle = -90;
   const cx=50, cy=50, r=38, ri=22;
   let paths='', legend='';
@@ -488,7 +489,7 @@ async function openDetailModal(bookId) {
         </div>
         ${(detail.key_takeaways||[]).length ? `<div style="margin-bottom:12px"><div class="lib-detail-meta-label" style="margin-bottom:6px">Key takeaways</div>${(detail.key_takeaways||[]).map(t=>`<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px">• ${esc(t)}</div>`).join('')}</div>` : ''}
         ${detail.personal_notes ? `<div><div class="lib-detail-meta-label" style="margin-bottom:6px">Personal notes</div><div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap">${esc(detail.personal_notes)}</div></div>` : ''}
-        ${detail.status === 'completed' ? `<button class="lib-action-btn" id="detReread" style="margin-top:16px;width:100%">🔄 Re-read (move to queue)</button>` : ''}
+        ${detail.status === 'completed' ? `<button class="lib-action-btn" id="detReread" style="margin-top:16px;width:100%">Re-read (move to queue)</button>` : ''}
       </div>
       <div data-dtab-panel="notes" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -498,10 +499,10 @@ async function openDetailModal(bookId) {
         <div id="detNotesList">${renderNotesList(detail.notes)}</div>
         <div class="lib-add-note-form">
           <select class="lib-note-type-sel" id="detNoteType">
-            <option value="note">📝 Note</option>
-            <option value="quote">💬 Quote</option>
-            <option value="idea">💡 Idea</option>
-            <option value="summary">📋 Summary</option>
+            <option value="note">Note</option>
+            <option value="quote">Quote</option>
+            <option value="idea">Idea</option>
+            <option value="summary">Summary</option>
           </select>
           <textarea id="detNoteContent" placeholder="Add a note, quote, or idea…" style="margin-top:8px;width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:8px;color:var(--text-primary);font-family:var(--font);font-size:13px;padding:10px 12px;outline:none;resize:vertical;min-height:72px"></textarea>
           <div class="lib-note-add-row">

@@ -12,12 +12,12 @@
   --border: rgba(255,255,255,0.06);
   --border-strong: rgba(255,255,255,0.14);
   --bg-input: rgba(0,0,0,0.28);
-  --good: #6ee7b7;
-  --warn: #fbbf24;
-  --bad: #ff8a8a;
-  --info: #7DD3FC;
-  --accent-gold: #d4a853;
-  --accent-gold-glow: rgba(212,168,83,0.35);
+  --good: #3DD0FF;
+  --warn: #FF8A6E;
+  --bad: #FF8A6E;
+  --info: #ffffff;
+  --accent-gold: #6B93FF;
+  --accent-gold-glow: rgba(107,147,255,0.35);
   --btn-primary: linear-gradient(180deg, #fff 0%, #E8E5DD 100%);
   --btn-primary-color: #0a0a0b;
   --btn-primary-shadow: 0 2px 8px rgba(0,0,0,0.35);
@@ -42,9 +42,9 @@
   --warn: #c48a00;
   --bad: #cc3333;
   --info: #0369a1;
-  --accent-gold: #b8943f;
-  --accent-gold-glow: rgba(184,148,63,0.35);
-  --btn-primary: linear-gradient(135deg, #d4a853, #b8943f);
+  --accent-gold: #6B93FF;
+  --accent-gold-glow: rgba(107,147,255,0.35);
+  --btn-primary: linear-gradient(135deg, #6B93FF, #6B93FF);
   --btn-primary-color: #ffffff;
   --btn-primary-shadow: 0 2px 8px rgba(0,0,0,0.18);
   --bg-gradient: #f5f5f5;
@@ -140,7 +140,7 @@ html, body {
   border-radius: 14px;
   background: linear-gradient(90deg, var(--info), var(--good));
   transition: width 0.4s ease;
-  box-shadow: 0 0 18px rgba(110,231,183,0.18);
+  
 }
 .water-bar-fill.over {
   background: linear-gradient(90deg, var(--good), var(--warn));
@@ -265,7 +265,7 @@ html, body {
 /* ----- Modal ----- */
 .modal-bg {
   display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+  background: rgba(0,0,0,0.65);
   z-index: 100; align-items: center; justify-content: center; padding: 20px;
 }
 .modal-bg.show { display: flex; }
@@ -302,8 +302,8 @@ html, body {
 .field input[type="number"]::-webkit-outer-spin-button,
 .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .field input:focus, .field select:focus {
-  border-color: rgba(110,231,183,0.40);
-  box-shadow: 0 0 0 2px rgba(110,231,183,0.10);
+  border-color: rgba(61,208,255,0.40);
+  box-shadow: 0 0 0 2px rgba(61,208,255,0.10);
 }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .seg {
@@ -331,7 +331,7 @@ html, body {
   color: var(--text-1); font-family: inherit; font-size: 14px;
   padding: 11px 14px; border-radius: 10px; outline: none;
 }
-.search-input:focus { border-color: rgba(110,231,183,0.40); }
+.search-input:focus { border-color: rgba(61,208,255,0.40); }
 .search-results {
   position: absolute; top: calc(100% + 4px); left: 0; right: 0;
   background: var(--bg-card);

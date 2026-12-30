@@ -1,3 +1,15 @@
+# Verre et page Bilan — 30 déc. 2026
+
+Aucune migration SQL.
+
+- **Correctif Gym :** les séries saisies en mode Libre après 19 h (heure de Montréal) sont enregistrées le bon jour et n'effacent plus celles du même exercice saisies plus tôt. Les séries de programme gardent tous leurs champs.
+- **Style verre** (`css/glass.css`, chargé après `ios.css`) : photo plein écran + voile, une seule couche floutée, police Manrope, palette blanc / #6B93FF / #3DD0FF / #FF8A6E. Opaque si transparence réduite ou contraste élevé, immobile si animations réduites. Rail à gauche sur ordinateur.
+- **Photo de fond** (`js/photo-fond.js`) : menu du compte → « Changer la photo de fond ». Reste sur l'appareil ; le voile s'ajuste au contraste. Fond par défaut généré : `img/fond.jpg`.
+- **Page Bilan** (`bilan.html`, `js/pages/bilan.js`, `js/bilan-data.js`), lecture seule : Force, Séances, Calendrier, Année, Nutrition, Argent, Objectifs, Données. Une carte sans donnée réelle n'est pas affichée. Le muscle est déduit du nom de l'exercice.
+- Non couverts faute de source : sommeil, fréquence cardiaque au repos, VFC, VO2 max, tracé GPS, calendrier.
+
+---
+
 # Style iOS et fondations — 30 déc. 2026
 
 Aucune migration SQL à exécuter pour cette mise à jour.

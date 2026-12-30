@@ -2,7 +2,7 @@
 <html lang="en" data-chrome="none">
 <head>
 <meta charset="UTF-8">
-<script>(function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('theme:preference')||'dark');})();</script>
+<script>(function(){var d=document.documentElement,l=localStorage;d.setAttribute('data-theme',l.getItem('theme:preference')||'dark');try{var p=l.getItem('allin:photo');if(p&&p.indexOf('data:image/')===0){d.style.setProperty('--photo','url('+p+')');d.style.setProperty('--wash-user',l.getItem('allin:wash')||'.70');}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="manifest" href="/manifest.json">
@@ -11,9 +11,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <title>All In — Sign In</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/pages/auth.css">
 <link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/glass.css">
 </head>
 <body>
 <div class="card">
@@ -35,30 +36,30 @@
   <!-- Brand -->
   <div class="brand">
     <div class="brand-name">ALL IN</div>
-    <div class="brand-tagline">One subscription to govern them all</div>
+    <div class="brand-tagline">Toute ta vie, un seul endroit</div>
   </div>
 
   <!-- Mode tabs -->
   <div class="mode-tabs">
-    <div class="mode-tab active" data-mode="signin">Sign In</div>
-    <div class="mode-tab" data-mode="signup">Sign Up</div>
+    <div class="mode-tab active" data-mode="signin">Se connecter</div>
+    <div class="mode-tab" data-mode="signup">Créer un compte</div>
   </div>
 
   <!-- Form -->
   <form id="auth-form" autocomplete="on">
     <div class="field">
-      <label for="email">Email</label>
+      <label for="email">Courriel</label>
       <input type="email" id="email" name="email" placeholder="you@example.com"
              inputmode="email" autocomplete="email" required>
     </div>
     <div class="field">
-      <label for="password">Password</label>
+      <label for="password">Mot de passe</label>
       <input type="password" id="password" name="password" placeholder="••••••••"
              autocomplete="current-password" required>
     </div>
-    <button type="submit" class="submit-btn" id="submit-btn">Sign In</button>
+    <button type="submit" class="submit-btn" id="submit-btn">Se connecter</button>
     <div id="forgot-wrap">
-      <a class="forgot-link" id="forgot-link">Forgot password?</a>
+      <a class="forgot-link" id="forgot-link">Mot de passe oublié ?</a>
     </div>
     <div class="msg error" id="error-msg"></div>
     <div class="msg success" id="success-msg"></div>

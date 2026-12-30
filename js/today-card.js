@@ -15,9 +15,9 @@ const int = v => Math.round(v).toLocaleString('fr-CA');
 const kg = v => Number(v).toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const RINGS = [
-  { key: 'kcal',   r: 52, color: 'var(--accent-pink)',  label: 'Calories' },
-  { key: 'prot',   r: 40, color: 'var(--accent-green)', label: 'Protéines' },
-  { key: 'habits', r: 28, color: 'var(--accent-teal)',  label: 'Habitudes' },
+  { key: 'kcal',   r: 52, color: 'var(--c2)',  label: 'Calories' },
+  { key: 'prot',   r: 40, color: 'var(--c1)', label: 'Protéines' },
+  { key: 'habits', r: 28, color: 'var(--c3)',  label: 'Habitudes' },
 ];
 
 async function fetchToday(date) {

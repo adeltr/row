@@ -16,6 +16,7 @@
     'finance.html': { name: 'Finances',  active: 'finance' },
     'library.html': { name: 'Lecture',   active: 'library' },
     'focus.html':   { name: 'Focus',     active: 'focus'   },
+    'bilan.html':   { name: 'Bilan',     active: 'bilan'   },
   };
 
   const filename   = location.pathname.split('/').pop() || 'index.html';
@@ -72,6 +73,7 @@
   // ─── Icônes de la barre d'onglets (style SF Symbols) ─────────
   // .fill = remplissage visible seulement sur l'onglet actif
   const ICONS = {
+    bilan: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect class="fill" x="4.500" y="14" width="4.600" height="9.500" rx="1.500"/><rect class="fill" x="11.700" y="9" width="4.600" height="14.500" rx="1.500"/><rect class="fill" x="18.900" y="4.500" width="4.600" height="19" rx="1.500"/><rect x="4.500" y="14" width="4.600" height="9.500" rx="1.500"/><rect x="11.700" y="9" width="4.600" height="14.500" rx="1.500"/><rect x="18.900" y="4.500" width="4.600" height="19" rx="1.500"/></svg>`,
     focus: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="fill" cx="14" cy="16" r="9"/><circle cx="14" cy="16" r="9"/><path d="M11.5 3.5h5M14 3.5V7M21 8.6l1.6-1.6"/><path class="on-fill" d="M14 11.5V16l3 2"/></svg>`,
     goals: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="fill" cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="10.5"/><path class="on-fill" d="M9.4 14.4l3.2 3.2 6.2-6.8"/></svg>`,
     intake: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="fill" d="M14 24.5c-5.2 0-9-4.3-9-9.6 0-4.6 3-7.6 6.3-7.6 1.2 0 2 .4 2.7.8.7-.4 1.5-.8 2.7-.8 3.3 0 6.3 3 6.3 7.6 0 5.3-3.8 9.6-9 9.6z"/><path d="M14 24.5c-5.2 0-9-4.3-9-9.6 0-4.6 3-7.6 6.3-7.6 1.2 0 2 .4 2.7.8.7-.4 1.5-.8 2.7-.8 3.3 0 6.3 3 6.3 7.6 0 5.3-3.8 9.6-9 9.6z"/><path d="M14 8.1c0-2.4 1.2-4.2 3.6-4.8"/></svg>`,
@@ -84,11 +86,12 @@
   function buildBottomNav() {
     const tabs = [
       { href: 'index.html',   key: 'goals',   label: 'Routine'  },
-      { href: 'health.html',  key: 'intake',  label: 'Santé'     },
-      { href: 'gym.html',     key: 'gym',     label: 'Gym'       },
-      { href: 'finance.html', key: 'finance', label: 'Finances'  },
-      { href: 'library.html', key: 'library', label: 'Lecture'   },
-      { href: 'focus.html',   key: 'focus',   label: 'Focus'     },
+      { href: 'health.html',  key: 'intake',  label: 'Santé'    },
+      { href: 'gym.html',     key: 'gym',     label: 'Gym'      },
+      { href: 'bilan.html',   key: 'bilan',   label: 'Bilan'    },
+      { href: 'finance.html', key: 'finance', label: 'Finances' },
+      { href: 'focus.html',   key: 'focus',   label: 'Focus'    },
+      { href: 'library.html', key: 'library', label: 'Lecture'  },
     ];
     const items = tabs.map(t => `
   <a href="${t.href}" class="ios-nav-item${page.active === t.key ? ' active' : ''}" aria-label="${t.label}" aria-current="${page.active === t.key ? 'page' : 'false'}">
@@ -99,6 +102,8 @@
   }
 
   // ─── Inject ───────────────────────────────────────────────────
+  document.documentElement.dataset.page = page.active;
+
   function inject() {
     if (document.getElementById('ios-page-header')) return;
     if (isAuthPage) return; // pages sans navigation
@@ -111,6 +116,9 @@
     ltWrap.innerHTML = buildLargeTitle();
     const header = document.getElementById('ios-page-header');
     header.after(ltWrap.firstChild);
+    // Sur grand écran, le titre s'aligne sur la colonne de contenu de la page
+    const col = document.querySelector('main, .shell, .po-shell, .page');
+    if (col && innerWidth >= 900) document.getElementById('ios-large-title').style.maxWidth = getComputedStyle(col).maxWidth;
 
     // 2. Un seul #user-menu : celui de la barre du haut
     document.querySelectorAll('#user-menu').forEach(el => {
@@ -121,6 +129,9 @@
     const navWrap = document.createElement('div');
     navWrap.innerHTML = buildBottomNav();
     document.body.appendChild(navWrap.firstChild);
+    // Sur téléphone la barre défile : l'onglet actif est amené au centre
+    const nav = document.getElementById('ios-bottom-nav'), on = nav.querySelector('.active');
+    if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }
 
   // ─── Toast discret (exposé globalement : window.allinToast) ──
@@ -207,7 +218,7 @@
     }
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.content = theme === 'dark' ? '#000000' : '#f2f2f7';
+    if (metaTheme) metaTheme.content = theme === 'dark' ? '#080d16' : '#e9eef6';
   }
 
   function setupTheme() {
@@ -308,12 +319,24 @@
     // so page module scripts continue to fire it without errors.
   });
 
+  // ─── Photo de fond : léger décalage avec la souris ───────────
+  function setupParallax() {
+    if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    let queued = false, x = 0, y = 0;
+    window.addEventListener('pointermove', e => {
+      x = e.clientX / innerWidth - .5; y = e.clientY / innerHeight - .5;
+      if (queued) return; queued = true;
+      requestAnimationFrame(() => { queued = false; const s = document.documentElement.style; s.setProperty('--mx', x.toFixed(3)); s.setProperty('--my', y.toFixed(3)); });
+    }, { passive: true });
+  }
+
   // ─── Boot ────────────────────────────────────────────────────
   function boot() {
     inject();
     setupTheme();
     lockGestures();
     startModalLock();
+    setupParallax();
     try { watchNumberInputs(); } catch (e) { /* non bloquant */ }
     if (!isAuthPage) { setupNavInteractions(); setupHeaderCollapse(); }
   }

@@ -216,8 +216,7 @@ initUserMenu();
     if (!ex || !logs.length) { wrap.classList.remove('show'); return; }
     const last = logs[logs.length - 1];
     const setStr = ex.bw ? (last.reps + ' reps') : (last.weight + unit() + ' × ' + last.reps);
-    const d = logDate(last);
-    const da = Math.floor((Date.now() - d.getTime()) / 86400000);
+    const da = TZ.diffDays(last.date.slice(0, 10), TZ.todayStr());
     const ago = da === 0 ? 'today' : da === 1 ? 'yesterday' : da + ' days ago';
     v.textContent = setStr;
     m.textContent = ago;
@@ -1824,7 +1823,7 @@ initUserMenu();
   let _runIntervals = [];
   let _runProgMetric = 'distance';
   let _runCardioInit = false;
-  const DONUT_COLORS  = { easy:'#4ade80', long:'#22d3ee', tempo:'#f97316', threshold:'#ef4444', intervals:'#a855f7', recovery:'#64748b', race:'#fbbf24', fartlek:'#ec4899', hill_repeats:'#84cc16', incline_walk:'#38bdf8' };
+  const DONUT_COLORS  = { easy:'#3DD0FF', long:'#3DD0FF', tempo:'#FF8A6E', threshold:'#FF8A6E', intervals:'#6B93FF', recovery:'#ffffff', race:'#FF8A6E', fartlek:'#FF8A6E', hill_repeats:'#6B93FF', incline_walk:'#3DD0FF' };
 
 
   async function loadActiveBanner() {
@@ -1974,7 +1973,7 @@ initUserMenu();
   }
 
   function renderProgCard(p) {
-    const gc = {strength:'#6ee7b7',hypertrophy:'#93c5fd',cutting:'#fcd34d',recomp:'#f9a8d4',endurance:'#a78bfa',general:'#94a3b8'};
+    const gc = {strength:'#3DD0FF',hypertrophy:'#93c5fd',cutting:'#fcd34d',recomp:'#f9a8d4',endurance:'#6B93FF',general:'#94a3b8'};
     const cover = p.cover_image_url
       ? `<img class="prog-card-cover" src="${escHtml(p.cover_image_url)}" alt="" loading="lazy">`
       : `<div class="prog-card-cover-ph" style="background:linear-gradient(135deg,${gc[p.goal]||'#374151'}18,${gc[p.goal]||'#374151'}38)">${goalEmoji(p.goal)}</div>`;
@@ -1991,7 +1990,7 @@ initUserMenu();
         <div class="prog-card-stats">
           ${p.duration_weeks?`<span>${p.duration_weeks}W</span>`:''}
           <span>${p.rating_avg?'⭐ '+Number(p.rating_avg).toFixed(1):'—'}</span>
-          ${p.copy_count?`<span>📋 ${p.copy_count}</span>`:''}
+          ${p.copy_count?`<span>${p.copy_count}</span>`:''}
         </div>
       </div>
     </div>`;
@@ -2032,7 +2031,7 @@ initUserMenu();
   }
 
   function renderProgDetail(p, sessions, schedule, ratings) {
-    const gc = {strength:'#6ee7b7',hypertrophy:'#93c5fd',cutting:'#fcd34d',recomp:'#f9a8d4',endurance:'#a78bfa',general:'#94a3b8'};
+    const gc = {strength:'#3DD0FF',hypertrophy:'#93c5fd',cutting:'#fcd34d',recomp:'#f9a8d4',endurance:'#6B93FF',general:'#94a3b8'};
     const days = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
     const schedMini = days.map((d, i) => {
       const s = schedule.find(x => x.day_of_week === i);
@@ -2065,9 +2064,9 @@ initUserMenu();
       ? ratings.slice(0,5).map(r=>`<div class="prog-rating-row"><span class="prog-rating-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><span class="prog-rating-comment">${escHtml(r.comment||'')}</span></div>`).join('')
       : '<div class="prog-empty">No ratings yet.</div>';
 
-    const copyBtn = `<button class="prog-action-btn prog-detail-copy">📋 Copy</button>`;
+    const copyBtn = `<button class="prog-action-btn prog-detail-copy">Copy</button>`;
     const activeBtn = `<button class="prog-action-btn prog-detail-setactive">▶ Set Active</button>`;
-    const editBtn = p.is_official ? '' : `<button class="prog-action-btn prog-detail-edit">✏️ Edit</button>`;
+    const editBtn = p.is_official ? '' : `<button class="prog-action-btn prog-detail-edit">Edit</button>`;
 
     return `<div class="prog-detail-head">
       ${p.cover_image_url?`<img class="prog-detail-cover" src="${escHtml(p.cover_image_url)}" alt="">`:''}
@@ -2095,8 +2094,8 @@ initUserMenu();
       const { copyProgramToMine } = await getProgMod();
       await copyProgramToMine(programId);
       btn.textContent = '✓ Copied!';
-      setTimeout(() => { btn.disabled = false; btn.textContent = '📋 Copy'; }, 2000);
-    } catch(e) { btn.disabled = false; btn.textContent = '📋 Copy'; alert('Copy failed: ' + e.message); }
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Copy'; }, 2000);
+    } catch(e) { btn.disabled = false; btn.textContent = 'Copy'; alert('Copy failed: ' + e.message); }
   }
 
   async function setProgActive(programId, btn) {
@@ -2517,7 +2516,7 @@ initUserMenu();
     }
 
     const currentCardHtml = `
-      ${isSuperset ? `<div class="wp-superset-tag">🔗 Superset with ${escHtml(partner.name)}</div>` : ''}
+      ${isSuperset ? `<div class="wp-superset-tag">Superset with ${escHtml(partner.name)}</div>` : ''}
       <div id="wpAutoAdvance" class="wp-auto-advance hidden"><span class="wp-aa-text">Next in <b id="wpAaCount">5</b>s</span><button class="wp-aa-stay" id="wpAaStay">Stay</button></div>
       <div class="wp-ex-name">${escHtml(ex.name)}</div>
       ${ex.technique ? `<div class="wp-ex-technique">${escHtml(ex.technique)}</div>` : ''}
@@ -2636,9 +2635,9 @@ initUserMenu();
     const bar = document.getElementById('wpRestBar');
     const frac = _wp.restTotal > 0 ? s / _wp.restTotal : 0;
     if (bar && el) {
-      if (frac > 0.5)      { bar.style.background='rgba(110,231,183,0.08)'; el.style.color='var(--good)'; }
-      else if (frac > 0.2) { bar.style.background='rgba(251,191,36,0.08)'; el.style.color='var(--warn)'; }
-      else                 { bar.style.background='rgba(239,68,68,0.08)'; el.style.color='var(--bad)'; }
+      if (frac > 0.5)      { bar.style.background='rgba(61,208,255,0.08)'; el.style.color='var(--good)'; }
+      else if (frac > 0.2) { bar.style.background='rgba(255,138,110,0.08)'; el.style.color='var(--warn)'; }
+      else                 { bar.style.background='rgba(255,138,110,0.08)'; el.style.color='var(--bad)'; }
     }
   }
 
@@ -2780,7 +2779,7 @@ initUserMenu();
         <div class="hist-det-head">
           <div class="hist-det-date">${feel} ${_histFmtDate(w.date)}</div>
           <div class="hist-det-session">${escHtml(w.session_name || 'Freestyle workout')}</div>
-          <div class="hist-det-stats"><span>⏱ ${dur}</span><span>📦 ${vol}</span><span>${exercises.length} exercises</span></div>
+          <div class="hist-det-stats"><span>${dur}</span><span>${vol}</span><span>${exercises.length} exercises</span></div>
           ${w.notes ? `<div style="margin-top:8px;font-size:12px;color:var(--text-2);font-style:italic">${escHtml(w.notes)}</div>` : ''}
         </div>
         ${exBlocks || '<div class="prog-empty">No exercise data logged.</div>'}`;
@@ -2956,7 +2955,7 @@ initUserMenu();
   function stchRenderStreak() {
     const streak = _stchMod.computeCurrentStreak(_stchLogs);
     const badge = document.getElementById('stchStreakBadge');
-    badge.textContent = streak > 0 ? `🔥 ${streak} day streak` : 'No streak yet';
+    badge.textContent = streak > 0 ? `${streak} day streak` : 'No streak yet';
     badge.style.color = streak > 0 ? 'var(--good)' : 'var(--text-3)';
   }
 
@@ -3241,7 +3240,7 @@ initUserMenu();
 
     document.getElementById('stchSpBody').innerHTML = `
       <div class="stch-sp-stretch-name">${escHtml(s.name)}</div>
-      <div class="stch-sp-duration-badge">⏱ ${dur}s</div>
+      <div class="stch-sp-duration-badge">${dur}s</div>
       ${s._signedUrl ? `<img class="stch-sp-photo" src="${escHtml(s._signedUrl)}" alt="${escHtml(s.name)}" loading="lazy" onerror="this.style.display='none'">` : ''}
       ${s.description ? `<div class="stch-sp-desc">${escHtml(s.description)}</div>` : ''}
       <div class="stch-sp-progress-dots">${dots}</div>
@@ -3692,8 +3691,8 @@ initUserMenu();
   function showRunToast(msg, isPR = false) {
     const el = document.getElementById('runToast');
     el.textContent = msg;
-    el.style.borderColor = isPR ? 'rgba(234,179,8,0.5)' : 'rgba(110,231,183,0.35)';
-    el.style.color = isPR ? '#fbbf24' : 'var(--good)';
+    el.style.borderColor = isPR ? 'rgba(234,179,8,0.5)' : 'rgba(61,208,255,0.35)';
+    el.style.color = isPR ? '#FF8A6E' : 'var(--good)';
     el.classList.add('show');
     clearTimeout(_runToastTimer);
     _runToastTimer = setTimeout(() => el.classList.remove('show'), isPR ? 4000 : 2500);
@@ -3779,7 +3778,7 @@ initUserMenu();
         const labels = { '1K':'1K','1mile':'1 Mile','5K':'5K','10K':'10K','HalfMarathon':'Half Marathon','Marathon':'Marathon' };
         for (const pr of newPRs) {
           const t = mod.formatDuration(pr.time_sec);
-          showRunToast(`🏆 New ${labels[pr.label] || pr.label} PR! ${t}`, true);
+          showRunToast(`New ${labels[pr.label] || pr.label} PR! ${t}`, true);
           await new Promise(r => setTimeout(r, 1500));
         }
       } else {
@@ -4165,7 +4164,7 @@ initUserMenu();
       const y = padT + chartH - barH;
       const isLast = i === weeks.length - 1;
       bars += `<rect x="${x + 3}" y="${y}" width="${colW - 6}" height="${barH}"
-        fill="${isLast ? 'rgba(110,231,183,0.55)' : clrBorder}"
+        fill="${isLast ? 'rgba(61,208,255,0.55)' : clrBorder}"
         rx="2"/>`;
       if (w.km > 0) bars += `<text x="${x + colW/2}" y="${y - 3}" text-anchor="middle"
         font-family="monospace" font-size="8" fill="${clrT3}">${w.km}</text>`;
@@ -4185,12 +4184,12 @@ initUserMenu();
       const y = padT + chartH - (v / maxKm) * chartH;
       return `${x},${y}`;
     }).join(' ');
-    avgLine = `<polyline points="${avgPts}" fill="none" stroke="rgba(110,231,183,0.6)" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+    avgLine = `<polyline points="${avgPts}" fill="none" stroke="rgba(61,208,255,0.6)" stroke-width="1.5" stroke-dasharray="4,2"/>`;
 
     svg.innerHTML = bars + avgLine + labels;
     document.getElementById('ranWeeklyLegend').innerHTML =
       `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrBorder}"></span>Weekly km</span>` +
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(110,231,183,0.6);width:12px;height:2px;border-radius:0"></span>7-wk rolling avg</span>`;
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.6);width:12px;height:2px;border-radius:0"></span>7-wk rolling avg</span>`;
   }
 
   function renderPaceChart(sessions, mod) {
@@ -4240,23 +4239,23 @@ initUserMenu();
     if (lastEasy) {
       const i = weeks.lastIndexOf(lastEasy);
       valueLabels += `<text x="${padL + i*colW + colW/2}" y="${toY(lastEasy.easyPace) - 4}"
-        text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(110,231,183,0.8)">${mod.formatPace(lastEasy.easyPace)}</text>`;
+        text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(61,208,255,0.8)">${mod.formatPace(lastEasy.easyPace)}</text>`;
     }
     if (lastTempo) {
       const i = weeks.lastIndexOf(lastTempo);
       valueLabels += `<text x="${padL + i*colW + colW/2}" y="${toY(lastTempo.tempoPace) - 4}"
-        text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(249,115,22,0.8)">${mod.formatPace(lastTempo.tempoPace)}</text>`;
+        text-anchor="middle" font-family="monospace" font-size="8" fill="rgba(255,138,110,0.8)">${mod.formatPace(lastTempo.tempoPace)}</text>`;
     }
 
     svg.innerHTML =
-      makeLine(weeks.map(w => w.easyPace), 'rgba(110,231,183,0.7)') +
-      makeLine(weeks.map(w => w.tempoPace), 'rgba(249,115,22,0.7)') +
+      makeLine(weeks.map(w => w.easyPace), 'rgba(61,208,255,0.7)') +
+      makeLine(weeks.map(w => w.tempoPace), 'rgba(255,138,110,0.7)') +
       makeLine(weeks.map(w => w.pace_sec),  clrT3p) +
       valueLabels + labels;
 
     document.getElementById('ranPaceLegend').innerHTML =
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(110,231,183,0.7)"></span>Easy</span>` +
-      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(249,115,22,0.7)"></span>Tempo/Threshold</span>` +
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(61,208,255,0.7)"></span>Easy</span>` +
+      `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:rgba(255,138,110,0.7)"></span>Tempo/Threshold</span>` +
       `<span class="ran-legend-item"><span class="ran-legend-dot" style="background:${clrT3p}"></span>All runs avg</span>`;
   }
 
@@ -4452,8 +4451,8 @@ initUserMenu();
         </div>
         <div class="race-past-badges">
           ${badge}
-          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}" style="font-size:10.5px;padding:3px 8px">EDIT</button>
-          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}" style="font-size:10.5px;padding:3px 8px">DEL</button>
+          <button class="race-card-act" data-race-action="edit"   data-race-id="${escHtml(r.id)}" style="font-size:11px;padding:3px 8px">EDIT</button>
+          <button class="race-card-act danger" data-race-action="delete" data-race-id="${escHtml(r.id)}" style="font-size:11px;padding:3px 8px">DEL</button>
         </div>
       </div>`;
     }).join('');
@@ -4588,7 +4587,7 @@ initUserMenu();
       const pace = mod.formatPace(Math.round(predicted / t.km));
       return `<div class="race-pred-row">
         <span class="race-pred-label">${escHtml(t.label)}</span>
-        <span class="race-pred-val">${escHtml(mod.formatDuration(predicted))} <span style="font-size:10.5px;color:var(--text-3)">${escHtml(pace)}</span></span>
+        <span class="race-pred-val">${escHtml(mod.formatDuration(predicted))} <span style="font-size:11px;color:var(--text-3)">${escHtml(pace)}</span></span>
       </div>`;
     }).join('');
 
@@ -4677,9 +4676,9 @@ initUserMenu();
   }
 
   function shoeWearColor(pct) {
-    if (pct >= 90) return '#ef4444';
-    if (pct >= 70) return '#f97316';
-    return '#4ade80';
+    if (pct >= 90) return '#FF8A6E';
+    if (pct >= 70) return '#FF8A6E';
+    return '#3DD0FF';
   }
 
   function renderShoeList() {
@@ -4692,7 +4691,7 @@ initUserMenu();
       const pct    = Math.min(100, Math.round((total / maxKm) * 100));
       const color  = shoeWearColor(pct);
       const alertBadge = pct >= 80
-        ? `<span class="shoe-alert-badge">⚠ ${Math.round(total)}/${Math.round(maxKm)} km</span>`
+        ? `<span class="shoe-alert-badge">${Math.round(total)}/${Math.round(maxKm)} km</span>`
         : '';
       const brand = [s.brand, s.model].filter(Boolean).join(' ');
       const meta  = [
@@ -4716,7 +4715,7 @@ initUserMenu();
           </div>
           <span class="shoe-wear-pct">${pct}%</span>
         </div>
-        <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);margin-bottom:8px">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);margin-bottom:8px">
           of ${maxKm} km max${costPerKm ? ' · ' + costPerKm : ''}
         </div>
         <div class="shoe-card-actions">
@@ -5051,7 +5050,7 @@ initUserMenu();
   function cdoColors() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      color: (cs.getPropertyValue('--accent-gold').trim() || '#d4a853'),
+      color: (cs.getPropertyValue('--accent-gold').trim() || '#6B93FF'),
       grid: (cs.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.08)'),
       text: (cs.getPropertyValue('--text-3').trim() || '#8a8780'),
     };

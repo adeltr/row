@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <title>All In | Library</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>(function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('theme:preference')||'dark');})();</script>
-<link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement,l=localStorage;d.setAttribute('data-theme',l.getItem('theme:preference')||'dark');try{var p=l.getItem('allin:photo');if(p&&p.indexOf('data:image/')===0){d.style.setProperty('--photo','url('+p+')');d.style.setProperty('--wash-user',l.getItem('allin:wash')||'.70');}}catch(e){}})();</script>
+<link rel="preload" href="fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/bottom-nav.js" defer></script>
 <link rel="stylesheet" href="css/pages/library.css">
 <link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/glass.css">
 </head>
 <body>
 <div class="page">
@@ -31,10 +32,10 @@
   <!-- ══ QUEUE panel ══ -->
   <div data-lib-panel="queue">
     <div class="lib-toolbar">
-      <button class="lib-add-btn" id="libAddBtn">+ Add Book</button>
-      <input class="lib-search" id="libSearch" type="search" placeholder="Search title or author…">
+      <button class="lib-add-btn" id="libAddBtn">+ Ajouter</button>
+      <input class="lib-search" id="libSearch" type="search" placeholder="Titre ou auteur…">
       <select class="lib-filter-select" id="libFilterCat">
-        <option value="">All categories</option>
+        <option value="">Toutes catégories</option>
         <option value="finance">Finance</option>
         <option value="tech">Tech</option>
         <option value="strategy">Strategy</option>
@@ -43,10 +44,10 @@
         <option value="fiction">Fiction</option>
         <option value="self-help">Self-help</option>
         <option value="business">Business</option>
-        <option value="other">Other</option>
+        <option value="other">Autre</option>
       </select>
       <select class="lib-filter-select" id="libSortBy">
-        <option value="priority">Sort: Priority</option>
+        <option value="priority">Tri : priorité</option>
         <option value="date">Sort: Date added</option>
         <option value="title">Sort: Title</option>
         <option value="pages">Sort: Pages</option>

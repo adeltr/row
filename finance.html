@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <title>All In | Finance</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>(function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('theme:preference')||'dark');})();</script>
-<link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement,l=localStorage;d.setAttribute('data-theme',l.getItem('theme:preference')||'dark');try{var p=l.getItem('allin:photo');if(p&&p.indexOf('data:image/')===0){d.style.setProperty('--photo','url('+p+')');d.style.setProperty('--wash-user',l.getItem('allin:wash')||'.70');}}catch(e){}})();</script>
+<link rel="preload" href="fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/bottom-nav.js" defer></script>
 <link rel="stylesheet" href="css/pages/finance.css">
 <link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/glass.css">
 </head>
 <body>
 <div class="shell">
@@ -50,11 +51,11 @@
   <div class="section-title">
     <span class="section-title-text">Valeur nette</span>
   </div>
-  <div class="card" style="background:transparent;border:none !important;box-shadow:none;padding:0;overflow:visible">
+  <div class="card" style="padding:18px">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
       <div>
-        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Total net worth</div>
-        <div id="netWorthTotal" style="font-size:34px;font-weight:700;color:var(--text-primary);line-height:1.05;margin-top:2px">CHF 0</div>
+        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Valeur nette totale</div>
+        <div id="netWorthTotal" style="font-size:40px;font-weight:400;letter-spacing:-.03em;color:var(--text-primary);line-height:1.05;margin-top:2px">CHF 0</div>
         <div id="netWorthBreakdown" style="font-size:11px;color:var(--text-tertiary);margin-top:4px"></div>
         <div id="nwCfSavings" style="font-size:11px;margin-top:3px"></div>
       </div>
@@ -75,7 +76,7 @@
     <div class="nw-overview-grid">
       <div class="nw-chart-wrap" id="nwChartWrap">
         <div class="nw-chart-head">
-          <span class="nw-chart-label">All-time</span>
+          <span class="nw-chart-label">Depuis le début</span>
           <span class="nw-chart-delta" id="nwChartDelta">—</span>
         </div>
         <svg class="nw-chart-svg" id="nwChartSvg" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
@@ -103,15 +104,15 @@
             <div class="nw-stat-val" id="nwStat1pct">—</div>
           </div>
           <div class="nw-stat">
-            <div class="nw-stat-label">All-time high</div>
+            <div class="nw-stat-label">Plus haut</div>
             <div class="nw-stat-val" id="nwStatHigh">—</div>
           </div>
           <div class="nw-stat">
-            <div class="nw-stat-label">All-time low</div>
+            <div class="nw-stat-label">Plus bas</div>
             <div class="nw-stat-val" id="nwStatLow">—</div>
           </div>
           <div class="nw-stat">
-            <div class="nw-stat-label">Snapshots</div>
+            <div class="nw-stat-label">Relevés</div>
             <div class="nw-stat-val" id="nwStatCount">—</div>
           </div>
         </div>
@@ -120,7 +121,7 @@
 
       <div class="nw-donut-wrap">
         <div class="nw-chart-head">
-          <span class="nw-chart-label">Allocation</span>
+          <span class="nw-chart-label">Répartition</span>
           <span class="nw-chart-delta" id="nwDonutCount">—</span>
         </div>
         <div class="nw-donut-stage">
@@ -138,7 +139,7 @@
     <!-- Activity log — every add / edit, newest first -->
     <div class="nw-activity" id="nwActivity">
       <div class="nw-activity-h fin-acc-trigger" id="nwActivityToggle">
-        <span class="nw-chart-label">Recent activity</span>
+        <span class="nw-chart-label">Activité récente</span>
         <span class="nw-chart-delta" id="nwActivityCount">—</span>
         <span class="fin-acc-chevron">▾</span>
       </div>
@@ -151,7 +152,7 @@
     <div class="card-grid" style="gap:10px">
       <!-- Bank accounts -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubBankToggle" style="display:flex;justify-content:space-between;align-items:center"><span>🏦 Bank accounts</span><span style="display:flex;align-items:center;gap:8px"><span id="bankTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubBankToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Bank accounts</span><span style="display:flex;align-items:center;gap:8px"><span id="bankTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubBankBody">
           <div id="bankList" class="nw-list"></div>
           <div class="quick-add">
@@ -163,7 +164,7 @@
       </div>
       <!-- Stocks / Investments -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubStocksToggle" style="display:flex;justify-content:space-between;align-items:center"><span>📈 Stocks / Investments</span><span style="display:flex;align-items:center;gap:8px"><span id="stocksTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubStocksToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Stocks / Investments</span><span style="display:flex;align-items:center;gap:8px"><span id="stocksTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubStocksBody">
           <div id="stocksList" class="nw-list"></div>
           <div class="quick-add">
@@ -175,7 +176,7 @@
       </div>
       <!-- Crypto -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubCryptoToggle" style="display:flex;justify-content:space-between;align-items:center"><span>🪙 Crypto</span><span style="display:flex;align-items:center;gap:8px"><span id="cryptoTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubCryptoToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Crypto</span><span style="display:flex;align-items:center;gap:8px"><span id="cryptoTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubCryptoBody">
           <div id="cryptoList" class="nw-list"></div>
           <div class="quick-add">
@@ -187,7 +188,7 @@
       </div>
       <!-- Other assets -->
       <div class="card nw-subcard">
-        <div class="label fin-acc-trigger" id="nwSubOtherToggle" style="display:flex;justify-content:space-between;align-items:center"><span>💼 Other assets</span><span style="display:flex;align-items:center;gap:8px"><span id="otherTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
+        <div class="label fin-acc-trigger" id="nwSubOtherToggle" style="display:flex;justify-content:space-between;align-items:center"><span>Other assets</span><span style="display:flex;align-items:center;gap:8px"><span id="otherTotal" style="font-size:13px;color:var(--text-primary);font-weight:600">0</span><span class="fin-acc-chevron">▾</span></span></div>
         <div class="fin-acc-body" id="nwSubOtherBody">
           <div id="otherList" class="nw-list"></div>
           <div class="quick-add">
@@ -253,7 +254,7 @@
 <!-- ===== INCOMING ORDERS ===== -->
 <div class="section" data-section="incoming">
   <div class="section-title">
-    <span class="section-title-text">INCOMING ORDERS</span>
+    <span class="section-title-text">Commandes en attente</span>
   </div>
 
   <!-- Add card with cost + currency + from-category + arrival date -->
@@ -297,7 +298,7 @@
 <!-- ===== WISHLIST ===== -->
 <div class="section" data-section="wish">
   <div class="section-title">
-    <span class="section-title-text">WISHLIST</span>
+    <span class="section-title-text">Envies</span>
   </div>
   <!-- Hero card with stats -->
   <div class="card wish-hero">
@@ -379,7 +380,7 @@
     </div>
     <div id="cfIncomeList"></div>
     <button class="cf-add-btn" id="cfAddIncomeBtn">+ Ajouter un revenu</button>
-    <div class="cf-auto-import" id="cfAutoImportNote" hidden>🔄 Certains abonnements ont été importés automatiquement</div>
+    <div class="cf-auto-import" id="cfAutoImportNote" hidden>Certains abonnements ont été importés automatiquement</div>
   </div>
 
   <!-- Expenses -->
@@ -404,8 +405,8 @@
     <div class="cf-chart-card">
       <div class="cf-chart-title">Tendance mensuelle (6 mois)</div>
       <div class="cf-bar-legend">
-        <span class="cf-bar-legend-item"><span class="cf-bar-legend-dot" style="background:#6BE3A4"></span>Revenus</span>
-        <span class="cf-bar-legend-item"><span class="cf-bar-legend-dot" style="background:#FF6B6B"></span>Dépenses</span>
+        <span class="cf-bar-legend-item"><span class="cf-bar-legend-dot" style="background:#3DD0FF"></span>Revenus</span>
+        <span class="cf-bar-legend-item"><span class="cf-bar-legend-dot" style="background:#FF8A6E"></span>Dépenses</span>
         <span class="cf-bar-legend-item"><span class="cf-bar-legend-dot" style="background:#d4a853;border-radius:0"></span>Épargne</span>
       </div>
       <svg id="cfBarSvg" viewBox="0 0 260 150" width="100%" height="150" aria-hidden="true" preserveAspectRatio="none"></svg>

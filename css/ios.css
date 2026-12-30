@@ -5,15 +5,6 @@
    ce qui supprime le « flash » de style à l'ouverture.)
 ═══════════════════════════════════════════════════════════════ */
 
-/* ── Police : SF Pro sur Apple, Inter (auto-hébergée) ailleurs ── */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../fonts/inter-latin-wght.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 /* ═══════════════════════════════════════════════
    Jetons de couleur (couleurs système iOS)
@@ -244,12 +235,6 @@ body.ios-scroll-lock { overflow: hidden; touch-action: none; }
 body::before, body::after,
 [data-theme="dark"] body::before, [data-theme="dark"] body::after { display: none !important; }
 
-/* Le flou est réservé aux barres et aux feuilles : sur des cartes posées
-   sur du noir il ne se voit pas mais ralentit le défilement. */
-:where(main, .shell, .po-shell, .container, .page, section, article, div):not(.ios-page-header):not(.ios-bottom-nav):not(.tabbar):not(.bottom-tabs):not(.fin-bottom-tabs):not(.ios-sheet-bar) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
 
 /* ═══════════════════════════════════════════════
    Typographie

@@ -1,0 +1,215 @@
+/* ═══════════════════════════════════════════════════════════════
+   All In — verre. Chargé en dernier : photo plein écran, voile sombre,
+   UNE seule couche floutée (la carte). Les lignes internes n'ont pas de flou.
+═══════════════════════════════════════════════════════════════ */
+@font-face {
+  font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/manrope-latin-wght.woff2') format('woff2');
+}
+
+:root, [data-theme="dark"] {
+  --font: 'Manrope', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: var(--font);
+  --photo-default: url('../img/fond.jpg');
+  --wash: .62;
+  --wash-rgb: 8,13,22;
+  --glass: rgba(20,23,26,.36);
+  --glass-edge: rgba(255,255,255,.18);
+  --glass-edge-top: rgba(255,255,255,.40);
+  --solid: rgb(20,23,26);
+  --row: rgba(255,255,255,.08);
+
+  --bg: #080d16; --bg-primary: transparent; --bg-deep: transparent; --bg-gradient: transparent;
+  --bg-card: var(--glass); --w-bg-card: var(--glass); --glass-bg: var(--glass);
+  --bg-secondary: var(--row); --bg-tertiary: rgba(255,255,255,.12);
+  --bg-elevated: #1c2129; --bg-dropdown: #1c2129; --bg-modal: #171b22;
+  --bg-input: rgba(255,255,255,.08); --bg-input-focus: rgba(255,255,255,.14);
+  --fill: rgba(255,255,255,.14); --fill-2: rgba(255,255,255,.2); --fill-3: rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.12); --border-strong: rgba(255,255,255,.2); --border-soft: rgba(255,255,255,.08);
+  --separator: rgba(255,255,255,.14);
+
+  --text-primary: #fff; --text-1: #fff;
+  --text-secondary: rgba(255,255,255,.80); --text-2: rgba(255,255,255,.80); --text-muted: rgba(255,255,255,.80);
+  --text-tertiary: rgba(255,255,255,.72); --text-3: rgba(255,255,255,.72);
+  --text-quaternary: rgba(255,255,255,.72); --text-4: rgba(255,255,255,.72); --text-faint: rgba(255,255,255,.4);
+
+  --accent: #6B93FF; --tint: #8FAEFF; --tint-soft: rgba(107,147,255,.22);
+  --accent-gold: #6B93FF; --accent-gold-hover: #86A7FF; --accent-gold-glow: transparent; --accent-gold-glow-strong: transparent;
+  --accent-glow: transparent; --border-focus: #6B93FF;
+  --c1: #fff; --c2: #6B93FF; --c3: #3DD0FF; --c4: #FF8A6E;
+  --success: #3DD0FF; --good: #3DD0FF; --accent-green: #3DD0FF; --accent-teal: #3DD0FF; --info: #3DD0FF;
+  --warning: #FF8A6E; --warn: #FF8A6E; --accent-orange: #FF8A6E;
+  --danger: #FF8A6E; --bad: #FF8A6E; --accent-red: #FF8A6E; --danger-text: #FF8A6E;
+  --accent-blue: #6B93FF; --accent-purple: #6B93FF; --accent-pink: #6B93FF;
+  --color-blue: #6B93FF; --color-purple: #3DD0FF;
+  --btn-primary: #fff; --btn-primary-color: #0b111c;
+  --bnav-bg: rgba(20,23,26,.5); --bnav-border: var(--glass-edge); --bnav-solid: #10151d;
+  --tabbar-inner-bg: var(--glass); --card-shadow: none;
+  --ease-in: cubic-bezier(.22,.8,.24,1);
+}
+
+[data-theme="light"] {
+  --wash: .66; --wash-rgb: 240,244,250;
+  --glass: rgba(255,255,255,.62); --glass-edge: rgba(255,255,255,.7); --glass-edge-top: #fff;
+  --solid: #fff; --row: rgba(12,20,36,.06);
+  --bg: #e9eef6; --bg-elevated: #fff; --bg-dropdown: #fff; --bg-modal: #f7f9fc;
+  --bg-tertiary: rgba(12,20,36,.1); --bg-input: rgba(12,20,36,.06); --bg-input-focus: rgba(12,20,36,.1);
+  --fill: rgba(12,20,36,.12); --fill-2: rgba(12,20,36,.18); --fill-3: rgba(12,20,36,.07);
+  --border: rgba(12,20,36,.12); --border-strong: rgba(12,20,36,.2); --border-soft: rgba(12,20,36,.08); --separator: rgba(12,20,36,.14);
+  --text-primary: #0b1220; --text-1: #0b1220;
+  --text-secondary: rgba(11,18,32,.80); --text-2: rgba(11,18,32,.80); --text-muted: rgba(11,18,32,.80);
+  --text-tertiary: rgba(11,18,32,.74); --text-3: rgba(11,18,32,.74); --text-quaternary: rgba(11,18,32,.74); --text-4: rgba(11,18,32,.74);
+  --accent: #2850C4; --tint: #2850C4; --tint-soft: rgba(47,91,216,.16);
+  --accent-gold: #2F5BD8; --accent-gold-hover: #2850C4; --border-focus: #2F5BD8;
+  --c1: #0b1220; --c2: #2F5BD8; --c3: #00587A; --c4: #96300F;
+  --success: #00587A; --good: #00587A; --accent-green: #00587A; --accent-teal: #00587A; --info: #00587A;
+  --warning: #96300F; --warn: #96300F; --accent-orange: #96300F; --danger: #96300F; --bad: #96300F; --accent-red: #96300F; --danger-text: #96300F;
+  --accent-blue: #2F5BD8; --accent-purple: #2F5BD8; --accent-pink: #2F5BD8; --color-blue: #2F5BD8; --color-purple: #00587A;
+  --btn-primary: #0b1220; --btn-primary-color: #fff;
+  --bnav-bg: rgba(255,255,255,.7); --bnav-solid: #fff;
+}
+
+/* ── Photo + voile ── */
+html { background: var(--bg); }
+body { background: transparent !important; letter-spacing: .01em; font-weight: 500; }
+html::before {
+  content: ''; position: fixed; inset: -4%; z-index: -2; pointer-events: none;
+  background: var(--photo, var(--photo-default)) center / cover no-repeat;
+  translate: calc(var(--mx, 0) * -10px) calc(var(--my, 0) * -10px);
+  animation: gl-drift 70s ease-in-out infinite alternate;
+}
+html::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(var(--wash-rgb), var(--wash-user, var(--wash)));
+}
+[data-theme="light"]::after { background: rgba(var(--wash-rgb), var(--wash)); }
+@keyframes gl-drift { from { transform: scale(1.02) translate3d(-1%, -.6%, 0); } to { transform: scale(1.07) translate3d(1%, .8%, 0); } }
+
+/* ── La carte de verre ── */
+html :is(.card, .stack-card, .w-card, .nut-ring-card, .nut-meal, .nut-weekly, .nut-wt-card, .nut-state, .wk-card,
+  .gm-card, .day-ring-wrap, .tdy, .goal-ticker, .finance-ticker, .fc-card, .fc-empty, .gl-card,
+  .lib-book-card, .lib-reading-card, .lib-stat-card, .lib-chart-card, .lib-completed-card,
+  .wt-card, .run-card, .prog-card, .race-card, .shoe-card, .route-card, .hist-card,
+  .cf-kpi, .cf-dir-card, .cf-chart-card, .adv-gauge-card, .adv-insight-card) {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid var(--glass-edge) !important;
+  border-top-color: var(--glass-edge-top) !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+/* Une carte dans une carte devient une simple ligne, sans flou */
+html :is(.card, .stack-card, .w-card, .nut-ring-card, .gm-card, .wk-card, .fc-card, .cf-chart-card, .cf-dir-card, .wt-card, .po-modal, .modal, .rt-modal)
+  :is(.card, .goal-ticker, .cf-kpi, .hist-card, .prog-card, .run-card, .lib-stat-card, .adv-insight-card) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: var(--row) !important; border-color: transparent !important; border-radius: 18px !important;
+}
+html .goal-ticker, html .finance-ticker { border-radius: 22px !important; }
+html .stack-item { background: var(--row); border-radius: 18px; }
+html .stack-item.missed { box-shadow: inset 3px 0 0 var(--c4); }
+html .day-ring-fill, html .fc-ring .fill { filter: none !important; stroke: var(--c2) !important; }
+html .tdy-tile { border-radius: 16px; }
+
+/* Feuilles : opaques, pour ne jamais empiler deux verres */
+html :is(.modal, .po-modal, .rt-modal, .bottom-sheet, .stch-modal-inner, .obj-modal, .tb-modal) {
+  background: var(--bg-modal) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* Cellules collantes de la grille : opaques pour que rien ne passe dessous */
+html :is(.rt-hd-date, .rt-hd-day-pct, .rt-cell-date, .rt-cell-pct) { background: var(--gl-sticky, #1a212c) !important; }
+[data-theme="light"] { --gl-sticky: #eef2f8; }
+html :is(.rt-hd-habit, .rt-cell) { background: transparent; }
+html .rt-row-today { background: rgba(107,147,255,.16) !important; }
+html :is(.rt-cell-date, .rt-cell-pct).rt-row-today { background: #232d44 !important; }
+[data-theme="light"] :is(.rt-cell-date, .rt-cell-pct).rt-row-today { background: #dbe4f8 !important; }
+
+/* ── Texte ── */
+html :is(.ios-lt-title, .title-large) { font-weight: 500; letter-spacing: -.03em; }
+.ios-lt-caption { text-transform: none; letter-spacing: .01em; font-weight: 600; color: var(--text-secondary); }
+html :is(.tdy-leg-val, .tdy-t-val, .day-ring-percent, .nut-wt-val, #nutRingKcal, .nut-ring-stat-val, .wk-kpi-val, .fc-total, .fc-ring-text strong, .stat-number, .cdo-sum-val, .gl-num, .nw-total, #nwTotal) {
+  font-weight: 400 !important; letter-spacing: -.03em !important;
+}
+html .section-title { font-weight: 600 !important; }
+
+/* ── Contrôles ── */
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button, .gl-tab) { border-radius: 14px !important; color: var(--text-secondary) !important; }
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button, .gl-tab).active {
+  background: rgba(255,255,255,.2) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
+[data-theme="light"] :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab, .fc-tabs button, .gl-tab).active { background: #fff !important; color: #0b1220 !important; }
+html :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-tabs, .lib-tabs, .obj-tabs, .fc-tabs) { border-radius: 17px !important; padding: 3px !important; background: rgba(255,255,255,.1) !important; }
+[data-theme="light"] :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-tabs, .lib-tabs, .obj-tabs, .fc-tabs) { background: rgba(255,255,255,.45) !important; }
+button, a, [role="button"] { transition-duration: .1s; }
+button:not(:disabled):active, .ios-nav-item:active { scale: .97; }
+::placeholder { color: var(--text-tertiary); opacity: 1; }
+
+/* ── Barre du haut et barre d'onglets flottante ── */
+.ios-page-header.collapsed { background: rgba(8,13,22,.55); border-bottom-color: rgba(255,255,255,.12); }
+[data-theme="light"] .ios-page-header.collapsed { background: rgba(240,244,250,.75); }
+.ios-header-btn, .ios-header-actions .um-btn { color: var(--text-primary) !important; }
+html .ios-bottom-nav {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 60px; padding: 0 6px;
+  border: 1px solid var(--glass-edge); border-top-color: var(--glass-edge-top); border-radius: 30px;
+  align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity;
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+}
+html .ios-nav-item { flex: 1 0 58px; min-width: 58px; padding: 6px 2px 5px; color: var(--text-tertiary) !important; scroll-snap-align: center; border-radius: 22px; }
+html .ios-nav-item.active { color: #fff !important; background: rgba(255,255,255,.14); }
+[data-theme="light"] .ios-nav-item.active { color: var(--tint) !important; background: rgba(12,20,36,.07); }
+.ios-nav-icon { width: 25px; height: 25px; }
+.ios-nav-label { font-size: 11px; font-weight: 600; }
+html:not([data-chrome="none"]) body { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+html .bottom-tabs { left: 12px !important; right: 12px !important; bottom: calc(78px + env(safe-area-inset-bottom)) !important; border: 1px solid var(--glass-edge) !important; border-top-color: var(--glass-edge-top) !important; border-radius: 26px; background: var(--bnav-bg) !important; padding: 2px 6px !important; -webkit-backdrop-filter: blur(24px) saturate(160%) !important; backdrop-filter: blur(24px) saturate(160%) !important; }
+html[data-page="finance"] body { padding-bottom: calc(168px + env(safe-area-inset-bottom)) !important; }
+html .bot-tab, html .bot-tab.active { color: var(--text-tertiary); } html .bot-tab.active { color: var(--text-primary); }
+#allin-toast, .ios-tip { background: var(--bg-elevated); border: 1px solid var(--glass-edge); }
+#allin-toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+html :is(.lib-fab, .fab) { bottom: calc(86px + env(safe-area-inset-bottom)) !important; box-shadow: none !important; color: #0b111c !important; }
+
+/* Ordinateur : rail de verre à gauche */
+@media (min-width: 900px) {
+  html .ios-bottom-nav { left: 14px; right: auto; top: 14px; bottom: 14px; width: 64px; height: auto; flex-direction: column; justify-content: center; gap: 6px; padding: 10px 6px; overflow: visible; border-radius: 28px; }
+  html .ios-nav-item { flex: 0 0 48px; min-width: 0; width: 50px; justify-content: center; padding: 0; border-radius: 18px; position: relative; }
+  html .ios-nav-label { position: absolute; left: 62px; top: 50%; translate: 0 -50%; padding: 7px 11px; border-radius: 10px; background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  html .ios-nav-item:is(:hover, :focus-visible) .ios-nav-label { opacity: 1; }
+  html:not([data-chrome="none"]) body { padding-left: 92px !important; padding-bottom: 40px !important; }
+  html .ios-page-header { left: 84px; }
+  html .bottom-tabs { left: 50% !important; right: auto !important; translate: -50% 0; bottom: 16px !important; min-width: 420px; }
+  html[data-page="finance"] body { padding-bottom: 110px !important; }
+}
+
+/* Arrivée des cartes */
+@keyframes gl-in { from { opacity: 0; transform: scale(.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.gl-enter { animation: gl-in .35s var(--ease-in) backwards; }
+
+/* ── Accessibilité ── */
+@media (prefers-reduced-transparency: reduce) { :root { --glass: var(--solid); --bnav-bg: var(--solid); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, [data-theme] { --glass: var(--solid); --bnav-bg: var(--solid); } }
+@media (prefers-contrast: more) { :root, [data-theme] { --glass: var(--solid); --bnav-bg: var(--solid); --glass-edge: #fff; --glass-edge-top: #fff; } [data-theme="light"] { --glass-edge: #000; --glass-edge-top: #000; } }
+@media (prefers-reduced-motion: reduce) {
+  html::before { animation: none !important; translate: none; }
+  .gl-enter { animation: ios-fade-in .2s ease backwards !important; }
+}
+
+.um-item { display: block; width: 100%; padding: 11px 9px; border: 0; border-radius: 10px; background: none; color: var(--text-primary); font: 600 14px var(--font); text-align: left; cursor: pointer; }
+.um-item[hidden] { display: none; } .um-item:hover { background: var(--row); } html .um-dropdown { min-width: 236px; }
+
+html #nutRingKcal { font-size: 21px !important; }
+html :is(.goals-tab, .intake-tab, .gym-tab, .fin-tab, .lib-tab, .obj-tab) { flex: 1 !important; }
+/* Le bas de page s'estompe sous la barre */
+html:not([data-chrome="none"]) body::after { content: '' !important; display: block !important; position: fixed; inset: auto 0 0 0; height: 104px; z-index: 40; pointer-events: none; background: linear-gradient(transparent, rgba(var(--wash-rgb), .92)); filter: none; opacity: 1; }
+@media (min-width: 900px) { html:not([data-chrome="none"]) body::after { display: none !important; } .tdy-spark svg { max-width: 460px; } }
+
+/* Finances : blocs internes de la grande carte = lignes sans flou */
+html :is(.nw-chart-wrap, .nw-donut-wrap, .nw-activity, .nw-subcard, .cf-topcat-bar-wrap, .adv-action-row) { background: var(--row) !important; border: none !important; border-radius: 18px !important; box-shadow: none !important; }
+html .card::before { display: none; }
+
+/* Pictogrammes en couleur → monochromes, pour rester dans la palette */
+html :is(.lib-book-cover, .cf-entry-icon, .cf-cat-icon, .cf-topcat-name, .rt-hd-habit-icon, .rt-cardio-tag, .nut-meal-icon, .window-icon, .stack-window-icon, .prog-goal-icon, .hist-feel, .cf-entry-btn, .prog-mine-btn, .adv-insight-icon, .fc-empty-icon, .lib-empty-icon, .date-emoji, .rt-note-btn) { filter: grayscale(1) contrast(1.1); }
+
+/* Le verre crée son propre plan : la carte active passe devant, sinon la liste
+   de recherche s'ouvrirait derrière la carte suivante. */
+html :is(.stack-card, .w-card, .nut-meal, .gm-card, .card, .wk-card):is(:focus-within, :has(.show)) { position: relative; z-index: 30; }
+html :is(.nut-food-drop, .nut-food-dropdown, .w-search-results, .stack-search-results, .search-results) { background: var(--bg-dropdown) !important; }
+
+.tdy-leg:first-child .tdy-leg-lab { color: var(--tint) !important; }

@@ -14,10 +14,10 @@
 
   var CATEGORIES = [
     { name: 'Deep Work', color: '#4A9EFF' },
-    { name: 'Workout',   color: '#6BE3A4' },
-    { name: 'Meals',     color: '#F2C063' },
+    { name: 'Workout',   color: '#3DD0FF' },
+    { name: 'Meals',     color: '#FF8A6E' },
     { name: 'Break',     color: '#76746E' },
-    { name: 'Study',     color: '#A78BFA' },
+    { name: 'Study',     color: '#6B93FF' },
     { name: 'Social',    color: '#FB923C' },
     { name: 'Other',     color: '#B8B6B0' },
   ];
@@ -636,7 +636,7 @@
       var isToday = (ds === today);
       var col = document.createElement('div');
       col.style.cssText = 'flex:1;min-width:0;position:relative;height:' + minToY(TOTAL_MINS) + 'px;border-left:1px solid var(--border,rgba(255,255,255,0.05));';
-      if (isToday) col.style.background = 'rgba(107,227,164,0.03)';
+      if (isToday) col.style.background = 'rgba(61,208,255,0.03)';
 
       // Grid lines
       for (var h2 = START_HOUR; h2 < END_HOUR; h2++) {

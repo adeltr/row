@@ -1,5 +1,6 @@
 import { signOut } from './auth.js';
 import { supabase } from './supabase.js';
+import { setPhoto, resetPhoto, hasPhoto } from './photo-fond.js';
 
 const CSS = `
 .um-wrap { position: relative; display: inline-block; }
@@ -18,7 +19,7 @@ const CSS = `
   -webkit-tap-highlight-color: transparent;
 }
 .um-btn:hover { background: rgba(255,255,255,0.08); color: #FAFAFA; }
-.um-dot { width: 6px; height: 6px; border-radius: 50%; background: #6ee7b7; flex-shrink: 0; }
+.um-dot { width: 6px; height: 6px; border-radius: 50%; background: #3DD0FF; flex-shrink: 0; }
 .um-dropdown {
   position: absolute; top: calc(100% + 6px); right: 0;
   min-width: 210px;
@@ -68,6 +69,8 @@ export async function initUserMenu() {
       <button class="um-btn" id="um-toggle" type="button" aria-label="Compte">${(user.email || "?")[0].toUpperCase()}</button>
       <div class="um-dropdown" id="um-dropdown">
         <span class="um-email">${user.email}</span>
+        <label class="um-item">Changer la photo de fond<input type="file" id="um-photo" accept="image/*" hidden></label>
+        <button class="um-item" id="um-photo-reset" type="button">Photo d’origine</button>
         <button class="um-signout" id="um-signout" type="button">Se déconnecter</button>
       </div>
     </div>
@@ -82,4 +85,18 @@ export async function initUserMenu() {
   });
   document.addEventListener('click', () => dropdown.classList.remove('open'));
   document.getElementById('um-signout').addEventListener('click', signOut);
+
+  // Photo de fond : reste sur cet appareil, jamais envoyée
+  const reset = document.getElementById('um-photo-reset');
+  reset.hidden = !hasPhoto();
+  dropdown.querySelector('label').addEventListener('click', e => e.stopPropagation());
+  document.getElementById('um-photo').addEventListener('click', e => e.stopPropagation());
+  document.getElementById('um-photo').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { await setPhoto(f); reset.hidden = false; window.allinToast?.('Photo de fond changée'); }
+    catch (err) { console.error(err); window.allinToast?.('Cette photo n’a pas pu être utilisée. Essaie un JPEG.', 'error'); }
+    dropdown.classList.remove('open');
+  });
+  reset.addEventListener('click', () => { resetPhoto(); reset.hidden = true; });
 }

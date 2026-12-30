@@ -799,9 +799,9 @@ function nutWeightSvg(svgEl, weighIns, goalKg) {
   const x = d => padX + (TZ.diffDays(first, d) / span) * (W - padX*2);
   const y = v => padY + (1 - (v - min) / (max - min)) * (H - padY*2);
   const cs = getComputedStyle(document.documentElement);
-  const gold = cs.getPropertyValue('--accent-gold').trim() || '#d4a853';
+  const gold = cs.getPropertyValue('--accent-gold').trim() || '#6B93FF';
   const border = cs.getPropertyValue('--border').trim() || '#333';
-  const good = cs.getPropertyValue('--good').trim() || '#6ee7b7';
+  const good = cs.getPropertyValue('--good').trim() || '#3DD0FF';
   let html = '';
   if (showGoal) html += `<line x1="0" x2="${W}" y1="${y(goalKg).toFixed(1)}" y2="${y(goalKg).toFixed(1)}" stroke="${good}" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity="0.7"/>`;
   html += `<line x1="0" x2="${W}" y1="${H-1}" y2="${H-1}" stroke="${border}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
@@ -1187,7 +1187,7 @@ async function nutSearchOff(q, meal, rowEl, inp) {
   catch (e) {
     console.error(e);
     if (inp && inp.value.trim() !== q) return;
-    rowEl.innerHTML = '⚠️ Open Food Facts ne répond pas. <u>Réessayer</u>';
+    rowEl.innerHTML = 'Open Food Facts ne répond pas. <u>Réessayer</u>';
     rowEl.onclick = ev => { ev.stopPropagation(); rowEl.onclick = null; nutSearchOff(q, meal, rowEl, inp); };
     return;
   }

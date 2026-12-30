@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
 <title>All In | Intake</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>(function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('theme:preference')||'dark');})();</script>
-<link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement,l=localStorage;d.setAttribute('data-theme',l.getItem('theme:preference')||'dark');try{var p=l.getItem('allin:photo');if(p&&p.indexOf('data:image/')===0){d.style.setProperty('--photo','url('+p+')');d.style.setProperty('--wash-user',l.getItem('allin:wash')||'.70');}}catch(e){}})();</script>
+<link rel="preload" href="fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/bottom-nav.js" defer></script>
 <link rel="stylesheet" href="css/pages/health.css">
 <link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/glass.css">
 </head>
 <body>
 
@@ -42,8 +43,8 @@
         <span class="stack-ticker-count" id="stackTickerCount">0/0</span>
       </div>
       <div class="stack-head">
-        <div class="sf-eyebrow">Daily stack</div>
-        <div class="sf-title">Tap each as you take it</div>
+        <div class="sf-eyebrow">Compléments du jour</div>
+        <div class="sf-title">Coche au fur et à mesure</div>
         <div class="stack-progress-text" id="stackProgressText">— / — taken today · resets at 6 AM</div>
       </div>
       <div class="stack-progress-track"><div id="stackProgressBar" class="stack-progress-fill"></div></div>
@@ -58,7 +59,7 @@
   <!-- ══ WATER TAB ══ -->
   <div data-tab-panel="water" hidden>
     <div class="w-header">
-      <h2 class="w-title">Water Coach</h2>
+      <h2 class="w-title">Eau</h2>
       <button class="w-icon-btn" id="wSettingsBtn" title="Settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
@@ -78,7 +79,7 @@
         </div>
         <div class="water-bar-labels">
           <span id="wWaterBarMin">0</span>
-          <span class="water-zone-name">healthy zone</span>
+          <span class="water-zone-name">zone idéale</span>
           <span id="wWaterBarMax">12+</span>
         </div>
       </div>
@@ -90,12 +91,12 @@
       </div>
       <div class="water-helper" id="wWaterHelper">Start the day — first one in.</div>
       <button class="why-toggle" id="wWhyToggle" type="button" aria-expanded="false">
-        <span>Why this target?</span><span class="why-arrow">▾</span>
+        <span>Pourquoi cet objectif ?</span><span class="why-arrow">▾</span>
       </button>
       <div class="why-body" id="wWhyBody"></div>
     </div>
     <div class="w-card">
-      <div class="water-label">LAST 14 DAYS</div>
+      <div class="water-label">14 derniers jours</div>
       <div class="spark-wrap">
         <svg class="spark-svg" id="wSparkSvg" viewBox="0 0 280 70" preserveAspectRatio="none"></svg>
       </div>
@@ -197,9 +198,9 @@
 
     <!-- Favoris & récents -->
     <div class="nut-section">
-      <div class="nut-section-head">★ Favoris</div>
+      <div class="nut-section-head">Favoris</div>
       <div class="nut-favs" id="nutFavs">
-        <span class="nut-favs-empty">Touche ☆ sur un aliment pour l’ajouter ici.</span>
+        <span class="nut-favs-empty">Touche sur un aliment pour l’ajouter ici.</span>
       </div>
     </div>
     <div class="nut-section">
@@ -246,10 +247,10 @@
     </div>
     <input id="stackAddDose" type="text" placeholder="Dose (e.g. 1 cap)" class="stack-input" style="width:100%;display:block;margin-bottom:12px">
     <select id="stackAddWindow" class="stack-input stack-select" style="width:100%;display:block;margin-bottom:20px">
-      <option value="morning">Morning</option>
-      <option value="lunch">Lunch</option>
-      <option value="evening">Evening</option>
-      <option value="anytime">Anytime</option>
+      <option value="morning">Matin</option>
+      <option value="lunch">Midi</option>
+      <option value="evening">Soir</option>
+      <option value="anytime">N’importe quand</option>
     </select>
     <button id="stackAddBtn" class="stack-add-btn" style="width:100%;padding:14px;font-size:15px">+ Add to stack</button>
   </div>
@@ -270,7 +271,7 @@
       <div class="field-row">
         <div class="field"><label>Age</label><input type="number" id="wSetAge" min="13" max="100"></div>
         <div class="field"><label>Sex</label>
-          <div class="seg" id="wSetSex"><button data-s="m">Male</button><button data-s="f">Female</button><button data-s="o">Other</button></div>
+          <div class="seg" id="wSetSex"><button data-s="m">Male</button><button data-s="f">Female</button><button data-s="o">Autre</button></div>
         </div>
       </div>
       <div class="field"><label>Activity (training hours/week)</label><input type="number" id="wSetActivity" min="0" max="40" step="0.5"></div>
