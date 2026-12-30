@@ -16,99 +16,147 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="js/bottom-nav.js" defer></script>
 <style>
-/* Les couleurs viennent de js/bottom-nav.js. */
+/* Les couleurs viennent de js/bottom-nav.js, les formes reprennent Routine, Gym et Library. */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-.page { max-width: 760px; margin: 0 auto; padding: 16px 14px 40px; display: flex; flex-direction: column; gap: 14px; }
+body { min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; filter: blur(40px);
+  background: radial-gradient(60% 50% at 82% 14%, rgba(212,168,83,0.10) 0%, transparent 60%), radial-gradient(50% 40% at 18% 90%, rgba(180,180,200,0.07) 0%, transparent 60%);
+}
+.page { max-width: 760px; margin: 0 auto; padding: 16px 14px 40px; }
 [hidden] { display: none !important; }
-.fc-card { background: var(--bg-card); border-radius: 16px; padding: 18px; box-shadow: var(--card-shadow); }
-.fc-card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
-.fc-note { margin: 0; color: var(--text-secondary); font-size: 14px; }
-.fc-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.fc-import { border: 1px solid var(--accent-gold); }
-.fc-import h2 { margin-bottom: 4px; }
-.fc-actions { display: flex; gap: 8px; margin-top: 14px; }
-.fc-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font: 600 15px var(--font); cursor: pointer; background: var(--bg-tertiary); color: var(--text-primary); }
-.fc-btn.primary { background: var(--accent-gold); color: #1a1408; }
-.fc-btn:disabled { opacity: .5; }
+.fc-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; }
+.fc-title { display: flex; align-items: center; gap: 12px; margin: 26px 2px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-secondary); }
+.fc-title::before { content: ''; width: 18px; height: 1px; background: currentColor; opacity: .6; }
+.fc-title::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .25; }
+.fc-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+.fc-note { margin: 0; color: var(--text-secondary); font-size: 13px; }
 
-.fc-total { font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
-.fc-trend { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
-.fc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 0; }
-.fc-stats dt { color: var(--text-secondary); font-size: 13px; }
-.fc-stats dd { margin: 2px 0 0; font-size: 19px; font-weight: 600; }
+/* Anneau du jour, comme sur Routine */
+.fc-today { display: flex; flex-direction: column; align-items: center; padding: 26px 16px 20px; text-align: center; }
+.fc-ring { position: relative; width: 178px; height: 178px; }
+.fc-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.fc-ring circle { fill: none; stroke-width: 11; }
+.fc-ring .track { stroke: var(--overlay-hover); }
+.fc-ring .fill { stroke: var(--accent-gold); stroke-linecap: round; filter: drop-shadow(0 0 7px var(--accent-gold-glow)); transition: stroke-dashoffset .5s ease; }
+.fc-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.fc-ring-text strong { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.fc-today .fc-note { margin-top: 16px; }
 
-.fc-chart { position: relative; display: flex; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--border); }
+.fc-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--bg-secondary); border: 1px solid var(--border-soft); border-radius: 12px; }
+.fc-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font: 700 12px var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.fc-tabs button.active { background: var(--bg); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+
+.fc-total { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.fc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+.fc-stats div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; }
+.fc-stats dt { font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; }
+.fc-stats dd { margin: 6px 0 0; font-size: 16px; font-weight: 700; }
+
+.fc-pick { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.fc-pick b { font-size: 14px; }
+.fc-chart { display: flex; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--border); }
 .fc-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; background: none; border: 0; cursor: pointer; }
-.fc-col i { display: block; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent-gold); }
-.fc-col.on { background: var(--overlay-hover); }
-.fc-axis { display: flex; margin-top: 6px; color: var(--text-secondary); font-size: 12px; }
-.fc-axis span { flex: 1; text-align: center; white-space: nowrap; min-width: 0; display: flex; justify-content: center; }
+.fc-col i { display: block; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent-gold); opacity: .55; transition: opacity .15s; }
+.fc-col.on i { opacity: 1; }
+.fc-axis { display: flex; margin-top: 8px; color: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; }
+.fc-axis span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .fc-axis.dense span:last-child { justify-content: flex-end; }
-.fc-pick { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; color: var(--text-secondary); }
-.fc-pick b { color: var(--text-primary); font-weight: 600; }
 
 .fc-list { list-style: none; margin: 0; padding: 0; }
 .fc-list li + li { border-top: 1px solid var(--border-soft); }
-.fc-type { padding: 12px 0; }
+.fc-type { padding: 14px 0; }
 .fc-type:first-child { padding-top: 0; }
+.fc-type:last-child { padding-bottom: 0; }
 .fc-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.fc-line strong { font-weight: 600; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
-.fc-bar { height: 6px; margin: 8px 0 6px; border-radius: 3px; background: var(--overlay-hover); overflow: hidden; }
+.fc-line strong { min-width: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.fc-bar { height: 6px; margin: 9px 0 8px; border-radius: 3px; background: var(--overlay-hover); overflow: hidden; }
 .fc-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent-gold); }
+#types:not(:empty) + .fc-note:not(:empty) { margin-top: 14px; }
 
-.fc-day { display: flex; justify-content: space-between; margin: 18px 0 4px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
-.fc-day:first-of-type { margin-top: 0; }
-.fc-session { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.fc-day { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 4px; }
+.fc-day:first-child { margin-top: 0; }
+.fc-session { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
 .fc-session > div { flex: 1; min-width: 0; }
-.fc-session strong { display: block; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fc-del { width: 44px; height: 44px; margin: -8px -14px -8px -6px; border: 0; background: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
-.fc-more { width: 100%; margin-top: 12px; }
+.fc-session strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-session b { font-size: 14px; }
+.fc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--text-secondary); }
+.fc-badge { border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 6px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.fc-badge.gold { border-color: var(--accent-gold); color: var(--accent-gold); }
+.fc-del { width: 44px; height: 44px; margin: -8px -14px -8px -8px; border: 0; background: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
+
+.fc-actions { display: flex; gap: 8px; margin-top: 16px; }
+.fc-btn { flex: 1; min-height: 46px; padding: 0 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--overlay-hover); color: var(--text-primary); font: 700 14px var(--font); cursor: pointer; }
+.fc-btn.primary { border: 0; background: var(--btn-primary); color: var(--btn-primary-color); box-shadow: var(--btn-primary-shadow); }
+.fc-btn:disabled { opacity: .5; }
+.fc-more { width: 100%; margin-top: 14px; }
+.fc-import { border-color: var(--accent-gold); box-shadow: 0 0 22px var(--accent-gold-glow); }
+.fc-import h2, .fc-empty h2 { margin: 6px 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.fc-empty { padding: 48px 20px; text-align: center; }
+.fc-empty-icon { font-size: 36px; line-height: 1; }
 </style>
 </head>
 <body>
 <main class="page">
   <section class="fc-card fc-import" id="importCard" hidden>
+    <span class="fc-label">Focus50</span>
     <h2 id="importTitle"></h2>
     <p class="fc-note" id="importText"></p>
-    <div class="fc-actions" id="importActions">
+    <div class="fc-actions">
       <button class="fc-btn primary" id="importYes">Ajouter</button>
       <button class="fc-btn" id="importNo">Ignorer</button>
     </div>
   </section>
 
-  <section class="fc-card" id="message" role="status">
+  <section class="fc-empty" id="message" role="status">
+    <div class="fc-empty-icon" aria-hidden="true">⏱️</div>
     <h2 id="messageTitle">Chargement…</h2>
     <p class="fc-note" id="messageText"></p>
     <div class="fc-actions" id="messageActions" hidden><button class="fc-btn" id="retry">Réessayer</button></div>
   </section>
 
-  <div class="segmented-control" id="ranges" role="group" aria-label="Période" hidden>
-    <button data-days="7">7 jours</button>
-    <button data-days="30">30 jours</button>
-    <button data-days="0">Tout</button>
-  </div>
+  <div id="content" hidden>
+    <section class="fc-card fc-today">
+      <div class="fc-ring">
+        <svg viewBox="0 0 178 178" aria-hidden="true">
+          <circle class="track" cx="89" cy="89" r="80"/>
+          <circle class="fill" id="ring" cx="89" cy="89" r="80" pathLength="100" stroke-dasharray="100 200"/>
+        </svg>
+        <div class="fc-ring-text"><strong id="today"></strong><span class="fc-label">Aujourd'hui</span></div>
+      </div>
+      <p class="fc-note" id="todayNote"></p>
+    </section>
 
-  <div id="content" style="display:contents" hidden>
+    <div class="fc-tabs" id="ranges" role="group" aria-label="Période">
+      <button data-days="7">7 jours</button>
+      <button data-days="30">30 jours</button>
+      <button data-days="0">Tout</button>
+    </div>
     <section class="fc-card">
-      <div class="fc-total fc-num" id="total"></div>
-      <p class="fc-trend" id="trend"></p>
+      <span class="fc-label">Temps de focus</span>
+      <div class="fc-total" id="total"></div>
+      <p class="fc-note" id="trend"></p>
       <dl class="fc-stats" id="stats"></dl>
     </section>
+
+    <h2 class="fc-title" id="chartTitle"></h2>
     <section class="fc-card">
-      <h2 id="chartTitle"></h2>
       <div class="fc-pick" id="pick" aria-live="polite"></div>
       <div class="fc-chart" id="chart"></div>
       <div class="fc-axis" id="axis" aria-hidden="true"></div>
     </section>
+
+    <h2 class="fc-title">Moyenne par tâche</h2>
     <section class="fc-card">
-      <h2>Temps moyen par tâche</h2>
       <ul class="fc-list" id="types"></ul>
       <p class="fc-note" id="typesNote"></p>
     </section>
+
+    <h2 class="fc-title">Log</h2>
     <section class="fc-card">
-      <h2>Log</h2>
       <div id="log"></div>
       <button class="fc-btn fc-more" id="more">Voir plus</button>
     </section>
@@ -127,6 +175,7 @@ initUserMenu(user);
 const $ = id => document.getElementById(id);
 const DEVICE = { mac: 'Mac', iphone: 'iPhone' };
 const LOG_STEP = 30;
+const DAILY_TIMERS = 4, TIMER_MINUTES = 50; // la série habituelle dans Focus50
 let all = [];
 let days = Number(localStorage.getItem('focus_range') ?? 7);
 let picked = null;
@@ -210,7 +259,7 @@ async function load() {
     all = await Focus.loadSessions(user.id);
     render();
   } catch (error) {
-    $('content').hidden = $('ranges').hidden = true;
+    $('content').hidden = true;
     if (Focus.isMissingTable(error)) showMissingTable();
     else message('Impossible de charger tes sessions', 'Vérifie ta connexion.', true);
   }
@@ -237,8 +286,7 @@ function inRange(back = 0) { // back = 1 : la période d'avant
 
 function render() {
   const isEmpty = !all.length;
-  $('content').hidden = $('ranges').hidden = isEmpty;
-  $('content').style.display = isEmpty ? 'none' : 'contents';
+  $('content').hidden = isEmpty;
   if (isEmpty) {
     message('Aucune session pour l\'instant', 'Dans Focus50, ouvre le log puis appuie sur «\u00a0Envoyer vers All In\u00a0» sur ton Mac, ou sur «\u00a0All In\u00a0» dans le grand widget iPhone.');
     return;
@@ -249,11 +297,23 @@ function render() {
     b.classList.toggle('active', isOn);
     b.setAttribute('aria-pressed', isOn);
   }
+  renderToday();
   const rows = inRange();
   renderSummary(rows);
   renderChart(rows);
   renderTypes(rows);
   renderLog(rows);
+}
+
+function renderToday() {
+  const goal = DAILY_TIMERS * TIMER_MINUTES * 60;
+  const done = Focus.secondsByDay(all)[todayStr()] || 0;
+  $('today').textContent = duration(done);
+  $('ring').style.strokeDashoffset = 100 - Math.min(100, done / goal * 100);
+  $('ring').style.visibility = done ? '' : 'hidden'; // sinon le bout rond laisse un point
+  $('todayNote').textContent = done >= goal
+    ? 'Ta série du jour est faite.'
+    : `Encore ${duration(goal - done)} pour ta série de ${DAILY_TIMERS} × ${TIMER_MINUTES} min`;
 }
 
 function renderSummary(rows) {
@@ -267,8 +327,8 @@ function renderSummary(rows) {
     : Math.abs(change) < 60 ? `comme les ${days} jours d'avant`
     : `${duration(Math.abs(change))} de ${change > 0 ? 'plus' : 'moins'} que les ${days} jours d'avant`;
   const by = source => duration(Focus.sumSeconds(rows.filter(r => r.source === source)));
-  const stats = [['Par jour travaillé', worked ? duration(total / worked) : '–'], ['Mac', by('mac')], ['iPhone', by('iphone')]];
-  $('stats').replaceChildren(...stats.map(([label, value]) => el('div', '', el('dt', '', label), el('dd', 'fc-num', value))));
+  const stats = [['Par jour actif', worked ? duration(total / worked) : '–'], ['Mac', by('mac')], ['iPhone', by('iphone')]];
+  $('stats').replaceChildren(...stats.map(([label, value]) => el('div', '', el('dt', 'fc-label', label), el('dd', 'mono', value))));
 }
 
 /** Une colonne par jour, ou par semaine sur « Tout ». */
@@ -296,7 +356,7 @@ function renderChart(rows) {
   const select = bucket => {
     picked = bucket.day;
     [...$('chart').children].forEach((c, i) => c.classList.toggle('on', data[i].day === picked));
-    $('pick').replaceChildren(el('span', '', bucket.name), el('b', 'fc-num', duration(bucket.seconds)));
+    $('pick').replaceChildren(el('span', 'fc-note', bucket.name), el('b', 'mono', duration(bucket.seconds)));
   };
   $('chart').replaceChildren(...data.map(bucket => {
     const bar = el('i');
@@ -322,10 +382,10 @@ function renderTypes(rows) {
     const count = !a.done ? `${a.open} en cours, aucune terminée`
       : plural(a.done, 'terminée') + (a.open ? `, ${a.open} en cours` : '');
     return el('li', 'fc-type',
-      el('div', 'fc-line', el('strong', '', a.name), el('strong', 'fc-num', duration(a.average))),
+      el('div', 'fc-line', el('strong', '', a.name), el('strong', 'mono', duration(a.average))),
       el('div', 'fc-bar', bar),
       el('div', 'fc-line fc-note', el('span', '', count),
-        a.counted > 1 ? el('span', 'fc-num', `de ${duration(a.min)} à ${duration(a.max)}`) : null));
+        a.counted > 1 ? el('span', '', `de ${duration(a.min)} à ${duration(a.max)}`) : null));
   }));
   $('typesNote').textContent = !averages.length
     ? 'Donne un type à tes tâches dans Focus50 pour voir combien de temps elles te prennent.'
@@ -344,7 +404,7 @@ function renderLog(rows) {
     if (day !== current) {
       current = day;
       list = el('ul', 'fc-list');
-      box.append(el('div', 'fc-day', el('span', '', dayName(day)), el('span', 'fc-num', duration(totals[day]))), list);
+      box.append(el('div', 'fc-day fc-label', el('span', '', dayName(day)), el('span', 'mono', duration(totals[day]))), list);
     }
     const title = row.task_title, remove = el('button', 'fc-del', '×');
     remove.setAttribute('aria-label', `Supprimer ${title}`);
@@ -357,10 +417,13 @@ function renderLog(rows) {
       } catch { window.allinToast?.('Suppression impossible. Réessaie.', 'error'); }
     };
     const type = row.task_type && row.task_type !== title ? row.task_type : null;
-    const details = [`${time(row.started_at)} à ${time(row.ended_at)}`, type || row.project, DEVICE[row.source]];
     list.append(el('li', 'fc-session',
-      el('div', '', el('strong', '', title), el('span', 'fc-note', details.filter(Boolean).join(', '))),
-      el('span', 'fc-num', duration(row.seconds)), remove));
+      el('div', '', el('strong', '', title),
+        el('div', 'fc-meta',
+          el('span', 'mono', `${time(row.started_at)} – ${time(row.ended_at)}`),
+          type ? el('span', 'fc-badge gold', type) : null,
+          el('span', 'fc-badge', DEVICE[row.source]))),
+      el('b', 'mono', duration(row.seconds)), remove));
   }
 }
 
