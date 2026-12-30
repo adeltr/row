@@ -1,3 +1,27 @@
+# Style iOS et fondations — 30 déc. 2026
+
+Aucune migration SQL à exécuter pour cette mise à jour.
+
+**Fondations**
+- CSS et JavaScript sortis des pages : `css/pages/*.css`, `js/pages/*.js`.
+- `css/ios.css` : un seul thème partagé (couleurs système, sombre et clair), chargé après la feuille de chaque page. Remplace le CSS injecté par `js/bottom-nav.js`.
+- Supabase JS 2.121.0 et la police Inter servis par l'app (`js/vendor/`, `fonts/`), sans CDN.
+- `sw.js` : réponse depuis le cache puis mise à jour en arrière-plan ; données toujours lues sur le réseau.
+- `js/local-cache.js` : dernier état connu, pour l'affichage immédiat seulement ; effacé à la déconnexion.
+
+**Interface**
+- Grand titre, barre d'onglets à icônes dessinées, contrôles segmentés, coches rondes, onglets en français.
+- Carte « Aujourd'hui » (`js/today-card.js`) : anneaux calories / protéines / habitudes, eau, poids, séance.
+- `js/ios-ui.js` : infobulle commune aux graphiques de poids, natation et course ; chiffres qui défilent.
+- Respect du réglage « réduire les animations ».
+
+**Corrections**
+- Gym : la date et la rotation suivent l'heure de Montréal.
+- Gym : plantage à l'ouverture quand Stretching était le dernier onglet utilisé.
+- Tapes rapides sur les boutons + / − qui étaient ignorées.
+
+---
+
 # Améliorations All In — 15 déc. 2026
 
 **⚠️ À faire une fois : exécuter `supabase/migrations/20261215_allin_ameliorations.sql` dans Supabase → SQL Editor.**

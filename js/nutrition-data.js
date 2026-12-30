@@ -402,6 +402,23 @@ export async function loadDailyLogs(dateStr) {
   return data || [];
 }
 
+/** Calories dépensées à l'entraînement ce jour-là (muscu, course, natation). */
+export async function loadActivityKcal(dateStr) {
+  const rows = async (q) => { try { const { data, error } = await q; return error ? [] : (data || []); } catch { return []; } };
+  const sum = list => list.reduce((a, r) => a + (r.calories_burned || 0), 0);
+  const [wl, rl, sl] = await Promise.all([
+    rows(supabase.from('workout_logs').select('calories_burned').eq('date', dateStr)),
+    rows(supabase.from('running_sessions').select('calories_burned').eq('started_at', dateStr)),
+    rows(supabase.from('swim_sessions').select('calories_burned').eq('date', dateStr)),
+  ]);
+  let gym = sum(wl);
+  if (gym === 0) {
+    const el = await rows(supabase.from('exercise_logs').select('sets').eq('date', dateStr));
+    gym = el.reduce((a, r) => a + (Array.isArray(r.sets) ? r.sets.length : (r.sets || 0)) * 50, 0);
+  }
+  return { gym, run: sum(rl), swim: sum(sl) };
+}
+
 export async function addMealLog(fields) {
   const user_id = await getUserId();
   const { data, error } = await supabase

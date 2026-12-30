@@ -36,6 +36,14 @@ export function nowParts(date = new Date()) {
   };
 }
 
+/** Objet Date dont les accesseurs locaux (getHours, getDate…) donnent l'heure de
+ *  Toronto, quel que soit le fuseau de l'appareil. Pour l'affichage et les clés
+ *  de jour seulement — pas pour enregistrer un instant (toISOString). */
+export function nowLocal() {
+  const p = nowParts();
+  return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+
 /** Heure décimale à Toronto (ex. 19.5 pour 19 h 30). */
 export function nowHour() {
   const p = nowParts();
@@ -92,5 +100,5 @@ export function lastNDays(n, from = todayStr()) {
 
 // Exposition pour les scripts non-module (topbar.js, time-blocking.js…)
 if (typeof window !== 'undefined') {
-  window.AllInTZ = { APP_TZ, dateStr, todayStr, nowParts, nowHour, addDays, dayOfWeek, mondayOf, sundayOf, diffDays, toDate, fmtFr, lastNDays };
+  window.AllInTZ = { nowLocal, APP_TZ, dateStr, todayStr, nowParts, nowHour, addDays, dayOfWeek, mondayOf, sundayOf, diffDays, toDate, fmtFr, lastNDays };
 }

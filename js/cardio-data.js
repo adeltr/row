@@ -1,4 +1,5 @@
 // ── Cardio : natation, intervalles running, calories, habitude RUN / CARDIO ──
+import { scrubAttr } from './ios-ui.js';
 import { supabase } from './supabase.js';
 import * as TZ from './tz.js';
 
@@ -242,15 +243,16 @@ export function progressChartSvg(points, { color = '#d4a853', grid = 'rgba(255,2
     const v = min + (max - min) * f;
     const yy = y(v);
     s += `<line x1="${L}" x2="${W - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${grid}" stroke-width="1"/>`;
-    s += `<text x="${L - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${text}" font-family="ui-monospace,monospace">${fmt(v)}</text>`;
+    s += `<text x="${L - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${text}">${fmt(v)}</text>`;
   });
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   if (points.length > 1) s += `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   points.forEach((p, i) => {
-    s += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="${i === points.length - 1 ? 3.5 : 2.5}" fill="${color}"><title>${TZ.fmtFr(p.date, { day: 'numeric', month: 'short' })} : ${fmt(p.value)}</title></circle>`;
+    s += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="${i === points.length - 1 ? 3.5 : 2.5}" fill="${color}"/>`;
   });
   const first = points[0].date, last = points[points.length - 1].date;
-  s += `<text x="${L}" y="${H - 6}" font-size="9" fill="${text}" font-family="ui-monospace,monospace">${TZ.fmtFr(first, { day: 'numeric', month: 'short' })}</text>`;
-  if (points.length > 1) s += `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="9" fill="${text}" font-family="ui-monospace,monospace">${TZ.fmtFr(last, { day: 'numeric', month: 'short' })}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img">${s}</svg>`;
+  s += `<text x="${L}" y="${H - 6}" font-size="9" fill="${text}">${TZ.fmtFr(first, { day: 'numeric', month: 'short' })}</text>`;
+  if (points.length > 1) s += `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="9" fill="${text}">${TZ.fmtFr(last, { day: 'numeric', month: 'short' })}</text>`;
+  const tips = points.map((p, i) => ({ x: x(i), y: y(p.value), t: `${TZ.fmtFr(p.date, { day: 'numeric', month: 'short' })} · ${fmt(p.value)}` }));
+  return `<svg viewBox="0 0 ${W} ${H}" ${scrubAttr(tips)} width="100%" style="display:block;overflow:visible" role="img">${s}</svg>`;
 }

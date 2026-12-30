@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr } from './tz.js';
+import { todayStr as tzToday, addDays as tzAddDays, dateStr as tzDateStr, dayOfWeek as tzDayOfWeek } from './tz.js';
 
 async function getUserId() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -364,7 +364,7 @@ export async function getActiveProgram() {
   const full = await loadProgramFull(active.program_id);
 
   // JS getDay(): 0=Sun … 6=Sat → convert to DB: 0=Mon … 6=Sun
-  const jsDay = new Date().getDay();
+  const jsDay = tzDayOfWeek(tzToday());
   const dbDay = (jsDay + 6) % 7;
   const todaySchedule = full.schedule.find(s => s.day_of_week === dbDay) || null;
 

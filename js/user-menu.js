@@ -1,4 +1,5 @@
-import { getCurrentUser, signOut } from './auth.js';
+import { signOut } from './auth.js';
+import { supabase } from './supabase.js';
 
 const CSS = `
 .um-wrap { position: relative; display: inline-block; }
@@ -50,7 +51,9 @@ export async function initUserMenu() {
   const container = document.getElementById('user-menu');
   if (!container) return;
 
-  const user = await getCurrentUser();
+  // Session locale : pas d'aller-retour réseau juste pour afficher le menu
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
   if (!user) return;
 
   if (!document.getElementById('um-style')) {
@@ -60,18 +63,12 @@ export async function initUserMenu() {
     document.head.appendChild(style);
   }
 
-  const displayEmail = user.email.length > 24
-    ? user.email.slice(0, 21) + '…'
-    : user.email;
-
   container.innerHTML = `
     <div class="um-wrap">
-      <button class="um-btn" id="um-toggle" type="button">
-        <span class="um-dot"></span>${displayEmail}
-      </button>
+      <button class="um-btn" id="um-toggle" type="button" aria-label="Compte">${(user.email || "?")[0].toUpperCase()}</button>
       <div class="um-dropdown" id="um-dropdown">
         <span class="um-email">${user.email}</span>
-        <button class="um-signout" id="um-signout" type="button">Sign Out</button>
+        <button class="um-signout" id="um-signout" type="button">Se déconnecter</button>
       </div>
     </div>
   `;

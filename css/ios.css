@@ -1,0 +1,585 @@
+/* ═══════════════════════════════════════════════════════════════
+   All In — design system iOS partagé par toutes les pages
+   Chargé après la feuille de chaque page : ses jetons gagnent.
+   (Remplace le CSS que js/bottom-nav.js injectait au chargement,
+   ce qui supprime le « flash » de style à l'ouverture.)
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Police : SF Pro sur Apple, Inter (auto-hébergée) ailleurs ── */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ═══════════════════════════════════════════════
+   Jetons de couleur (couleurs système iOS)
+   Tous les noms utilisés par les pages sont couverts.
+═══════════════════════════════════════════════ */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  /* Les libellés « techniques » passent en SF/Inter à chiffres tabulaires */
+  --font-mono: var(--font);
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #000000;
+  --bg-primary: #000000;
+  --bg-deep: #000000;
+  --bg-gradient: #000000;
+  --bg-secondary: #1c1c1e;
+  --bg-tertiary: #2c2c2e;
+  --bg-card: #1c1c1e;
+  --w-bg-card: #1c1c1e;
+  --bg-elevated: #2c2c2e;
+  --bg-input: #2c2c2e;
+  --bg-input-focus: #3a3a3c;
+  --bg-dropdown: #2c2c2e;
+  --bg-modal: #1c1c1e;
+  --glass-bg: #1c1c1e;
+  --glass-border: rgba(255,255,255,0.06);
+  --glass-border-strong: rgba(255,255,255,0.12);
+  --glass-shadow: none;
+  --fill: rgba(120,120,128,0.24);
+  --fill-2: rgba(120,120,128,0.32);
+  --fill-3: rgba(118,118,128,0.18);
+
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --border-soft: rgba(255,255,255,0.05);
+  --border-focus: rgba(212,168,83,0.6);
+  --separator: rgba(84,84,88,0.6);
+
+  --overlay-soft: rgba(255,255,255,0.04);
+  --overlay-hover: rgba(255,255,255,0.07);
+  --overlay-active: rgba(255,255,255,0.13);
+  --modal-overlay: rgba(0,0,0,0.5);
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(235,235,245,0.62);
+  --text-tertiary: rgba(235,235,245,0.52);
+  --text-quaternary: rgba(235,235,245,0.22);
+  --text-muted: rgba(235,235,245,0.62);
+  --text-faint: rgba(235,235,245,0.18);
+  --text-1: #ffffff;
+  --text-2: rgba(235,235,245,0.62);
+  --text-3: rgba(235,235,245,0.52);
+  --text-4: rgba(235,235,245,0.24);
+
+  --accent-gold: #d4a853;
+  --accent-gold-hover: #e0b764;
+  --accent-gold-glow: rgba(212,168,83,0.3);
+  --accent-gold-glow-strong: rgba(212,168,83,0.45);
+  --tint: #d4a853;
+  --tint-soft: rgba(212,168,83,0.16);
+  --accent-green: #30d158;
+  --accent-red: #ff453a;
+  --accent-blue: #0a84ff;
+  --accent-orange: #ff9f0a;
+  --accent-teal: #64d2ff;
+  --accent-purple: #bf5af2;
+  --accent-pink: #ff375f;
+
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --danger: #ff453a;
+  --good: #30d158;
+  --warn: #ff9f0a;
+  --bad: #ff453a;
+  --info: #64d2ff;
+
+  --card-shadow: none;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --btn-primary: #ffffff;
+  --btn-primary-color: #000000;
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: none;
+
+  --bnav-bg: rgba(22,22,24,0.78);
+  --bnav-border: rgba(84,84,88,0.55);
+  --tabbar-gradient: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 40%, rgba(0,0,0,0.92) 100%);
+  --tabbar-inner-bg: rgba(28,28,30,0.92);
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --bg-primary: #f2f2f7;
+  --bg-deep: #f2f2f7;
+  --bg-gradient: #f2f2f7;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e5e5ea;
+  --bg-card: #ffffff;
+  --w-bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-input: #eeeef0;
+  --bg-input-focus: #e5e5ea;
+  --bg-dropdown: #ffffff;
+  --bg-modal: #ffffff;
+  --glass-bg: #ffffff;
+  --glass-border: rgba(0,0,0,0.06);
+  --glass-border-strong: rgba(0,0,0,0.12);
+  --fill: rgba(120,120,128,0.16);
+  --fill-2: rgba(120,120,128,0.24);
+  --fill-3: rgba(118,118,128,0.12);
+
+  --border: rgba(60,60,67,0.12);
+  --border-strong: rgba(60,60,67,0.22);
+  --border-soft: rgba(60,60,67,0.08);
+  --border-focus: rgba(184,148,63,0.6);
+  --separator: rgba(60,60,67,0.29);
+
+  --overlay-soft: rgba(0,0,0,0.03);
+  --overlay-hover: rgba(0,0,0,0.05);
+  --overlay-active: rgba(0,0,0,0.09);
+  --modal-overlay: rgba(0,0,0,0.3);
+
+  --text-primary: #000000;
+  --text-secondary: rgba(60,60,67,0.8);
+  --text-tertiary: rgba(60,60,67,0.68);
+  --text-quaternary: rgba(60,60,67,0.2);
+  --text-muted: rgba(60,60,67,0.62);
+  --text-faint: rgba(60,60,67,0.18);
+  --text-1: #000000;
+  --text-2: rgba(60,60,67,0.8);
+  --text-3: rgba(60,60,67,0.68);
+  --text-4: rgba(60,60,67,0.28);
+
+  --accent-gold: #a8842f;
+  --accent-gold-hover: #957427;
+  --accent-gold-glow: rgba(168,132,47,0.22);
+  --tint: #a8842f;
+  --tint-soft: rgba(168,132,47,0.14);
+  --accent-green: #34c759;
+  --accent-red: #ff3b30;
+  --accent-blue: #007aff;
+  --accent-orange: #ff9500;
+  --accent-teal: #32ade6;
+  --accent-purple: #af52de;
+  --accent-pink: #ff2d55;
+
+  --success: #34c759;
+  --warning: #ff9500;
+  --danger: #ff3b30;
+  --good: #34c759;
+  --warn: #ff9500;
+  --bad: #ff3b30;
+  --info: #32ade6;
+
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  --btn-primary: #000000;
+  --btn-primary-color: #ffffff;
+  --btn-primary-shadow: none;
+
+  --bnav-bg: rgba(249,249,251,0.82);
+  --bnav-border: rgba(60,60,67,0.29);
+  --tabbar-gradient: linear-gradient(180deg, rgba(242,242,247,0) 0%, rgba(242,242,247,0.8) 40%, rgba(242,242,247,0.95) 100%);
+  --tabbar-inner-bg: rgba(255,255,255,0.92);
+}
+
+/* ═══════════════════════════════════════════════
+   Base
+═══════════════════════════════════════════════ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.006em;
+}
+/* Place réservée à la barre du haut et à la barre d'onglets
+   (pas sur la page de connexion, qui n'a pas de navigation) */
+html:not([data-chrome="none"]) body {
+  padding-top: calc(44px + env(safe-area-inset-top)) !important;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+}
+::selection { background: var(--tint-soft); }
+
+button, a, label, [role="button"], [tabindex] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+select { -webkit-appearance: none; appearance: none; }
+code, pre, kbd { font-family: var(--font-code); }
+
+/* iOS Safari zoome quand un champ fait moins de 16 px */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  html, body { scrollbar-width: none; -ms-overflow-style: none; }
+  input, select, textarea { font-size: 16px !important; }
+  .po-field input[type="number"],
+  .po-field input[type="text"],
+  .run-input.big,
+  .wt-input { font-size: 22px !important; }
+}
+
+/* Verrou de défilement quand une feuille est ouverte */
+body.topbar-modal-open,
+body.ios-scroll-lock { overflow: hidden; touch-action: none; }
+.modal-bg, .modal, .po-modal-bg, .po-modal,
+.wt-overlay, .wt-viewer, .wt-cam,
+.bottom-sheet, .bottom-sheet-backdrop { overscroll-behavior: contain; }
+
+.ios-old-page-header { display: none !important; }
+
+/* ── Décor : fonds flous fixes retirés (coûteux au défilement, pas iOS) ── */
+body::before, body::after,
+[data-theme="dark"] body::before, [data-theme="dark"] body::after { display: none !important; }
+
+/* Le flou est réservé aux barres et aux feuilles : sur des cartes posées
+   sur du noir il ne se voit pas mais ralentit le défilement. */
+:where(main, .shell, .po-shell, .container, .page, section, article, div):not(.ios-page-header):not(.ios-bottom-nav):not(.tabbar):not(.bottom-tabs):not(.fin-bottom-tabs):not(.ios-sheet-bar) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ═══════════════════════════════════════════════
+   Typographie
+═══════════════════════════════════════════════ */
+.title-large  { font: 700 34px/1.12 var(--font-display); letter-spacing: -0.022em; }
+.title-medium { font: 700 22px/1.2 var(--font-display); letter-spacing: -0.016em; }
+.title-small  { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.body-text    { font-size: 17px; font-weight: 400; }
+.caption      { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.stat-number  { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* ═══════════════════════════════════════════════
+   Composants génériques
+═══════════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s var(--ease-ios);
+}
+.card:active { transform: scale(0.985); }
+.card-sm { padding: 14px 16px; border-radius: 12px; }
+
+/* Contrôle segmenté iOS */
+.segmented-control {
+  display: flex; background: var(--fill-3); border-radius: 9px; padding: 2px; margin: 0 0 16px;
+}
+.segmented-control button {
+  flex: 1; padding: 7px 4px; border-radius: 7px; font: 600 13px var(--font);
+  border: none; background: transparent; color: var(--text-primary); cursor: pointer;
+  transition: background 0.25s var(--ease-ios), box-shadow 0.25s var(--ease-ios);
+  white-space: nowrap;
+}
+.segmented-control button.active { background: #636366; box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04); }
+[data-theme="light"] .segmented-control button.active { background: #fff; }
+
+/* Feuilles (bottom sheets) */
+.bottom-sheet-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  opacity: 0; transition: opacity 0.3s ease; z-index: 9999; pointer-events: none;
+}
+.bottom-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.bottom-sheet {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg-secondary);
+  border-radius: 14px 14px 0 0;
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.4s var(--ease-ios);
+  z-index: 10000; max-height: 88vh; overflow-y: auto;
+}
+.bottom-sheet.open { transform: translateY(0); }
+@media (min-width: 500px) {
+  .bottom-sheet { left: 50%; right: auto; width: 500px; transform: translateX(-50%) translateY(100%); }
+  .bottom-sheet.open { transform: translateX(-50%) translateY(0); }
+}
+.bottom-sheet-handle { width: 36px; height: 5px; background: var(--fill-2); border-radius: 3px; margin: 0 auto 16px; }
+
+/* Squelettes de chargement */
+.skeleton, .ios-skel {
+  background: linear-gradient(90deg, var(--fill-3) 25%, var(--fill) 50%, var(--fill-3) 75%);
+  background-size: 200% 100%;
+  animation: ios-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+  color: transparent !important;
+  pointer-events: none; user-select: none;
+}
+.ios-skel { display: block; height: 14px; margin: 8px 0; }
+.ios-skel.lg { height: 22px; width: 55%; }
+.ios-skel.ring { width: 120px; height: 120px; border-radius: 50%; margin: 6px auto; }
+.ios-skel.row { height: 44px; border-radius: 12px; }
+@keyframes ios-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Transitions */
+.tab-slide-in { animation: ios-slide-in 0.32s var(--ease-ios) both; }
+@keyframes ios-slide-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes ios-slide-up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes ios-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ios-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 70% { transform: scale(0.94); } 100% { transform: scale(1); } }
+.ios-pop { animation: ios-pop 0.38s var(--ease-spring); }
+
+/* ═══════════════════════════════════════════════
+   Barre du haut (compacte) + grand titre
+═══════════════════════════════════════════════ */
+.ios-page-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  padding-top: env(safe-area-inset-top);
+  background: transparent;
+  border-bottom: 0.5px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.ios-page-header.collapsed {
+  background: var(--bnav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: var(--bnav-border);
+}
+.ios-header-row {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 12px 0 14px;
+}
+.ios-header-logo {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex-shrink: 0; text-decoration: none;
+}
+.ios-header-logo svg { display: block; width: 24px; height: 24px; }
+.ios-header-title {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) translateY(6px);
+  max-width: 50%;
+  font: 600 17px var(--font); letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-ios);
+}
+.ios-page-header.collapsed .ios-header-title { opacity: 1; transform: translate(-50%, -50%); }
+.ios-header-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ios-header-btn {
+  width: 32px; height: 32px; min-width: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fill-3); border: none; border-radius: 50%;
+  cursor: pointer; color: var(--tint);
+  transition: background 0.15s, transform 0.15s;
+}
+.ios-header-btn:active { background: var(--fill-2); transform: scale(0.92); }
+.ios-header-actions .um-wrap { position: relative; }
+.ios-header-actions .um-btn {
+  padding: 4px 10px !important; font-size: 12px !important; font-family: var(--font) !important;
+  max-width: 132px !important; min-height: 30px !important;
+  background: var(--fill-3) !important; border-color: transparent !important;
+  color: var(--text-secondary) !important; border-radius: 16px !important;
+  letter-spacing: 0 !important;
+}
+.ios-header-actions .um-dropdown { right: 0; top: calc(100% + 6px); z-index: 1000; }
+
+/* Grand titre iOS (défile avec le contenu) */
+.ios-large-title {
+  max-width: 760px; margin: 0 auto; padding: 2px 20px 10px;
+  animation: ios-fade-in 0.3s ease both;
+}
+.ios-lt-caption {
+  font: 600 13px var(--font); color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.02em;
+}
+.ios-lt-title {
+  margin: 2px 0 0; font: 700 34px/1.12 var(--font-display);
+  letter-spacing: -0.026em; color: var(--text-primary);
+}
+
+/* Le conteneur de chaque page n'a plus besoin d'espace en haut */
+main { padding-top: 4px; }
+.po-shell, .shell { padding-top: 4px; }
+
+/* ═══════════════════════════════════════════════
+   Barre d'onglets iOS
+═══════════════════════════════════════════════ */
+.ios-bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 9000;
+  display: flex; align-items: flex-start;
+  height: calc(50px + env(safe-area-inset-bottom));
+  padding: 0 4px env(safe-area-inset-bottom);
+  background: var(--bnav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--bnav-border);
+}
+.ios-nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 2px; padding: 6px 2px 0;
+  text-decoration: none; color: #8e8e93;
+  cursor: pointer; background: none; border: none;
+  transition: color 0.2s ease;
+}
+[data-theme="light"] .ios-nav-item { color: #999999; }
+.ios-nav-item.active { color: var(--tint); }
+.ios-nav-icon {
+  display: block; width: 27px; height: 27px; line-height: 0;
+  transition: transform 0.18s var(--ease-spring);
+}
+.ios-nav-icon svg { width: 100%; height: 100%; display: block; }
+.ios-nav-icon .fill { fill: currentColor; opacity: 0; transition: opacity 0.2s ease; }
+.ios-nav-item.active .ios-nav-icon .fill { opacity: 1; }
+.ios-nav-item.active .ios-nav-icon .on-fill { stroke: var(--bnav-solid, #000); }
+.ios-nav-item:active .ios-nav-icon { transform: scale(0.86); }
+.ios-nav-label { font: 500 10px/1 var(--font); letter-spacing: 0.01em; }
+
+/* ═══════════════════════════════════════════════
+   Habillage iOS des éléments propres aux pages
+═══════════════════════════════════════════════ */
+
+/* Contrôles segmentés de toutes les pages */
+html :is(.goals-tabs, .intake-tabs, .gym-tabs, .strength-tabs, .run-tabs, .fin-tabs, .lib-tabs, .obj-tabs, .seg, .nut-seg) {
+  background: var(--fill-3) !important;
+  border: none !important;
+  border-radius: 9px !important;
+  padding: 2px !important;
+  gap: 0 !important;
+  box-shadow: none !important;
+}
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab) {
+  font-family: var(--font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--text-primary) !important;
+  border-radius: 7px !important;
+  min-height: 32px !important;
+  padding: 6px 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  line-height: 1.15 !important;
+  transition: background 0.25s var(--ease-ios), box-shadow 0.25s var(--ease-ios), color 0.2s !important;
+}
+html :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab).active {
+  background: #636366 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04) !important;
+}
+[data-theme="light"] :is(.goals-tab, .intake-tab, .gym-tab, .strength-tab, .run-tab, .fin-tab, .lib-tab, .obj-tab).active {
+  background: #fff !important; color: #000 !important;
+}
+
+/* Titres de section façon « liste groupée » */
+html :is(.section-title, .section-label, .sf-eyebrow, .eyebrow) {
+  font-family: var(--font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--text-secondary) !important;
+}
+.section-title::before { display: none !important; }
+
+/* Champs de saisie iOS */
+html :is(input[type="text"], input[type="number"], input[type="search"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), select, textarea):not(.ios-keep) {
+  border-radius: 10px;
+  caret-color: var(--tint);
+}
+html :is(input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--tint-soft);
+}
+
+/* Boutons : retour tactile iOS */
+button:not(:disabled):active { transition: transform 0.08s ease; }
+
+/* Feuilles modales : poignée + coins iOS */
+.modal::before { background: var(--fill-2) !important; opacity: 1 !important; }
+
+/* Toasts façon bannière iOS */
+html :is(.toast, #nutToast, .po-toast, .gym-toast, .fin-toast) {
+  font-family: var(--font) !important;
+  border-radius: 14px !important;
+}
+
+/* ═══════════════════════════════════════════════
+   Accessibilité : moins d'animations si demandé
+═══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Finance : barre d'onglets secondaire posée sur la barre principale */
+html .bottom-tabs { bottom: calc(50px + env(safe-area-inset-bottom)) !important; }
+:root, [data-theme="dark"] { --bnav-solid: #161618; }
+[data-theme="light"] { --bnav-solid: #ffffff; }
+
+/* ── Réglages d'habillage (2e passe) ── */
+button { text-transform: none !important; }
+.section-title::after { display: none !important; }
+html .section-title { text-transform: none !important; font-size: 20px !important; font-weight: 700 !important; color: var(--text-primary) !important; letter-spacing: -0.02em !important; margin: 22px 4px 10px !important; }
+.section-title > .icon, .section-title .section-icon { display: none; }
+
+/* Coches rondes « Rappels » */
+html .rt-hb-check {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--text-quaternary); background: transparent; box-shadow: none !important;
+}
+html .rt-hb-check:checked {
+  border-color: var(--success);
+  background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+html .rt-grid, html .rt-grid-wrap { border: none; box-shadow: none; }
+html :is(.rt-hd-date, .rt-hd-habit, .rt-hd-day-pct) { background: var(--bg-card); text-transform: none; font-weight: 600; }
+html :is(.rt-row-today, .rt-row-today.rt-cell-date) { background: var(--bg-tertiary) !important; }
+html .rt-pct-bar-fill { background: var(--success); }
+
+.page > :first-child { margin-top: 0; }
+
+/* Compte : pastille ronde */
+.ios-header-actions .um-btn {
+  width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important;
+  display: flex !important; align-items: center; justify-content: center;
+  border-radius: 50% !important; font-size: 14px !important; font-weight: 600 !important;
+  color: var(--text-primary) !important;
+}
+.ios-header-actions .um-dropdown { background: var(--bg-elevated); border-color: var(--border); border-radius: 14px; }
+.ios-header-actions .um-email { color: var(--text-secondary); font-size: 13px; border-color: var(--border); }
+.ios-header-actions .um-signout { color: var(--danger); font-size: 15px; }
+
+/* Infobulle commune à tous les graphiques */
+.ios-tip {
+  position: fixed; z-index: 9800; left: 0; top: 0; pointer-events: none;
+  padding: 7px 11px; border-radius: 10px;
+  background: var(--bg-elevated); color: var(--text-primary);
+  font: 600 13px var(--font); font-variant-numeric: tabular-nums; white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35); opacity: 0; transition: opacity 0.12s ease;
+}
+.ios-tip.show { opacity: 1; }
+svg[data-scrub] { touch-action: pan-y; cursor: crosshair; }
+.ios-scrub { stroke: var(--text-tertiary); stroke-width: 1; pointer-events: none; }
+
+/* Onglets secondaires du Gym : pleine largeur quand il y a la place */
+html .strength-tab { flex: 1 0 auto !important; padding: 6px 10px !important; }
+
+/* Rappel « en retard » : point rouge plutôt qu'un cadre qui clignote */
+html .stack-item { border: none; background: var(--fill-3); border-radius: 12px; }
+html .stack-item.missed { border: none; animation: none; box-shadow: inset 3px 0 0 var(--danger); }
+html .bottom-tabs::before { display: none; }
+html .bot-tab, html .bot-tab.active { background: transparent; border-color: transparent; padding: 6px 4px 5px; }
+html .bot-tab.active { color: var(--tint); }
+html .bot-tab-label { text-transform: none; font-weight: 600; white-space: nowrap; }
+html .bot-tab-icon { filter: none; opacity: 1; line-height: 0; }

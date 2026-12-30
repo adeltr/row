@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { clearCache } from './local-cache.js';
 
 export async function requireAuth() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -19,6 +20,7 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+  clearCache();
   await supabase.auth.signOut();
   location.replace('auth.html');
 }
