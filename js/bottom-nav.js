@@ -15,6 +15,7 @@
     'gym.html':     { name: 'Gym',     active: 'gym'     },
     'finance.html': { name: 'Finance', active: 'finance' },
     'library.html': { name: 'Library', active: 'library' },
+    'focus.html':   { name: 'Focus',   active: 'focus'   },
   };
 
   const filename   = location.pathname.split('/').pop() || 'index.html';
@@ -526,6 +527,7 @@ main     { padding-top: 8px; }
       { href: 'gym.html',     key: 'gym',     label: 'Gym',     icon: '🏋️' },
       { href: 'finance.html', key: 'finance', label: 'Finance', icon: '💰' },
       { href: 'library.html', key: 'library', label: 'Library', icon: '📚' },
+      { href: 'focus.html',   key: 'focus',   label: 'Focus',   icon: '⏱️' },
     ];
     const items = tabs.map(t => `
   <a href="${t.href}" class="ios-nav-item${page.active === t.key ? ' active' : ''}" aria-label="${t.label}" aria-current="${page.active === t.key ? 'page' : 'false'}">

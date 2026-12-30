@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v8';
+const CACHE_NAME = 'allin-v9';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   '/gym.html',
   '/finance.html',
   '/library.html',
+  '/focus.html',
   '/po-water.html',
   '/auth.html',
   '/topbar.js',
@@ -21,6 +22,7 @@ const SHELL_ASSETS = [
   '/js/tz.js',
   '/js/config.js',
   '/js/finance-data.js',
+  '/js/focus-data.js',
   '/js/goals-data.js',
   '/js/gym-data.js',
   '/js/habits-data.js',

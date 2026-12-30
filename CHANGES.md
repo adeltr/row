@@ -1,3 +1,13 @@
+# Page Focus — 30 déc. 2026
+
+**À faire une fois : exécuter `supabase/migrations/20261230_focus_sessions.sql` dans Supabase → SQL Editor.** Elle ajoute une table, rien d'autre.
+
+- Nouvelle page `focus.html` (onglet Focus) : temps total et comparaison avec la période d'avant, temps par jour ou par semaine, temps moyen par type de tâche, log, Mac et iPhone réunis.
+- Les sessions arrivent de Focus50 par un lien `focus.html#import=…`, à confirmer sur la page. Un renvoi met à jour sans doublon.
+- `sw.js` : cache v9.
+
+---
+
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
 ## À faire une fois
