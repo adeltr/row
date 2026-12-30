@@ -612,21 +612,28 @@ initUserMenu();
     $('repsRow').dataset.value = p.dataset.v;
     window.haptic && window.haptic('light');
   });
+  $('logDate').value = $('logDate').max = TZ.todayStr();
+  $('logDate').addEventListener('change', e => { if (!e.target.value) e.target.value = TZ.todayStr(); $('logDatePast').hidden = e.target.value === TZ.todayStr(); });
   $('logBtn').addEventListener('click', () => {
     const ex = getCurrentEx();
     if (!ex) return;
     const reps = parseInt($('repsRow').dataset.value, 10) || 0;
-    if (reps <= 0) { alert('Pick a rep count.'); return; }
+    if (reps <= 0) { alert('Choisis un nombre de répétitions.'); return; }
     const w = ex.bw ? 0 : (parseFloat($('weightInput').value) || 0);
     if (!ex.bw && w <= 0) { alert('Entre un poids.'); return; }
-    const dateStr = TZ.todayStr();
+    const dateStr = $('logDate').value || TZ.todayStr();
+    if (dateStr > TZ.todayStr()) { alert('Cette date est dans le futur.'); return; }
     const arr = state.logs[ex.id] || [];
     // Le jour est celui de Montréal, jamais l'heure UTC : après 19 h l'UTC est déjà
     // demain, et la série était exclue de l'enregistrement du jour.
     arr.push({ weight: w, reps: reps, date: dateStr });
+    // Série passée : rangée à sa date, pour que « Dernière fois » reste la plus récente
+    arr.sort((a, b) => a.date.slice(0, 10) < b.date.slice(0, 10) ? -1 : a.date.slice(0, 10) > b.date.slice(0, 10) ? 1 : 0);
     state.logs[ex.id] = arr;
     const todaySets = arr.filter(l => l.date.slice(0,10) === dateStr).map(rawSet);
-    GymData.logExercise(ex.id, dateStr, todaySets).catch(console.error);
+    GymData.logExercise(ex.id, dateStr, todaySets)
+      .then(() => window.allinToast && window.allinToast(dateStr === TZ.todayStr() ? 'Série enregistrée' : 'Série enregistrée au ' + TZ.fmtFr(dateStr, { day: 'numeric', month: 'long' })))
+      .catch(e => { console.error(e); window.allinToast && window.allinToast('Série non enregistrée. Vérifie ta connexion et réessaie.', 'error'); });
     renderAll();
     // Strength changed → composition estimate may shift
     if (typeof wtRender === 'function') wtRender();
@@ -3089,18 +3096,21 @@ initUserMenu();
         `<img src="${escHtml(url)}" class="stch-photo-preview-img" alt="Preview">`;
     });
     document.getElementById('stchStretchPhotoRemove').addEventListener('click', handleStchPhotoRemove);
+    const sd = document.getElementById('stchDate'); sd.value = sd.max = stchToday();
   }
 
   async function handleStchLog() {
     const routineId  = document.getElementById('stchRoutinePick').value || null;
     const durationMin = parseInt(document.getElementById('stchDurationInput').value) || null;
     const notes       = document.getElementById('stchNotesInput').value.trim();
+    const date        = document.getElementById('stchDate').value || stchToday();
+    if (date > stchToday()) { stchShowToast('Cette date est dans le futur.'); return; }
     try {
       const mod = await getStchMod();
-      const log = await mod.addStretchingLog({ routine_id: routineId, date: stchToday(), duration_min: durationMin, notes });
+      const log = await mod.addStretchingLog({ routine_id: routineId, date, duration_min: durationMin, notes });
       const routineName = routineId ? (_stchRoutines.find(r => r.id === routineId)?.name || '') : '';
       stchShowToast(
-        `✓ Logged${durationMin ? ' ' + durationMin + ' min' : ''}${routineName ? ' · ' + routineName : ''}`,
+        `✓ Noté${durationMin ? ' ' + durationMin + ' min' : ''}${routineName ? ' · ' + routineName : ''}`,
         log.id
       );
       document.getElementById('stchRoutinePick').value = '';
@@ -3900,7 +3910,7 @@ initUserMenu();
     }
     const rows = _rhSessions.map(s => {
       const mod = _runMod;
-      const dist = parseFloat(s.distance_km).toFixed(2) + ' km';
+      const dist = s.distance_km == null ? '—' : parseFloat(s.distance_km).toFixed(2) + ' km';
       const dur  = mod ? mod.formatDuration(s.duration_sec) : '';
       const pace = mod ? mod.formatPace(s.pace_sec_per_km)  : '';
       const shoe = s.running_shoes  ? ' · ' + s.running_shoes.name  : '';
@@ -3924,7 +3934,7 @@ initUserMenu();
     let s;
     try { s = await mod.loadSession(id); } catch (e) { return; }
 
-    const dist = parseFloat(s.distance_km).toFixed(2);
+    const dist = s.distance_km == null ? '—' : parseFloat(s.distance_km).toFixed(2);
     const dur  = mod.formatDuration(s.duration_sec);
     const pace = mod.formatPace(s.pace_sec_per_km);
     const shoe = s.running_shoes  ? s.running_shoes.name  + (s.running_shoes.brand ? ' · ' + s.running_shoes.brand : '') : '—';
@@ -4925,7 +4935,7 @@ initUserMenu();
 
     // Recent runs on this route (up to 5)
     const recentHtml = sessions.slice(0, 5).map(s => {
-      const d = parseFloat(s.distance_km).toFixed(2) + ' km';
+      const d = s.distance_km == null ? '—' : parseFloat(s.distance_km).toFixed(2) + ' km';
       const p = mod.formatPace(s.pace_sec_per_km);
       const t = mod.formatDuration(s.duration_sec);
       return `<div class="rh-det-row">

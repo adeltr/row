@@ -588,3 +588,9 @@ html .fc-stats div { border: none; background: var(--fill-3); }
 #allin-toast.show { opacity: 1; transform: translate(-50%, 0); }
 #allin-toast.error { box-shadow: inset 3px 0 0 var(--danger), 0 10px 30px rgba(0,0,0,.35); }
 #swimDuration::placeholder { font-size: 15px; font-weight: 500; }
+
+/* Champ date d'un formulaire : aujourd'hui par défaut, jours passés acceptés */
+.date-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 10px 0; padding: 4px 6px 4px 14px; border-radius: 14px; background: var(--row, var(--fill)); font: 600 14px var(--font); color: var(--text-primary); }
+.date-line em { font-style: normal; font-size: 13px; color: var(--c4, var(--tint)); margin-left: 6px; } .date-line em[hidden] { display: none; }
+.date-line > span { min-width: 0; } .date-line input { flex: 0 0 auto; min-width: 158px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 10px; background: var(--fill); color: var(--text-primary); font: 600 16px var(--font); }
+.saisie-btns { display: flex; gap: 8px; flex-wrap: wrap; } .saisie-btns button { flex: 1 1 150px; min-height: 46px; border: 0; border-radius: 14px; background: var(--row, var(--fill)); color: var(--text-primary); font: 600 14px var(--font); cursor: pointer; }

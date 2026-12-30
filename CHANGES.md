@@ -44,6 +44,16 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
+## 31 décembre 2026 — saisie au passé, import CSV, Bilan par mois et par année
+
+**À exécuter une fois dans Supabase → SQL Editor : `supabase/migrations/20261231_saisie_import.sql`.** Ajoute `sleep_logs`, `daily_health`, `nutrition_days`, des colonnes `source`, et autorise une durée ou une distance vide. N'efface rien. Sans elle, l'app marche, mais ni sommeil, ni pas, ni import.
+
+- **Bilan › Mois et Année** : toutes les années, comparaison au mois d'avant et au même mois l'an dernier. Un mois vide affiche « sans données », jamais zéro. Un jour d'habitudes « suivi » = au moins une habitude notée.
+- **Bilan › Séances, Calendrier, Mois** : bouton Ajouter ; toucher un jour ou une séance pour voir, modifier ou supprimer.
+- **Champ date** : Gym › Libre, Stretching, eau, compléments. Sommeil, pas et cœur dans Santé › Semaine.
+- **Bilan › Données › Importer des CSV** : type reconnu par les titres, aperçu, conflits au choix, rapport ligne par ligne, réimport sans doublon.
+- Une course à une allure impossible (plus de 25 min/km) garde sa valeur, mais ne compte ni dans les allures ni dans les records.
+
 ## 30 décembre 2026 (2) — fenêtres en verre
 
 - Toutes les fenêtres (import de relevé, vision, habitudes, dépenses, livres, gym, eau) passent en verre, avec un contraste mesuré d'au moins 4,5:1 dans les deux thèmes. Fond uni si le téléphone réduit la transparence.

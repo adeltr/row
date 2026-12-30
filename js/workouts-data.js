@@ -9,7 +9,7 @@ async function getUserId() {
 
 // Find or create a row in `exercises` by name (for program exercises that
 // may not have a freestyle entry yet). Returns the exercise id.
-async function findOrCreateExerciseId(name) {
+export async function findOrCreateExerciseId(name) {
   const user_id = await getUserId();
   const { data: existing } = await supabase
     .from('exercises')

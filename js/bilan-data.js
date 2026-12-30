@@ -1,4 +1,4 @@
-// ── Données de la page Bilan : lecture seule, chiffres réels uniquement ──
+// ── Données de la page Bilan : chiffres réels uniquement, toutes les années ──
 // Chaque source est chargée séparément : si l'une échoue, les autres s'affichent.
 import { supabase } from './supabase.js';
 import * as TZ from './tz.js';
@@ -46,9 +46,20 @@ function flattenSets(logs, exById, units) {
     const kg = Number(s.weight_kg) || 0;
     const weight = s.weight != null ? Number(s.weight) || 0 : units === 'lb' ? kg * 2.20462 : kg;
     const ex = exById[l.exercise_id];
-    out.push({ date: l.date, name: ex ? ex.name : 'Exercice supprimé', muscle: muscleOf(ex && ex.name), weight, reps, e1: e1rm(weight, reps) });
+    out.push({ date: l.date, src: s.src, name: ex ? ex.name : 'Exercice supprimé', muscle: muscleOf(ex && ex.name), weight, reps, e1: e1rm(weight, reps) });
   }));
   return out.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
+/** Un total par jour : les repas détaillés d'abord, sinon le total saisi ou importé. */
+export function mergeNutrition(meals, totals) {
+  const o = {};
+  totals.forEach(t => { o[t.date] = { date: t.date, k: t.calories == null ? null : Number(t.calories), p: t.protein_g == null ? null : Number(t.protein_g), src: t.source || 'Total saisi', total: true }; });
+  const by = {};
+  meals.forEach(m => { const x = by[m.date] ||= { date: m.date, k: 0, p: 0 }; x.k += Number(m.calories) || 0; x.p += Number(m.protein_g) || 0; });
+  // Que des boissons à 0 kcal ce jour-là : ce n'est pas un jour noté
+  Object.values(by).forEach(x => { if (x.k > 0) o[x.date] = x; });
+  return Object.values(o).sort((a, b) => a.date < b.date ? -1 : 1);
 }
 
 export const SPORTS = { muscu: 'Muscu', course: 'Course', natation: 'Natation', stretching: 'Stretching' };
@@ -57,64 +68,77 @@ export const SPORTS = { muscu: 'Muscu', course: 'Course', natation: 'Natation', 
 function buildSessions(d) {
   const out = [];
   const byDay = {};
-  d.sets.forEach(s => { (byDay[s.date] ||= { n: 0, vol: 0, names: new Set() }); byDay[s.date].n++; byDay[s.date].vol += s.weight * s.reps; byDay[s.date].names.add(s.name); });
-  const gymDays = new Set();
-  d.workouts.forEach(w => { gymDays.add(w.date); const x = byDay[w.date]; out.push({ sport: 'muscu', date: w.date, min: w.duration_min || null, title: w.session_name || 'Muscu', sets: x?.n || 0, vol: x?.vol || 0 }); });
-  Object.entries(byDay).forEach(([date, x]) => { if (!gymDays.has(date)) out.push({ sport: 'muscu', date, min: null, title: [...x.names].slice(0, 2).join(', '), sets: x.n, vol: x.vol }); });
-  d.runs.forEach(r => out.push({ sport: 'course', date: r.started_at, min: r.duration_sec / 60, km: Number(r.distance_km), pace: r.pace_sec_per_km || (r.distance_km > 0 ? r.duration_sec / r.distance_km : null), title: r.workout_kind || r.run_type || 'Course', raw: r }));
-  d.swims.forEach(s => out.push({ sport: 'natation', date: s.date, min: s.duration_sec ? s.duration_sec / 60 : null, km: (s.total_distance_m || 0) / 1000, title: 'Natation', raw: s }));
-  d.stretch.forEach(s => out.push({ sport: 'stretching', date: s.date, min: s.duration_min || null, title: 'Stretching' }));
+  d.sets.forEach(s => { (byDay[s.date] ||= { n: 0, vol: 0, names: new Set(), src: s.src }); byDay[s.date].n++; byDay[s.date].vol += s.weight * s.reps; byDay[s.date].names.add(s.name); });
+  const vus = new Set();
+  // Deux séances le même jour : les séries sont comptées une seule fois
+  d.workouts.forEach(w => { const x = vus.has(w.date) ? null : byDay[w.date]; vus.add(w.date); out.push({ sport: 'muscu', date: w.date, min: w.duration_min || null, title: w.session_name || 'Muscu', sets: x?.n || 0, vol: x?.vol || 0, src: w.source || x?.src, raw: w }); });
+  Object.entries(byDay).forEach(([date, x]) => { if (!vus.has(date)) out.push({ sport: 'muscu', date, min: null, title: [...x.names].slice(0, 2).join(', '), sets: x.n, vol: x.vol, src: x.src }); });
+  d.runs.forEach(r => {
+    const km = Number(r.distance_km) || 0, min = r.duration_sec ? r.duration_sec / 60 : null, p = km && min ? r.duration_sec / km : null;
+    // Au-delà de 25 min/km ou sous 2:20/km : valeur gardée, mais hors allures et records
+    const odd = p != null && (p > 1500 || p < 140);
+    out.push({ sport: 'course', date: r.started_at, min, km, pace: odd ? null : p, odd, title: r.workout_kind || r.run_type || 'Course', src: r.source, raw: r });
+  });
+  d.swims.forEach(s => out.push({ sport: 'natation', date: s.date, min: s.duration_sec ? s.duration_sec / 60 : null, km: (s.total_distance_m || 0) / 1000, title: 'Natation', src: s.source, raw: s }));
+  d.stretch.forEach(s => out.push({ sport: 'stretching', date: s.date, min: s.duration_min || null, title: 'Stretching', src: s.source, raw: s }));
   return out.sort((a, b) => a.date < b.date ? 1 : -1);
 }
 
 export async function loadBilan() {
   const today = TZ.todayStr();
-  const y0 = today.slice(0, 4) + '-01-01';
-  const since = [y0, TZ.addDays(today, -90)].sort()[0];          // l'année, et au moins 90 jours
-  const d30 = TZ.addDays(today, -29);
   const missing = {};
   const get = async (key, p, empty = []) => { try { return await p; } catch (e) { console.error('Bilan · ' + key, e); missing[key] = e; return empty; } };
 
   const [gymProfile, exercises, logs, workouts, runs, swims, stretch, active, races, weights, meals, nut, habits, habitLogs, water, focus,
-    history, assets, subs, orders, wishes, cash, yearly, monthly, books, notes, vision] = await Promise.all([
+    history, assets, subs, orders, wishes, cash, yearly, monthly, books, notes, vision, sleep, health, nutTotals] = await Promise.all([
     get('gym_profile', one('gym_profile'), null),
     get('exercises', all('exercises', 'id, name, bw')),
-    get('exercise_logs', all('exercise_logs', 'exercise_id, date, sets', q => q.gte('date', since).order('date'))),
-    get('workout_logs', all('workout_logs', 'date, session_name, duration_min, total_volume_kg', q => q.gte('date', since).order('date'))),
-    get('running_sessions', all('running_sessions', '*', q => q.gte('started_at', since).order('started_at'))),
-    get('swim_sessions', all('swim_sessions', '*', q => q.gte('date', since).order('date'))),
-    get('stretching_logs', all('stretching_logs', 'date, duration_min', q => q.gte('date', since).order('date'))),
+    get('exercise_logs', all('exercise_logs', 'exercise_id, date, sets', q => q.order('date'))),
+    get('workout_logs', all('workout_logs', '*', q => q.order('date'))),
+    get('running_sessions', all('running_sessions', '*', q => q.order('started_at'))),
+    get('swim_sessions', all('swim_sessions', '*', q => q.order('date'))),
+    get('stretching_logs', all('stretching_logs', '*', q => q.order('date'))),
     get('programme', import('./programs-data.js').then(m => m.getActiveProgram()), null),
     get('race_goals', all('race_goals', '*', q => q.order('race_date'))),
-    get('body_weight_logs', all('body_weight_logs', 'date, weight, unit', q => q.gte('date', since).order('date'))),
-    get('meal_logs', all('meal_logs', 'date, meal_type, custom_name, calories, protein_g, carbs_g, fat_g', q => q.gte('date', d30).order('date'))),
+    get('body_weight_logs', all('body_weight_logs', '*', q => q.order('date'))),
+    get('meal_logs', all('meal_logs', 'date, meal_type, custom_name, calories, protein_g, carbs_g, fat_g', q => q.order('date'))),
     get('nutrition_profile', one('nutrition_profile'), null),
     get('habits', all('habits', '*', q => q.order('order_index'))),
-    get('habit_logs', all('habit_logs', 'habit_id, date, completed', q => q.gte('date', since).order('date'))),
-    get('water_logs', all('water_logs', 'date, count', q => q.gte('date', since).order('date'))),
-    get('focus_sessions', all('focus_sessions', 'started_at, seconds, task_type', q => q.gte('started_at', since).order('started_at'))),
+    get('habit_logs', all('habit_logs', '*', q => q.order('date'))),
+    get('water_logs', all('water_logs', 'date, count', q => q.order('date'))),
+    get('focus_sessions', all('focus_sessions', 'started_at, seconds, task_type', q => q.order('started_at'))),
     get('finance_history', all('finance_history', 'date, total', q => q.order('date'))),
     get('finance_assets', all('finance_assets', 'category, name, amount, updated_at', q => q.order('created_at'))),
     get('finance_subscriptions', all('finance_subscriptions', '*', q => q.order('created_at'))),
     get('finance_orders', all('finance_orders', '*', q => q.order('created_at'))),
     get('finance_wishlist', all('finance_wishlist', '*', q => q.order('created_at'))),
-    get('cash_flow_entries', all('cash_flow_entries', 'month, year, direction, category, name, amount', q => q.order('year').order('month'))),
+    get('cash_flow_entries', all('cash_flow_entries', '*', q => q.order('year').order('month'))),
     get('yearly_objectives', all('yearly_objectives', '*', q => q.order('year'))),
     get('monthly_objectives', all('monthly_objectives', '*', q => q.order('year').order('month'))),
     get('books', all('books', 'id, title, author, status, category, finished_at, started_at', q => q.order('created_at'))),
-    get('day_notes', all('day_notes', 'date, note', q => q.gte('date', since).order('date'))),
+    get('day_notes', all('day_notes', 'date, note', q => q.order('date'))),
     get('vision', loadVision(), null),
+    get('sleep_logs', all('sleep_logs', '*', q => q.order('date'))),
+    get('daily_health', all('daily_health', '*', q => q.order('date'))),
+    get('nutrition_days', all('nutrition_days', '*', q => q.order('date'))),
   ]);
 
   const units = gymProfile?.units === 'lb' ? 'lb' : 'kg';
   const exById = Object.fromEntries(exercises.map(e => [e.id, e]));
   const d = { today, year: +today.slice(0, 4), units, missing, exercises, workouts, runs, swims, stretch, active, races, meals, nut, habits, habitLogs, water, focus,
     history: history.map(h => ({ date: h.date, total: Number(h.total) })), assets, subs, orders, wishes, cash, yearly, monthly, books, notes, vision,
-    weights: weights.map(w => ({ date: w.date, kg: w.unit === 'lb' || w.unit === 'lbs' ? w.weight / 2.20462 : Number(w.weight) })),
+    sleep, health, nutDays: mergeNutrition(meals, nutTotals),
+    habitFirst: habitLogs.reduce((o, l) => { o[l.habit_id] ||= l.date; return o; }, {}),
+    weights: weights.map(w => ({ id: w.id, date: w.date, src: w.source, kg: w.unit === 'lb' || w.unit === 'lbs' ? w.weight / 2.20462 : Number(w.weight) })),
     sets: flattenSets(logs, exById, units) };
   d.activityKcal = await loadActivityKcal(today).then(a => a.gym + a.run + a.swim).catch(() => 0);
   d.sessions = buildSessions(d);
   return d;
+}
+
+/** Taux du jour depuis le CHF ({ CAD: 1.7, … }), ou null sans réseau. */
+export async function loadRates() {
+  try { const r = await (await fetch('https://open.er-api.com/v6/latest/CHF', { signal: AbortSignal.timeout?.(6000) })).json(); return r?.rates?.CAD ? r.rates : null; } catch { return null; }
 }
 
 /** Taux CHF → devise choisie sur la page Finances. Sans réseau : on reste en CHF, sans deviner. */

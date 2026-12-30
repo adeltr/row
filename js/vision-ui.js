@@ -1,16 +1,8 @@
 // ── Fenêtres « Ma vision » : modifier, importer ────────────────
 import { CHAMPS, saveVision, lireFichier } from './vision-data.js';
 import { addYearlyObjective } from './objectives-data.js';
+import { esc, feuille } from './feuille.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function feuille(titre, html, pied) {
-  const bg = document.createElement('div'); bg.className = 'rl-bg';
-  bg.innerHTML = `<form class="rl" role="dialog" aria-modal="true" aria-label="${esc(titre)}"><div class="rl-top"><h2>${esc(titre)}</h2><button type="button" class="rl-x" aria-label="Fermer">×</button></div><div class="rl-body">${html}</div><div class="rl-foot"><div class="rl-msg"></div><button class="rl-btn pri">${esc(pied)}</button></div></form>`;
-  document.body.appendChild(bg); document.body.classList.add('ios-scroll-lock');
-  const touche = e => { if (e.key === 'Escape') fermer(); }, fermer = () => { bg.remove(); document.body.classList.remove('ios-scroll-lock'); document.removeEventListener('keydown', touche); };
-  document.addEventListener('keydown', touche); bg.querySelector('.rl-x').onclick = fermer;
-  return { form: bg.querySelector('form'), fermer, msg: t => { bg.querySelector('.rl-msg').innerHTML = `<p class="rl-err" role="alert">${esc(t)}</p>`; } };
-}
 const zones = v => CHAMPS.map(([k, l, aide]) => `<label class="vs-f"><b>${esc(l)}</b><small>${esc(aide)}</small><textarea name="${k}" rows="3" maxlength="4000">${esc(v[k])}</textarea></label>`).join('');
 const lire = f => Object.fromEntries(CHAMPS.map(([k]) => [k, f.elements[k].value]));
 

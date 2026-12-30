@@ -93,10 +93,15 @@ const SUPPLEMENT_DB = [
   { name:'NAC',                    dose:'600–1800mg',   intake_window:'morning',  note:'Glutathione precursor — split doses',               icon:'💊', aliases:['nac','n-acetyl cysteine']     },
 ];
 
-let _sItems = [], _sTaken = {}, _sDate = getActiveDate();
+let _sItems = [], _sTaken = {}, _sDay = null, _sDate = getActiveDate(); // _sDay : jour passé choisi, sinon null
+{
+  const sd = document.getElementById('sDate'); sd.value = sd.max = _sDate;
+  sd.addEventListener('change', () => { if (!sd.value || sd.value > sd.max) sd.value = sd.max; _sDay = sd.value === getActiveDate() ? null : sd.value; renderStack(); });
+}
 
 async function loadStackData() {
-  _sDate = getActiveDate();
+  _sDate = _sDay || getActiveDate();
+  { const sd = document.getElementById('sDate'); sd.max = getActiveDate(); if (!_sDay) sd.value = _sDate; }
   [_sItems, _sTaken] = await Promise.all([StackData.loadItems(), StackData.loadTaken(_sDate)]);
   if (!_sItems.length) _sItems = await StackData.replaceAllItems(STACK_DEFAULTS);
 }
@@ -108,7 +113,7 @@ async function renderStack() {
   await loadStackData();
   const total = _sItems.length;
   const taken = _sItems.filter(i => _sTaken[i.id]).length;
-  document.getElementById('stackProgressText').textContent = `${taken} / ${total} pris aujourd’hui · remis à zéro à 6 h`;
+  document.getElementById('stackProgressText').textContent = `${taken} / ${total} ${_sDate === getActiveDate() ? 'pris aujourd’hui' : 'pris le ' + TZ.fmtFr(_sDate, { day: 'numeric', month: 'long' })} · remis à zéro à 6 h`;
   document.getElementById('stackProgressBar').style.width = (total ? (taken/total)*100 : 0) + '%';
   if (!window.__rowProgress) window.__rowProgress = {};
   window.__rowProgress.stack = { done: taken, total };
@@ -320,7 +325,8 @@ function wSave() {
 }
 
 function wDk(d) { return TZ.dateStr(d); } // jour à Toronto
-function wToday() { return wDk(new Date()); }
+let _wDay = null; // jour choisi ; null = aujourd'hui, même si l'app reste ouverte après minuit
+function wToday() { return _wDay || wDk(new Date()); }
 function wCount() { return wState.logs[wToday()]||0; }
 function wSetCount(n) { const k=wToday(); const c=Math.max(0,n); if(c===0) delete wState.logs[k]; else wState.logs[k]=c; WaterData.setLogCount(k,c).catch(console.error); }
 
@@ -339,7 +345,7 @@ function wFmt(ml) { return ml>=1000?(ml/1000).toFixed(1)+' L':Math.round(ml)+' m
 
 function wRenderWater() {
   const calc=wCalcTarget(); const tgt=Math.ceil(calc.total/wVolMl()); const cnt=wCount();
-  w$('wWaterUnitLabel').textContent=wPlural().replace(/^./,c=>c.toUpperCase())+' aujourd’hui';
+  w$('wWaterUnitLabel').textContent=wPlural().replace(/^./,c=>c.toUpperCase())+' ' + (_wDay ? 'le ' + TZ.fmtFr(_wDay, { day: 'numeric', month: 'long' }) : 'aujourd’hui');
   w$('wWaterNum').textContent=cnt; w$('wWaterTarget').textContent='/ '+tgt;
   w$('wWaterPlusLabel').textContent='Ajouter 1 '+wSingular();
   const pct=(cnt/tgt)*100; const fill=w$('wWaterBarFill');
@@ -354,9 +360,11 @@ function wRenderWater() {
   else{h.textContent='Bien au-delà de l’objectif.';h.classList.add('good');}
   w$('wWaterMinusBtn').disabled=cnt<=0;
   wRenderWhy(calc,tgt);
+  if(!_wDay){
   if(!window.__rowProgress) window.__rowProgress={};
   window.__rowProgress.water={done:cnt,total:tgt};
   window.dispatchEvent(new CustomEvent('rowprogress'));
+  } else if(cnt<tgt) { h.textContent=''; }
   wRenderHistory(); wRenderSpark(tgt);
 }
 
@@ -463,6 +471,13 @@ async function initWaterTab() {
   const keys=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()-i);return wDk(d);});
   const counts=await Promise.all(keys.map(k=>WaterData.loadLog(k)));
   keys.forEach((k,i)=>{ if(counts[i]>0) wState.logs[k]=counts[i]; });
+  const wd = w$('wDate'); wd.value = wd.max = TZ.todayStr();
+  wd.addEventListener('change', async () => {
+    const t = TZ.todayStr(); if (!wd.value || wd.value > t) wd.value = t;
+    _wDay = wd.value === t ? null : wd.value; const k = wToday();
+    if (!(k in wState.logs)) { try { const n = await WaterData.loadLog(k); if (n > 0) wState.logs[k] = n; } catch (e) { console.error(e); } }
+    wRenderWater();
+  });
   WaterData.subscribeLog(()=>{ WaterData.loadLog(wToday()).then(n=>{wState.logs[wToday()]=n;wRenderWater();}).catch(console.error); });
   wRenderWater();
 }
@@ -1679,3 +1694,9 @@ function wkHtml(r, profile) {
 // (let/const) des onglets soient déjà initialisées.
 const _savedTab = localStorage.getItem('intake:active_tab') || 'stack';
 switchTab(_savedTab);
+
+// ── Sommeil, pas, cœur : même fenêtre que dans Bilan ────────────
+document.querySelectorAll('[data-saisie]').forEach(b => b.addEventListener('click', async () => {
+  const { ouvrirSaisie } = await import('../saisie-ui.js');
+  ouvrirSaisie({ type: b.dataset.saisie, date: TZ.todayStr(), onDone: () => window.allinToast && window.allinToast('Enregistré. À voir dans Bilan › Mois.') });
+}));

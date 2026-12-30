@@ -573,6 +573,18 @@ export async function getTopUsedFoods(limit = 10, days = 90) {
   return sorted.map(id => byId[id] && { ...byId[id], use_count: counts[id], last_qty_g: lastQty[id] }).filter(Boolean);
 }
 
+// ── Totaux par jour ───────────────────────────────────────────
+/** { date: { k, p, n } } d'après les aliments notés. */
+export async function mealDayTotals(from, to) {
+  const o = {};
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await supabase.from('meal_logs').select('date, calories, protein_g').gte('date', from).lte('date', to).order('date').range(i, i + 999);
+    if (error) throw error;
+    data.forEach(m => { const x = o[m.date] ||= { k: 0, p: 0, n: 0 }; x.k += Number(m.calories) || 0; x.p += Number(m.protein_g) || 0; x.n++; });
+    if (data.length < 1000) return o;
+  }
+}
+
 // ── Weekly summary ────────────────────────────────────────────
 
 export async function loadWeeklyTotals(weekStartStr) {
@@ -598,6 +610,9 @@ export async function loadWeeklyTotals(weekStartStr) {
     days[r.date].carbs_g   += r.carbs_g   || 0;
     days[r.date].fat_g     += r.fat_g     || 0;
   });
+  // Jour sans aliment détaillé : le total saisi ou importé compte (table absente → ignorée)
+  const { data: tot } = await supabase.from('nutrition_days').select('*').gte('date', weekStartStr).lte('date', endStr);
+  (tot || []).forEach(t => { const d = days[t.date]; if (d && !d.calories) { d.calories = Number(t.calories) || 0; d.protein_g = Number(t.protein_g) || 0; } });
   return Object.values(days);
 }
 

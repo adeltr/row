@@ -344,6 +344,7 @@ const CONFIG = {
               </div>
             </div>
           </div>
+          <label class="date-line"><span>Date de la série <em id="logDatePast" hidden>passée</em></span><input type="date" id="logDate"></label>
           <button class="po-btn-primary" id="logBtn">Enregistrer la série</button>
         </div>
 
@@ -531,7 +532,7 @@ const CONFIG = {
     <!-- Today's check-in -->
     <div class="stch-checkin-card">
       <div class="stch-checkin-header">
-        <span class="stch-checkin-title">Étirements faits aujourd’hui ?</span>
+        <span class="stch-checkin-title">Étirements faits ?</span>
         <span class="stch-streak-badge" id="stchStreakBadge">—</span>
       </div>
       <div class="stch-checkin-row">
@@ -540,6 +541,7 @@ const CONFIG = {
         </select>
         <input class="stch-dur-input" id="stchDurationInput" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Durée en minutes">
       </div>
+      <label class="date-line"><span>Date</span><input type="date" id="stchDate"></label>
       <textarea class="stch-notes-input" id="stchNotesInput" placeholder="Notes (facultatif)" rows="2"></textarea>
       <button class="stch-log-btn" id="stchLogBtn">Enregistrer</button>
       <div class="stch-toast hidden" id="stchToast"></div>

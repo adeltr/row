@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/pages/health.css">
 <link rel="stylesheet" href="css/ios.css">
 <link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/feuille.css">
 </head>
 <body>
 
@@ -47,6 +48,7 @@
         <div class="sf-title">Coche au fur et à mesure</div>
         <div class="stack-progress-text" id="stackProgressText">— / — pris aujourd’hui · remis à zéro à 6 h</div>
       </div>
+      <label class="date-line"><span>Jour</span><input type="date" id="sDate"></label>
       <div class="stack-progress-track"><div id="stackProgressBar" class="stack-progress-fill"></div></div>
       <div id="stackGroups"></div>
       <div class="stack-add-wrap">
@@ -66,6 +68,7 @@
     </div>
     <div class="w-divider"><span>Eau</span></div>
     <div class="w-card">
+      <label class="date-line"><span>Jour</span><input type="date" id="wDate"></label>
       <div class="water-label" id="wWaterUnitLabel">Bouteilles bues aujourd’hui</div>
       <div class="water-row">
         <span class="water-num" id="wWaterNum">0</span>
@@ -233,6 +236,7 @@
       <span class="wk-nav-label" id="wkLabel">—</span>
       <button class="nut-date-btn" id="wkNext" aria-label="Semaine suivante" disabled>›</button>
     </div>
+    <div class="wk-card saisie-card"><div class="wk-card-title">Sommeil et santé</div><div class="saisie-btns"><button type="button" data-saisie="sommeil">Noter une nuit</button><button type="button" data-saisie="sante">Noter pas et cœur</button></div></div>
     <div id="wkBody"><div class="nut-state"><span class="nut-spinner"></span><span>Chargement de la semaine…</span></div></div>
   </div>
 </main>

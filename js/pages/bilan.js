@@ -1,13 +1,15 @@
-// bilan.html — les écrans du bilan. Lecture seule.
+// bilan.html — les écrans du bilan.
 // Règle : une carte sans donnée réelle n'est pas affichée. Aucun chiffre inventé.
 import { requireAuth } from '../auth.js';
 import { initUserMenu } from '../user-menu.js';
 import * as TZ from '../tz.js';
 import { computeDailyTargets, isProfileComplete, PROTEIN_FIXED_G, projectGoalDate } from '../nutrition-data.js';
 import { loadBilan, loadCurrency, MUSCLES, SPORTS } from '../bilan-data.js';
+import { periodStats, monthRange, shiftMonth, firstYear } from '../bilan-stats.js';
 import { countUp, scrubAttr } from '../ios-ui.js';
 import { CHAMPS } from '../vision-data.js';
 import { modifierVision, importerVision } from '../vision-ui.js';
+import { ouvrirJour } from '../saisie-ui.js';
 
 await requireAuth();
 initUserMenu();
@@ -23,6 +25,7 @@ const sum = (a, f = x => x) => a.reduce((n, x) => n + (Number(f(x)) || 0), 0);
 const group = (a, f) => a.reduce((o, x) => { (o[f(x)] ||= []).push(x); return o; }, {});
 const C = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
 const SPORT_COLOR = { muscu: C[0], course: C[1], natation: C[2], stretching: C[3] };
+const LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 const I = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -78,7 +81,7 @@ function donut(parts, center) {
 }
 const legend = items => `<div class="gl-legend">${items.map(i => `<span><i style="background:${i.c}"></i>${esc(i.l)}</span>`).join('')}</div>`;
 const meters = items => { const m = Math.max(...items.map(i => i.v)); return items.map(i => `<div class="gl-meter" data-tip="${esc(i.t)}"><span>${esc(i.l)}</span><div class="gl-bar"><i style="width:${i.v / m * 100}%"></i></div><b>${esc(i.s ?? nf(i.v))}</b></div>`).join(''); };
-const rows = list => `<ul class="gl-rows">${list.map(r => `<li>${r.ic || ''}<div class="t"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ''}</div>${r.v ? `<div class="v">${esc(r.v)}</div>` : ''}</li>`).join('')}</ul>`;
+const rows = list => `<ul class="gl-rows">${list.map(r => `<li${r.jour ? ` data-jour="${r.jour}" role="button" tabindex="0"` : ''}>${r.ic || ''}<div class="t"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ''}</div>${r.v ? `<div class="v">${esc(r.v)}</div>` : ''}</li>`).join('')}</ul>`;
 
 /** Lundis des n dernières semaines, du plus ancien au plus récent. */
 const mondays = (n, today) => Array.from({ length: n }, (_, i) => TZ.addDays(TZ.mondayOf(today), -7 * (n - 1 - i)));
@@ -125,16 +128,16 @@ let runPick = 0;
 function runDetail(d) {
   const l = d.sessions.filter(s => s.sport === 'course').slice(0, 3); if (!l.length) return '';
   const s = l[Math.min(runPick, l.length - 1)], r = s.raw, sp = (Array.isArray(r.splits) ? r.splits : []).filter(x => x.pace_sec > 0);
-  const facts = [['Distance', `${nf(s.km, 2)} km`], ['Temps', hm(s.min)], s.pace && ['Allure', `${pace(s.pace)} /km`], r.avg_hr && ['Cardiaque moyen', `${r.avg_hr} bpm`], r.elevation_m && ['Dénivelé', `${nf(r.elevation_m)} m`], r.cadence && ['Cadence', `${r.cadence} pas/min`], r.calories_burned && ['Calories', `${nf(r.calories_burned)} kcal`], r.effort && ['Effort', `${r.effort} / 10`]].filter(Boolean);
+  const facts = [['Distance', `${nf(s.km, 2)} km`], s.min != null && ['Temps', hm(s.min) + (s.odd ? ' · à vérifier' : '')], s.pace && ['Allure', `${pace(s.pace)} /km`], r.avg_hr && ['Cardiaque moyen', `${r.avg_hr} bpm`], r.elevation_m && ['Dénivelé', `${nf(r.elevation_m)} m`], r.cadence && ['Cadence', `${r.cadence} pas/min`], r.calories_burned && ['Calories', `${nf(r.calories_burned)} kcal`], r.effort && ['Effort', `${r.effort} / 10`]].filter(Boolean);
   return card({ title: 'Mes dernières courses', pill: day(s.date), cls: 'w2 h2', num: esc(sName(s)), body: `<div class="bl-switch">${l.map((x, i) => `<button type="button" data-run="${i}" class="${x === s ? 'active' : ''}">${day(x.date)}</button>`).join('')}</div>
-    ${sp.length > 1 ? bars(sp.map(x => ({ l: String(x.km), v: x.pace_sec, t: `Km ${x.km} · ${pace(x.pace_sec)} /km` }))) : ''}${rows(facts.map(([t, v]) => ({ t, v })))}`, src: 'Course · saisie manuelle' });
+    ${sp.length > 1 ? bars(sp.map(x => ({ l: String(x.km), v: x.pace_sec, t: `Km ${x.km} · ${pace(x.pace_sec)} /km` }))) : ''}${rows(facts.map(([t, v]) => ({ t, v })))}`, src: s.src ? `Course · ${s.src}` : 'Course · saisi dans All In' });
 }
 function seances(d) {
   const from = TZ.addDays(d.today, -13), l = d.sessions.filter(s => s.date >= from), runs = d.sessions.filter(s => s.sport === 'course' && s.pace).slice(0, 14).reverse();
-  if (!d.sessions.length) return empty('Aucune séance cette année', 'Muscu, course, natation ou stretching : ta première séance apparaîtra ici.', 'gym.html', 'Ouvrir Gym');
+  if (!d.sessions.length) return empty('Aucune séance notée', 'Muscu, course, natation ou stretching : ta première séance apparaîtra ici.', 'gym.html', 'Ouvrir Gym');
   const mix = Object.entries(group(l, s => s.sport)).map(([k, a]) => ({ k, n: a.length, min: sum(a, s => s.min), v: a.length, c: SPORT_COLOR[k] })).sort((a, b) => b.v - a.v);
   const known = sum(l, s => s.min), blind = l.filter(s => s.min == null).length, out = [];
-  if (l.length) out.push(card({ title: 'Séances récentes', pill: '14 jours', cls: 'w2 h2', num: up(l.length), unit: l.length > 1 ? 'séances' : 'séance', body: rows(l.slice(0, 7).map(s => ({ ic: ICON[s.sport], t: sName(s), s: [day(s.date, { weekday: 'short', day: 'numeric' }), detail(s, d.units)].filter(Boolean).join(' · '), v: s.min ? hm(s.min) : '' }))), src: 'Gym · toutes les séances' }));
+  if (l.length) out.push(card({ title: 'Séances récentes', pill: '14 jours', cls: 'w2 h2', num: up(l.length), unit: l.length > 1 ? 'séances' : 'séance', body: rows(l.slice(0, 7).map(s => ({ jour: s.date, ic: ICON[s.sport], t: sName(s), s: [day(s.date, { weekday: 'short', day: 'numeric' }), detail(s, d.units), s.odd && 'à vérifier', s.src].filter(Boolean).join(' · '), v: s.min ? hm(s.min) : '' }))), src: 'Touche une séance pour la modifier' }));
   if (mix.length) out.push(card({ title: 'Répartition par sport', pill: '14 jours', body: `<div style="display:flex;justify-content:center">${donut(mix.map(m => ({ v: m.v, c: m.c, t: `${SPORTS[m.k]} · ${plur(m.n, 'séance')}${m.min ? ' · ' + hm(m.min) : ''}` })), String(l.length))}</div>${legend(mix.map(m => ({ l: `${SPORTS[m.k]} ${m.n}`, c: m.c })))}`, src: 'En nombre de séances' }));
   if (known) out.push(card({ title: 'Temps d’entraînement', pill: '14 jours', num: hm(known), sub: blind ? `${plur(blind, 'séance')} sans durée, non comptée${blind > 1 ? 's' : ''}` : 'Toutes les durées sont saisies', body: bars(TZ.lastNDays(14, d.today).slice().reverse().map(x => { const v = sum(l.filter(s => s.date === x), s => s.min); return { l: day(x, { day: 'numeric' }), v, hot: x === d.today, t: `${day(x)} · ${v ? hm(v) : 'aucune durée'}` }; }), { w: SMALL() }), src: 'Durées saisies' }));
   out.push(runDetail(d));
@@ -145,31 +148,68 @@ function seances(d) {
 const dedupe = pts => Object.values(pts.reduce((o, p) => { o[p.d] = p; return o; }, {}));
 
 // ── Calendrier ───────────────────────────────────────────────────
-let calMonth = null;
+let calMonth = TZ.todayStr().slice(0, 7), viewYear = +calMonth.slice(0, 4);
 function calendrier(d) {
-  calMonth ||= d.today.slice(0, 7);
-  const first = calMonth + '-01', start = TZ.mondayOf(first), by = group(d.sessions, s => s.date), sched = {};
+    const first = calMonth + '-01', start = TZ.mondayOf(first), by = group(d.sessions, s => s.date), sched = {};
   (d.active?.schedule || []).forEach(s => { const x = d.active.sessions.find(v => v.id === s.session_id); if (x) sched[s.day_of_week] = x.name; });
   const planned = dt => sched[(TZ.dayOfWeek(dt) + 6) % 7], races = group(d.races.filter(r => r.race_date), r => r.race_date);
   const dim = new Date(+calMonth.slice(0, 4), +calMonth.slice(5), 0).getDate(), cells = Math.ceil((TZ.diffDays(start, first) + dim) / 7) * 7;
   const grid = Array.from({ length: cells }, (_, i) => { const dt = TZ.addDays(start, i), out = !dt.startsWith(calMonth), done = by[dt] || [], pl = dt >= d.today && !done.length && planned(dt), rc = races[dt] || [];
     const tip = [day(dt, { weekday: 'long', day: 'numeric', month: 'long' }), ...done.map(s => sName(s) + (s.min ? ' ' + hm(s.min) : '')), pl && 'Prévu : ' + pl, ...rc.map(r => 'Course : ' + (r.name || r.race_name || 'objectif'))].filter(Boolean).join(' · ');
-    return `<div class="d${out ? ' out' : ''}${dt === d.today ? ' now' : ''}" data-tip="${esc(tip)}"><span>${+dt.slice(8)}</span>${done.slice(0, 3).map(s => `<span class="tag" style="background:${SPORT_COLOR[s.sport]};color:#0b111c">${SPORTS[s.sport]}</span>`).join('')}${rc.length ? '<span class="tag" style="background:var(--c4);color:#0b111c">Course</span>' : ''}${pl ? `<span class="tag plan">${esc(pl)}</span>` : ''}</div>`; }).join('');
+    return `<div class="d${out ? ' out' : ''}${dt === d.today ? ' now' : ''}"${dt <= d.today ? ` data-jour="${dt}" role="button" tabindex="0" aria-label="${esc(tip)}"` : ` data-tip="${esc(tip)}"`}><span>${+dt.slice(8)}</span>${done.slice(0, 3).map(s => `<span class="tag" style="background:${SPORT_COLOR[s.sport]};color:#0b111c">${SPORTS[s.sport]}</span>`).join('')}${rc.length ? '<span class="tag" style="background:var(--c4);color:#0b111c">Course</span>' : ''}${pl ? `<span class="tag plan">${esc(pl)}</span>` : ''}</div>`; }).join('');
   const inM = d.sessions.filter(s => s.date.startsWith(calMonth)), mon = TZ.mondayOf(d.today), wk = d.sessions.filter(s => inWeek(s.date, mon)), plan = Object.keys(sched).length;
   const [y, m] = calMonth.split('-').map(Number), next = Array.from({ length: 14 }, (_, i) => TZ.addDays(d.today, i)).filter(x => planned(x) && !(by[x] || []).length).slice(0, 4), race = d.races.find(r => r.race_date >= d.today);
   const out = [card({ title: 'Le mois', pill: plur(inM.length, 'séance'), cls: 'w4', body: `<div class="bl-nav" style="justify-content:center"><button type="button" data-cal="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[m - 1]} ${y}</b><button type="button" data-cal="1" aria-label="Mois suivant">›</button></div>
-    <div class="bl-cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="h">${x}</div>`).join('')}${grid}</div>${legend([...Object.entries(SPORTS).map(([k, l]) => ({ l, c: SPORT_COLOR[k] }))])}`, src: plan ? 'Séances faites et programme actif' : 'Séances faites · aucun programme actif' })];
-  out.push(card({ title: 'Cette semaine', pill: 'depuis lundi', cls: 'w2', num: up(wk.length), unit: plan ? `sur ${plan} prévues` : wk.length > 1 ? 'séances' : 'séance', body: rows(wk.length ? wk.slice(0, 5).map(s => ({ ic: ICON[s.sport], t: sName(s), s: day(s.date, { weekday: 'long' }), v: s.min ? hm(s.min) : '' })) : [{ t: 'Rien encore cette semaine' }]), src: 'Gym' }));
+    <div class="bl-cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="h">${x}</div>`).join('')}${grid}</div>${legend([...Object.entries(SPORTS).map(([k, l]) => ({ l, c: SPORT_COLOR[k] }))])}`, src: 'Touche un jour pour voir, ajouter ou modifier' })];
+  out.push(card({ title: 'Cette semaine', pill: 'depuis lundi', cls: 'w2', num: up(wk.length), unit: plan ? `sur ${plan} prévues` : wk.length > 1 ? 'séances' : 'séance', body: rows(wk.length ? wk.slice(0, 5).map(s => ({ jour: s.date, ic: ICON[s.sport], t: sName(s), s: day(s.date, { weekday: 'long' }), v: s.min ? hm(s.min) : '' })) : [{ t: 'Rien encore cette semaine' }]), src: 'Gym' }));
   if (next.length) out.push(card({ title: 'À venir', pill: d.active.program?.name, cls: 'w2', body: rows(next.map(x => ({ ic: ICON.muscu, t: planned(x), s: day(x, { weekday: 'long', day: 'numeric', month: 'short' }) }))), src: 'Programme actif' }));
   if (race) out.push(card({ title: 'Prochaine course', pill: day(race.race_date), cls: 'w2', num: up(TZ.diffDays(d.today, race.race_date)), unit: 'jours', sub: race.name || race.race_name || '', src: 'Objectifs de course' }));
   return { head: [`${plur(wk.length, 'séance')} cette semaine,`, plan ? `${plan} au programme.` : 'pas de programme actif.'], facts: [plur(inM.length, 'séance') + ` en ${MONTHS[m - 1]}`, plur(new Set(inM.map(s => s.date)).size, 'jour') + ' avec sport', race ? `course dans ${TZ.diffDays(d.today, race.race_date)} jours` : 'aucune course prévue'], html: out.join('') };
 }
 
 // ── Année ────────────────────────────────────────────────────────
+/** Chaque ligne : libellé, valeur (null = rien de noté), affichage. */
+const METRICS = [
+  ['Séances', s => s.n || null, v => nf(v)], ['Jours de sport', s => s.sportDays || null, v => nf(v)], ['Durée', s => s.min, hm], ['Distance', s => s.km, v => nf(v, 1) + ' km'],
+  ['Volume muscu', s => s.vol, (v, d) => `${nf(v)} ${d.units}`], ['Poids, fin', s => s.weight?.end.kg, v => nf(v, 1) + ' kg'], ['Sommeil', s => s.sleep?.v, v => hm(v * 60)], ['Pas par jour', s => s.steps?.v, v => nf(v)],
+  ['Cœur au repos', s => s.hr?.v, v => nf(v) + ' bpm'], ['HRV', s => s.hrv?.v, v => nf(v) + ' ms'], ['Calories', s => s.kcal?.v, v => nf(v)], ['Protéines', s => s.prot?.v, v => nf(v) + ' g'], ['Habitudes', s => s.habitRate, v => nf(v * 100) + ' %'],
+];
+/** cols : [[titre, stats], …]. Une période sans données n'a pas de colonne. */
+function compare(cols) {
+  const c = cols.filter(([, s], i) => i === 0 || !s.empty), l = METRICS.map(([n, f, fmt]) => [n, c.map(([, s]) => { const v = f(s); return v == null ? null : fmt(v, data); })]).filter(([, v]) => v.some(x => x != null));
+  if (!l.length) return '<p class="gl-sub">Sans données pour cette période. Ça ne veut pas dire que tu n’as rien fait : rien n’a été noté ici.</p>';
+  return `<table class="bl-cmp"><thead><tr><th></th>${c.map(([t]) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${l.map(([n, v]) => `<tr><th scope="row">${n}</th>${v.map(x => `<td${x == null ? ' class="no"' : ''}>${x ?? 'non noté'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const pager = (k, label, back, next) => `<div class="bl-nav" style="justify-content:center"><button type="button" data-${k}="-1" aria-label="Précédent"${back ? '' : ' disabled'}>‹</button><b>${esc(label)}</b><button type="button" data-${k}="1" aria-label="Suivant"${next ? '' : ' disabled'}>›</button></div>`;
+function monthTiles(d, y) {
+  return `<div class="bl-months">${MONTHS.map((n, i) => { const ym = `${y}-${String(i + 1).padStart(2, '0')}`, s = periodStats(d, ...monthRange(ym)), t = s.future ? 'à venir' : s.empty ? 'sans données' : s.n ? plur(s.n, 'séance') : 'sans séance notée'; return `<button type="button" data-mois="${ym}" class="${s.empty ? 'no' : ''}"><b>${n}</b><span>${t}</span></button>`; }).join('')}</div>`;
+}
+/** Les cartes communes à un mois et à une année. Pas de donnée, pas de carte. */
+function periodCards(d, s) {
+  const out = [], pts = d.weights.filter(x => x.date >= s.from && x.date <= s.end).map(x => ({ d: x.date, v: x.kg })), noted = (x, w) => `Sur ${plur(x.n, w)} noté${w === 'nuit' ? 'e' : ''}${x.n > 1 ? 's' : ''}`;
+  const sp = Object.entries(s.sports).sort((a, b) => b[1].n - a[1].n);
+  if (sp.length) out.push(card({ title: 'Par discipline', pill: plur(s.sportDays, 'jour') + ' de sport', cls: 'w2', body: rows(sp.map(([k, x]) => ({ ic: ICON[k], t: SPORTS[k], s: [x.min ? hm(x.min) : '', x.km ? (k === 'natation' ? `${nf(x.km * 1000)} m` : `${nf(x.km, 1)} km`) : '', x.blind ? `${x.blind} sans durée` : ''].filter(Boolean).join(' · '), v: String(x.n) }))), src: 'Toutes les séances' }));
+  if (s.sets) out.push(card({ title: 'Volume muscu', pill: plur(s.sets, 'série'), cls: 'w2', num: up(s.vol), unit: d.units, body: s.force.length ? rows(s.force.slice(0, 5).map(f => { const p = (f.now / f.before - 1) * 100; return { t: f.name, s: `${nf(f.now)} ${d.units} sur 1 répétition, record d’avant ${nf(f.before)}`, v: `${p >= 0 ? '+' : '−'}${nf(Math.abs(p), 1)} %` }; })) : '<p class="gl-sub">Pas d’exercice en commun avec avant : pas de progression à comparer.</p>', src: 'Séries notées · force estimée (Epley)' }));
+  if (s.weight) out.push(card({ title: 'Poids', pill: plur(s.weight.n, 'pesée'), cls: 'w2', num: s.weight.delta == null ? up(s.weight.end.kg, 1) : `${s.weight.delta > 0 ? '+' : s.weight.delta < 0 ? '−' : ''}${up(Math.abs(s.weight.delta), 1)}`, unit: 'kg', sub: s.weight.delta == null ? `Une seule pesée, le ${day(s.weight.end.date)}` : `De ${nf(s.weight.start.kg, 1)} kg (${day(s.weight.start.date)}) à ${nf(s.weight.end.kg, 1)} kg (${day(s.weight.end.date)})`, body: lines([{ name: 'Poids', color: C[1], pts }], { fmt: v => nf(v, 1) + ' kg' }), src: 'Pesées' }));
+  const he = [s.sleep && { t: 'Sommeil', s: noted(s.sleep, 'nuit'), v: hm(s.sleep.v * 60) }, s.nights && !s.sleep && { t: 'Sommeil', s: 'durée non notée', v: plur(s.nights, 'nuit') }, s.steps && { t: 'Pas par jour', s: noted(s.steps, 'jour'), v: nf(s.steps.v) }, s.hr && { t: 'Cœur au repos', s: noted(s.hr, 'jour'), v: nf(s.hr.v) + ' bpm' }, s.hrv && { t: 'HRV', s: noted(s.hrv, 'jour'), v: nf(s.hrv.v, 1) + ' ms' }].filter(Boolean);
+  if (he.length) out.push(card({ title: 'Sommeil et santé', pill: 'moyennes', cls: 'w2', body: rows(he), src: 'Seulement les jours notés' }));
+  if (s.kcal || s.prot) out.push(card({ title: 'Nutrition', pill: 'moyennes', cls: 'w2', body: rows([s.kcal && { t: 'Calories', s: noted(s.kcal, 'jour'), v: nf(s.kcal.v) + ' kcal' }, s.prot && { t: 'Protéines', s: noted(s.prot, 'jour'), v: nf(s.prot.v) + ' g' }].filter(Boolean)), src: 'Seulement les jours notés' }));
+  if (s.habits.length) out.push(card({ title: 'Habitudes', pill: plur(s.tracked, 'jour') + (s.tracked > 1 ? ' suivis' : ' suivi'), cls: 'w2', body: `<div class="bl-hab">${s.habits.map(h => `<div class="gl-meter" data-tip="${esc(`${h.name} · ${h.done} fois sur ${plur(h.of, 'jour')}`)}"><span>${esc(h.name)}</span><div class="gl-bar"><i style="width:${h.rate * 100}%"></i></div><b>${nf(h.rate * 100)} %</b></div>`).join('')}</div>`, src: 'Un jour suivi = au moins une habitude notée' }));
+  if (s.money) Object.entries(s.money).forEach(([cur, m]) => out.push(card({ title: 'Argent', pill: cur, cls: 'w2', num: `${m.in - m.out >= 0 ? '+' : '−'}${up(Math.abs(m.in - m.out), 2)}`, unit: cur, sub: `Reçu ${nf(m.in, 2)} · dépensé ${nf(m.out, 2)}`, body: rows(Object.entries(m.cats).sort((a, b) => b[1].out - a[1].out || b[1].in - a[1].in).map(([c, v]) => ({ t: CATS[c] || c, s: v.in && v.out ? `reçu ${nf(v.in, 2)}` : '', v: v.out ? nf(v.out, 2) : '+' + nf(v.in, 2) }))), src: 'Finances · montants dans leur devise' })));
+  return out.join('');
+}
+function mois(d) {
+  const ym = calMonth, name = `${LONG[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`, s = periodStats(d, ...monthRange(ym)), pv = shiftMonth(ym, -1), ly = shiftMonth(ym, -12), short = k => `${MONTHS[+k.slice(5) - 1]} ${k.slice(2, 4)}`;
+  const nav = card({ title: 'Mois', pill: s.open ? `en cours, au ${day(d.today)}` : s.future ? 'à venir' : 'complet', cls: 'w4', body: pager('cal', name, ym.slice(0, 4) > firstYear(d) || ym.slice(5) > '01', ym < `${d.year + 1}-12`) + compare([[short(ym), s], [short(pv), periodStats(d, ...monthRange(pv))], [short(ly), periodStats(d, ...monthRange(ly))]]), src: s.open ? 'Mois en cours comparé à des mois complets' : 'Comparé au mois d’avant et au même mois l’an dernier, s’ils ont des données' });
+  if (s.empty) return { head: [`${name[0].toUpperCase()}${name.slice(1)} :`, s.future ? 'pas encore commencé.' : 'sans données.'], facts: s.future ? [] : ['rien d’enregistré, ce qui ne veut pas dire rien de fait'], html: nav };
+  return { head: [s.n ? `${plur(s.n, 'séance')} en ${name},` : `Aucune séance notée en ${name},`, s.weight?.delta ? `${s.weight.delta > 0 ? '+' : '−'}${nf(Math.abs(s.weight.delta), 1)} kg.` : s.habitRate != null ? `${nf(s.habitRate * 100)} % des habitudes tenues.` : 'le reste est là.'], facts: [plur(s.sportDays, 'jour') + ' de sport', s.min ? hm(s.min) + ' saisies' : '', s.kcal ? `${nf(s.kcal.v)} kcal en moyenne` : ''].filter(Boolean), html: nav + periodCards(d, s) };
+}
 function annee(d) {
-  const y = String(d.year), l = d.sessions.filter(s => s.date.startsWith(y));
-  if (!l.length) return empty(`Rien encore en ${y}`, 'Dès ta première séance de l’année, la carte des jours se remplit ici.', 'gym.html', 'Ouvrir Gym');
-  const by = group(l, s => s.date), end = d.today, start = TZ.mondayOf(y + '-01-01'), N = TZ.diffDays(start, end) + 1, S = 12.5;
+  const y = String(viewYear), l = d.sessions.filter(s => s.date.startsWith(y)), P = periodStats(d, y + '-01-01', y + '-12-31'), prevY = periodStats(d, `${y - 1}-01-01`, `${y - 1}-12-31`);
+  const nav = card({ title: 'Année', pill: P.open ? 'en cours' : P.future ? 'à venir' : 'complète', cls: 'w4', body: pager('an', y, viewYear > firstYear(d), viewYear < d.year + 1) + monthTiles(d, y) + compare([[y, P], [String(y - 1), prevY]]), src: 'Touche un mois pour l’ouvrir' });
+  if (P.empty) return { head: [`${y} :`, P.future ? 'pas encore commencée.' : 'sans données.'], facts: ['rien d’enregistré, ce qui ne veut pas dire rien de fait'], html: nav };
+  if (!l.length) return { head: [`${y} :`, 'aucune séance notée.'], facts: [], html: nav + periodCards(d, P) };
+  const by = group(l, s => s.date), end = P.end, start = TZ.mondayOf(y + '-01-01'), N = TZ.diffDays(start, end) + 1, S = 12.5;
   let marks = '', cells = '';
   for (let i = 0; i < N; i++) { const dt = TZ.addDays(start, i); if (!dt.startsWith(y)) continue; const a = by[dt], x = Math.floor(i / 7) * S * 1.12, yy = (i % 7) * S * 1.12 + 16, min = sum(a || [], s => s.min);
     if (dt.endsWith('-01')) marks += `<text x="${x}" y="9">${MONTHS[+dt.slice(5, 7) - 1]}</text>`;
@@ -178,16 +218,16 @@ function annee(d) {
   let best = 0, cur = 0, prev = null, bestEnd = null; days.forEach(x => { cur = prev && TZ.diffDays(prev, x) === 1 ? cur + 1 : 1; if (cur > best) { best = cur; bestEnd = x; } prev = x; });
   const wks = Object.entries(group(l, s => TZ.mondayOf(s.date))).sort((a, b) => sum(b[1], s => s.min) - sum(a[1], s => s.min) || b[1].length - a[1].length)[0];
   let gap = 0, gs = null; days.forEach((x, i) => { const g = i ? TZ.diffDays(days[i - 1], x) - 1 : 0; if (g > gap) { gap = g; gs = days[i - 1]; } });
-  const mon = MONTHS.slice(0, +d.today.slice(5, 7)).map((n, i) => { const a = l.filter(s => +s.date.slice(5, 7) === i + 1); return { l: n.replace('.', ''), v: sum(a, s => s.min) / 60, t: `${n} · ${hm(sum(a, s => s.min))} · ${plur(a.length, 'séance')}`, seg: Object.keys(SPORTS).map(k => ({ v: sum(a.filter(s => s.sport === k), s => s.min) / 60, c: SPORT_COLOR[k] })) }; });
+  const mon = MONTHS.slice(0, +P.end.slice(5, 7)).map((n, i) => { const a = l.filter(s => +s.date.slice(5, 7) === i + 1); return { l: n.replace('.', ''), v: sum(a, s => s.min) / 60, t: a.length ? `${n} · ${hm(sum(a, s => s.min))} · ${plur(a.length, 'séance')}` : `${n} · sans séance notée`, seg: Object.keys(SPORTS).map(k => ({ v: sum(a.filter(s => s.sport === k), s => s.min) / 60, c: SPORT_COLOR[k] })) }; });
   const sp = Object.entries(group(l, s => s.sport)).map(([k, a]) => ({ l: SPORTS[k], v: a.length, s: String(a.length), t: `${SPORTS[k]} · ${plur(a.length, 'séance')} · ${hm(sum(a, s => s.min))} saisies` })).sort((a, b) => b.v - a.v);
   const far = l.filter(s => s.sport === 'course').sort((a, b) => b.km - a.km)[0], total = sum(l, s => s.min), blind = l.filter(s => s.min == null).length;
-  const out = [card({ title: `Tes jours en ${y}`, pill: plur(days.length, 'jour') + ' avec sport', cls: 'w4', body: `<div class="bl-heat"><svg viewBox="0 0 ${W} 116">${marks}${cells}</svg></div><p class="gl-sub">Plus la case est vive, plus la durée est longue. Une case grise veut dire « rien d’enregistré », pas forcément « repos ».</p>`, src: 'Toutes les séances' })];
+  const out = [nav, card({ title: `Tes jours en ${y}`, pill: plur(days.length, 'jour') + ' avec sport', cls: 'w4', body: `<div class="bl-heat"><svg viewBox="0 0 ${W} 116">${marks}${cells}</svg></div><p class="gl-sub">Plus la case est vive, plus la durée est longue. Une case grise veut dire « rien d’enregistré », pas forcément « repos ».</p>`, src: 'Toutes les séances' })];
   if (total) out.push(card({ title: 'Heures par mois', pill: y, cls: 'w2', num: hm(total), sub: blind ? `${plur(blind, 'séance')} sans durée, non comptée${blind > 1 ? 's' : ''}` : '', body: bars(mon) + legend(Object.entries(SPORTS).filter(([k]) => l.some(s => s.sport === k)).map(([k, x]) => ({ l: x, c: SPORT_COLOR[k] }))), src: 'Durées saisies' }));
-  out.push(card({ title: 'Par sport', pill: plur(l.length, 'séance'), cls: 'w2', body: meters(sp), src: 'Nombre de séances' }));
   out.push(card({ title: 'Plus longue série', pill: bestEnd ? 'jusqu’au ' + day(bestEnd) : '', num: up(best), unit: best > 1 ? 'jours de suite' : 'jour', src: 'Toutes les séances' }));
   out.push(card({ title: 'Plus grosse semaine', pill: 'du ' + day(wks[0]), num: up(wks[1].length), unit: wks[1].length > 1 ? 'séances' : 'séance', sub: sum(wks[1], s => s.min) ? hm(sum(wks[1], s => s.min)) + ' saisies' : 'durées non saisies', src: 'Toutes les séances' }));
   if (gap > 6) out.push(card({ title: 'Plus long vide', pill: 'à vérifier', num: up(gap), unit: 'jours', sub: `Après le ${day(gs)}. Vraie pause ou séances non notées ?`, src: 'Toutes les séances' }));
-  if (far) out.push(card({ title: 'Course la plus longue', pill: day(far.date), num: up(far.km, 1), unit: 'km', sub: `${hm(far.min)}${far.pace ? ' · ' + pace(far.pace) + ' /km' : ''}`, src: 'Course' }));
+  if (far) out.push(card({ title: 'Course la plus longue', pill: day(far.date), num: up(far.km, 1), unit: 'km', sub: `${far.min == null ? 'durée non saisie' : hm(far.min)}${far.odd ? ' · durée à vérifier' : ''}${far.pace ? ' · ' + pace(far.pace) + ' /km' : ''}`, src: 'Course' }));
+  out.push(periodCards(d, P));
   return { head: [`${plur(days.length, 'jour')} de sport en ${y},`, `${best} d’affilée au mieux.`], facts: [plur(l.length, 'séance'), total ? hm(total) + ' saisies' : 'durées non saisies', far ? `${nf(sum(l.filter(s => s.sport === 'course'), s => s.km))} km courus` : plur(sp.length, 'sport')], html: out.join('') };
 }
 
@@ -267,18 +307,18 @@ function cloud(cv, N) {
 
 // ── Données ──────────────────────────────────────────────────────
 function donnees(d) {
-  const D90 = TZ.addDays(d.today, -89), S = [['Muscu', d.sessions.filter(s => s.sport === 'muscu').map(s => s.date), 'force et volume'], ['Course', d.runs.map(r => r.started_at), 'distance et allure'], ['Natation', d.swims.map(r => r.date), 'distance et allure'], ['Stretching', d.stretch.map(r => r.date), 'souplesse'], ['Poids', d.weights.map(r => r.date), 'cible calorique'], ['Repas (30 jours max)', d.meals.map(r => r.date), 'calories et protéines'], ['Habitudes', d.habitLogs.filter(l => l.completed).map(r => r.date), 'routine'], ['Eau', d.water.map(r => r.date), 'hydratation'], ['Focus50', d.focus.map(r => TZ.dateStr(new Date(r.started_at))), 'travail concentré'], ['Finances', d.history.map(r => r.date), 'valeur nette']]
+  const D90 = TZ.addDays(d.today, -89), S = [['Muscu', d.sessions.filter(s => s.sport === 'muscu').map(s => s.date), 'force et volume'], ['Course', d.runs.map(r => r.started_at), 'distance et allure'], ['Natation', d.swims.map(r => r.date), 'distance et allure'], ['Stretching', d.stretch.map(r => r.date), 'souplesse'], ['Poids', d.weights.map(r => r.date), 'cible calorique'], ['Nutrition', d.nutDays.map(r => r.date), 'calories et protéines'], ['Sommeil', d.sleep.map(r => r.date), 'heures dormies'], ['Pas', d.health.filter(r => r.steps != null).map(r => r.date), 'activité du jour'], ['Cœur au repos', d.health.filter(r => r.resting_hr != null).map(r => r.date), 'forme et récupération'], ['HRV', d.health.filter(r => r.hrv != null).map(r => r.date), 'récupération'], ['Habitudes', d.habitLogs.filter(l => l.completed).map(r => r.date), 'routine'], ['Eau', d.water.map(r => r.date), 'hydratation'], ['Focus50', d.focus.map(r => TZ.dateStr(new Date(r.started_at))), 'travail concentré'], ['Finances', d.history.map(r => r.date), 'valeur nette']]
     .map(([n, a, use]) => { const u = [...new Set(a)].sort(); return { n, use, last: u.at(-1), n90: u.filter(x => x >= D90).length, u: new Set(u) }; });
   const live = S.filter(s => s.last), off = S.filter(s => !s.last), wk = mondays(13, d.today);
   const out = live.map(s => { const ago = TZ.diffDays(s.last, d.today); return card({ title: s.n, pill: ago <= 0 ? 'à jour' : ago === 1 ? 'hier' : `il y a ${ago} jours`, num: up(s.n90), unit: 'jours sur 90', body: bars(wk.map(m => { const v = Array.from({ length: 7 }, (_, i) => TZ.addDays(m, i)).filter(x => s.u.has(x)).length; return { l: '', v, t: `Semaine du ${day(m)} · ${v} jour${v > 1 ? 's' : ''}` }; }), { h: 74, w: SMALL() }), src: `Dernière entrée ${day(s.last)} · sert à : ${s.use}` }); });
-  out.push(card({ title: 'Pas encore connecté', pill: 'aucune donnée', cls: 'w2', body: rows([{ t: 'Sommeil', s: 'durée, phases' }, { t: 'Cœur', s: 'fréquence au repos, variabilité (VFC), VO2 max' }, { t: 'Calendrier', s: 'rendez-vous et cours' }, ...off.map(s => ({ t: s.n, s: 'rien d’enregistré' }))]), src: 'Ces écrans arriveront quand une source existera' }));
+  out.push(card({ title: 'Sans données', pill: 'rien d’enregistré', cls: 'w2', body: rows([{ t: 'Rendez-vous et cours', s: 'pas encore dans All In' }, ...off.map(s => ({ t: s.n, s: 'rien d’enregistré' }))]), src: 'Saisie ou import' }));
   const errs = Object.keys(d.missing); if (errs.length) out.push(card({ title: 'Non chargé', pill: String(errs.length), cls: 'w2', body: rows(errs.map(k => ({ t: k, s: 'la table n’a pas répondu ou n’existe pas encore' }))), src: 'Supabase' }));
   const best = [...live].sort((a, b) => b.n90 - a.n90)[0];
-  return { head: live.length ? [`${best.n.split(' (')[0]} : ta source la plus suivie,`, `${best.n90} jours sur 90.`] : ['Aucune donnée', 'pour le moment.'], facts: [plur(live.length, 'source') + (live.length > 1 ? ' actives' : ' active'), plur(off.length, 'source') + (off.length > 1 ? ' vides' : ' vide'), 'sommeil et cœur non connectés'], html: out.join('') };
+  return { head: live.length ? [`${best.n.split(' (')[0]} : ta source la plus suivie,`, `${best.n90} jours sur 90.`] : ['Aucune donnée', 'pour le moment.'], facts: [plur(live.length, 'source') + (live.length > 1 ? ' actives' : ' active'), plur(off.length, 'source') + (off.length > 1 ? ' vides' : ' vide')], html: out.join('') };
 }
 
 // ── Navigation entre écrans ──────────────────────────────────────
-const SCREENS = [['force', 'Force', force], ['seances', 'Séances', seances], ['calendrier', 'Calendrier', calendrier], ['annee', 'Année', annee], ['nutrition', 'Nutrition', nutrition], ['argent', 'Argent', argent], ['objectifs', 'Objectifs', objectifs], ['donnees', 'Données', donnees]];
+const SCREENS = [['force', 'Force', force], ['seances', 'Séances', seances], ['calendrier', 'Calendrier', calendrier], ['mois', 'Mois', mois], ['annee', 'Année', annee], ['nutrition', 'Nutrition', nutrition], ['argent', 'Argent', argent], ['objectifs', 'Objectifs', objectifs], ['donnees', 'Données', donnees]];
 const KEY = 'bilan:active_tab';
 let data = null, active = SCREENS.some(s => s[0] === location.hash.slice(1)) ? location.hash.slice(1) : localStorage.getItem(KEY) || 'force';
 if (!SCREENS.some(s => s[0] === active)) active = 'force';
@@ -290,18 +330,27 @@ function render() {
   if (!data) return;
   stopCloud?.(); stopCloud = null;
   let r; try { r = fn(data); } catch (e) { console.error('Bilan ' + active, e); r = empty('Cet écran n’a pas pu s’afficher', 'Recharge la page. Si ça continue, dis-le-moi avec le nom de l’écran.'); }
-  $('blHead').innerHTML = `<div class="bl-date">${day(data.today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h2>${esc(r.head[0])} <span>${esc(r.head[1])}</span></h2><p class="bl-facts">${r.facts.map(esc).join('<i>/</i>')}</p>`;
+  $('blHead').innerHTML = `<div class="bl-date">${day(data.today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h2>${esc(r.head[0])} <span>${esc(r.head[1])}</span></h2><p class="bl-facts">${r.facts.map(esc).join('<i>/</i>')}</p>${['seances', 'calendrier', 'mois'].includes(active) ? `<div class="bl-act"><button type="button" class="bl-add" data-jour="${addDay()}">Ajouter</button></div>` : active === 'donnees' ? '<div class="bl-act"><button type="button" class="bl-add" data-import>Importer des CSV</button></div>' : ''}`;
   const g = $('blGrid'); g.innerHTML = r.html;
   g.querySelectorAll('.gl-card').forEach((c, i) => { c.style.animationDelay = Math.min(i * 45, 400) + 'ms'; });
   g.querySelectorAll('[data-up]').forEach(e => { const dec = +e.dataset.dec; countUp(e, +e.dataset.up, v => nf(v, dec)); });
   const heat = g.querySelector('.bl-heat'); if (heat) heat.scrollLeft = heat.scrollWidth;
   r.after?.();
 }
-$('blTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.haptic?.('light'); active = b.dataset.k; localStorage.setItem(KEY, active); history.replaceState(null, '', '#' + active); render(); scrollTo({ top: 0 }); });
+$('blTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.haptic?.('light'); show(b.dataset.k); });
+/** Jour proposé : aujourd'hui, ou le dernier jour du mois affiché s'il est passé. */
+const addDay = () => { const t = data.today; return active === 'seances' || calMonth >= t.slice(0, 7) ? t : monthRange(calMonth)[1]; };
+const openDay = e => { const j = e.target.closest('[data-jour]'); if (!j) return false; window.haptic?.('light'); ouvrirJour(j.dataset.jour, relire); return true; };
+document.querySelector('main').addEventListener('click', async e => { if (e.target.closest('[data-import]')) (await import('../import-ui.js')).ouvrirImport(relire); else openDay(e); });
+document.querySelector('main').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-jour]:not(button)')) { e.preventDefault(); openDay(e); } });
+function show(k) { active = k; localStorage.setItem(KEY, k); history.replaceState(null, '', '#' + k); render(); scrollTo({ top: 0 }); }
 $('blGrid').addEventListener('click', e => {
   if (e.target.closest('[data-vision]')) { modifierVision(data.vision?.data || {}, relire); return; }
   const c = e.target.closest('[data-cal]'), r = e.target.closest('[data-run]');
-  if (c) { const [y, m] = calMonth.split('-').map(Number), n = new Date(Date.UTC(y, m - 1 + +c.dataset.cal, 1)); calMonth = n.toISOString().slice(0, 7); render(); }
+  if (c) { const n = shiftMonth(calMonth, +c.dataset.cal); calMonth = n; viewYear = +n.slice(0, 4); render(); }
+  const an = e.target.closest('[data-an]'), mo = e.target.closest('[data-mois]');
+  if (an) { viewYear += +an.dataset.an; calMonth = viewYear + calMonth.slice(4); render(); }
+  if (mo) { calMonth = mo.dataset.mois; viewYear = +calMonth.slice(0, 4); show('mois'); }
   if (r) { runPick = +r.dataset.run; render(); }
 });
 // Vision : après un enregistrement, on relit la base plutôt que de deviner
