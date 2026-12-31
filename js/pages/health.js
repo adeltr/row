@@ -640,17 +640,21 @@ async function nutLoadProfile() {
     } catch (e) { console.warn('mise à jour du profil', e); p = p || profile; }
     _nutProfile = p;
     nutSetProfileState('ready');
-    document.getElementById('nutLegacyBanner').hidden = !(p && !('calorie_adjust_kcal' in p)) && !NutData.isLegacySchema();
-    nutRecomputeTargets();
-    nutRenderWeight();
-    if (!p) nutOpenProfileModal(true);
-    else if (!NutData.isProfileComplete(p)) nutOpenProfileModal(false);
   } catch (e) {
     console.error('loadProfile failed', e);
     _nutProfile = null;
     nutSetProfileState('error', e);
     nutRecomputeTargets();
+    return;
   }
+  // Le profil est chargé : un souci d'affichage ne doit plus le faire passer pour « non chargé ».
+  try {
+    document.getElementById('nutLegacyBanner').hidden = !(_nutProfile && !('calorie_adjust_kcal' in _nutProfile)) && !NutData.isLegacySchema();
+    nutRecomputeTargets();
+    nutRenderWeight();
+  } catch (e) { console.error('affichage du profil', e); }
+  if (!_nutProfile) nutOpenProfileModal(true);
+  else if (!NutData.isProfileComplete(_nutProfile)) nutOpenProfileModal(false);
 }
 
 // Journal du jour avec état d'erreur explicite + bouton Réessayer
@@ -879,7 +883,7 @@ function nutRenderWeight() {
     if (ref) {
       const d = last.kg - ref.kg;
       dEl.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + nutKg(Math.abs(d)) + ' kg / 7 j';
-      dEl.classList.add(d < 0 ? 'down' : d > 0 ? 'up' : '');
+      if (d) dEl.classList.add(d < 0 ? 'down' : 'up'); // classList.add('') plante sur Safari (poids identique)
     }
   }
   const goal = (p && p.goal_weight_kg) || NutData.DEFAULT_GOAL_WEIGHT_KG;

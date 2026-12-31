@@ -44,6 +44,11 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
+## 31 décembre 2026 (4) — « Profil non chargé » sur iPhone (détail 12)
+
+- Cause : quand ton poids est identique à celui d'il y a 7 jours, l'app ajoutait une classe CSS vide à l'écart de poids. Safari refuse ça (« The string did not match the expected pattern »), et l'erreur passait pour un profil non chargé.
+- Corrigé, et une erreur d'affichage ne fait plus passer le profil pour « non chargé ».
+
 ## 31 décembre 2026 (3) — « Profil non chargé »
 
 - L'identité vient de la session gardée sur l'appareil : une réponse perdue du serveur de connexion ne bloque plus la page et ne déconnecte plus.
