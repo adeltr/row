@@ -2215,19 +2215,25 @@ initUserMenu();
   // ============================================================
   // IMPORT D'UN RELEVÉ PDF — module chargé seulement à l'ouverture
   // ============================================================
+  const apresImport = async mois => {
+    if (mois) { _cfYear = +mois.slice(0, 4); _cfMonth = +mois.slice(5); }
+    CACHE['subs'] = (await FinanceData.loadSubs()).map(subFromRow);
+    renderSubs();
+    renderAllNetWorth();
+    if (_cfInited) await loadCashFlow();
+    refreshCfSavings();
+  };
   document.querySelectorAll('[data-releve]').forEach(b => b.addEventListener('click', async () => {
     window.haptic && window.haptic('light');
     if (!ratesOk) await loadExchangeRates();
     const { ouvrirReleve } = await import('../releve-ui.js');
     ouvrirReleve({
       taux: ratesOk ? exchangeRates : null,
-      onDone: async mois => {
-        if (mois) { _cfYear = +mois.slice(0, 4); _cfMonth = +mois.slice(5); }
-        CACHE['subs'] = (await FinanceData.loadSubs()).map(subFromRow);
-        renderSubs();
-        renderAllNetWorth();
-        if (_cfInited) await loadCashFlow();
-        refreshCfSavings();
-      },
+      onDone: apresImport,
     });
   }));
+  // Totaux en CSV : même fenêtre et même base que Bilan › Données
+  document.querySelector('[data-import-argent]').addEventListener('click', async () => {
+    window.haptic && window.haptic('light');
+    (await import('../import-ui.js')).ouvrirImport(apresImport, { seul: 'argent' });
+  });

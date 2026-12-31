@@ -341,7 +341,7 @@ $('blTabs').addEventListener('click', e => { const b = e.target.closest('button'
 /** Jour proposé : aujourd'hui, ou le dernier jour du mois affiché s'il est passé. */
 const addDay = () => { const t = data.today; return active === 'seances' || calMonth >= t.slice(0, 7) ? t : monthRange(calMonth)[1]; };
 const openDay = e => { const j = e.target.closest('[data-jour]'); if (!j) return false; window.haptic?.('light'); ouvrirJour(j.dataset.jour, relire); return true; };
-document.querySelector('main').addEventListener('click', async e => { if (e.target.closest('[data-import]')) (await import('../import-ui.js')).ouvrirImport(relire); else openDay(e); });
+document.querySelector('main').addEventListener('click', async e => { if (e.target.closest('[data-import]')) (await import('../import-ui.js')).ouvrirImport(() => relire()); else openDay(e); });
 document.querySelector('main').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-jour]:not(button)')) { e.preventDefault(); openDay(e); } });
 function show(k) { active = k; localStorage.setItem(KEY, k); history.replaceState(null, '', '#' + k); render(); scrollTo({ top: 0 }); }
 $('blGrid').addEventListener('click', e => {

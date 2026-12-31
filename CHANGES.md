@@ -52,6 +52,7 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 - **Bilan › Séances, Calendrier, Mois** : bouton Ajouter ; toucher un jour ou une séance pour voir, modifier ou supprimer.
 - **Champ date** : Gym › Libre, Stretching, eau, compléments. Sommeil, pas et cœur dans Santé › Semaine.
 - **Bilan › Données › Importer des CSV** : type reconnu par les titres, aperçu, conflits au choix, rapport ligne par ligne, réimport sans doublon.
+- **Finances › Flux › Importer un CSV** : les totaux d'argent s'importent aussi d'ici. Même base que Bilan (`cash_flow_entries`), donc aucun doublon entre les deux.
 - Une course à une allure impossible (plus de 25 min/km) garde sa valeur, mais ne compte ni dans les allures ni dans les records.
 
 ## 30 décembre 2026 (2) — fenêtres en verre

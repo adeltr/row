@@ -10,15 +10,17 @@ const ORDRE = ['habitudes', 'muscu', 'seances', 'sommeil', 'sante', 'poids', 'nu
 const lignes = l => l.reduce((n, i) => n + i.ns.length, 0);
 const ref = i => i.ns.length ? `ligne${i.ns.length > 1 ? 's' : ''} ${i.ns.length > 4 ? `${i.ns[0]} à ${i.ns.at(-1)}` : i.ns.join(', ')}` : '';
 
-export function ouvrirImport(onDone) {
-  const sh = feuille('Importer des données', '', 'Importer'); sh.foot.hidden = true;
+/** seul : n'accepter qu'un type (« argent » depuis Finances). La base est la même que dans Bilan. */
+export function ouvrirImport(onDone, { seul = null } = {}) {
+  const TITRE = seul ? `Importer : ${NOMS[seul]}` : 'Importer des données';
+  const sh = feuille(TITRE, '', 'Importer'); sh.foot.hidden = true;
   const go = sh.foot.querySelector('.pri'); let plans = [], occupe = false;
 
   function accueil(err) {
     sh.foot.hidden = true;
-    sh.body.innerHTML = `${err ? `<div class="rl-err" role="alert">${esc(err)}</div>` : ''}<label class="rl-drop"><input type="file" accept=".csv,.tsv,.txt,text/csv" multiple hidden><b>Choisir un ou plusieurs CSV</b><span>Le type est reconnu d’après les titres de colonnes</span></label>
+    sh.body.innerHTML = `${err ? `<div class="rl-err" role="alert">${esc(err)}</div>` : ''}<label class="rl-drop"><input type="file" accept=".csv,.tsv,.txt,text/csv" multiple hidden><b>Choisir un ou plusieurs CSV</b><span>${seul ? `Colonnes : ${COLS[NOMS[seul]]}` : 'Le type est reconnu d’après les titres de colonnes'}</span></label>
       <ul class="rl-pts"><li>Tu vois tout avant : nouvelles lignes, doublons, conflits, erreurs.</li><li>Rien n’est remplacé sans ton accord. Le même fichier importé deux fois n’ajoute rien.</li><li>Les valeurs bizarres sont gardées telles quelles et signalées. Une case vide reste vide.</li></ul>
-      <details><summary>Colonnes acceptées</summary><ul class="rl-pts" style="margin-top:0">${Object.entries(COLS).map(([k, v]) => `<li><b>${k}</b> : ${v}</li>`).join('')}</ul></details>`;
+      ${seul ? '' : `<details><summary>Colonnes acceptées</summary><ul class="rl-pts" style="margin-top:0">${Object.entries(COLS).map(([k, v]) => `<li><b>${k}</b> : ${v}</li>`).join('')}</ul></details>`}`;
     const z = sh.body.querySelector('.rl-drop'), inp = z.querySelector('input');
     inp.onchange = () => inp.files.length && lire([...inp.files]);
     z.ondragover = e => { e.preventDefault(); z.classList.add('on'); }; z.ondragleave = () => z.classList.remove('on'); z.ondrop = e => { e.preventDefault(); lire([...e.dataTransfer.files]); };
@@ -30,6 +32,7 @@ export function ouvrirImport(onDone) {
     const ctx = { taux: an.some(a => a.type === 'argent') ? await loadRates() : null };
     for (const a of an) {
       if (!a.type) { plans.push({ nom: a.nom, refus: a.vide ? 'Fichier vide.' : `Colonnes non reconnues : ${(a.colonnes || []).slice(0, 6).join(', ') || 'aucune'}.` }); continue; }
+      if (seul && a.type !== seul) { plans.push({ nom: a.nom, refus: `Ce fichier contient « ${NOMS[a.type]} ». Importe-le depuis Bilan › Données.` }); continue; }
       if (!a.lignes.length) { plans.push({ nom: a.nom, type: a.type, refus: `${NOMS[a.type]} : les titres sont là, mais aucune ligne.` }); continue; }
       if (plans.some(p => p.type === a.type && !p.refus)) { plans.push({ nom: a.nom, refus: `Un autre fichier « ${NOMS[a.type]} » est déjà ouvert. Importe celui-ci ensuite, pour que les doublons entre les deux soient repérés.` }); continue; }
       try { plans.push({ nom: a.nom, ...await preparer(a, ctx), taux: ctx.taux }); }
@@ -77,9 +80,9 @@ export function ouvrirImport(onDone) {
       const F = f => lignes(faits.filter(f)), er = p.items.filter(i => i.etat === 'erreur'), nf = [['Créées', F(i => i.etat === 'neuf' || i.etat === 'inconnue' || (i.etat === 'conflit' && i.choix === 'ajouter'))], ['Complétées', F(i => i.etat === 'complete' || (i.etat === 'conflit' && i.choix === 'garder'))], ['Remplacées', F(i => i.etat === 'conflit' && i.choix === 'remplacer')], ['Ignorées', lignes(p.items.filter(i => i.etat !== 'erreur' && !faits.includes(i) && !rates.some(r => r.i === i)))], ['Erreurs', lignes(er) + lignes(rates.map(r => r.i))]].filter(([, v], i) => v || i === 0);
       const bonus = faits.filter(i => i.bonus).reduce((n, i) => n + i.jours.length, 0);
       return `<section class="im"><h3>${NOMS[p.type]}</h3><div class="im-k">${nf.map(([n, v]) => `<div><b>${v.toLocaleString('fr-CA')}</b><span>${n}</span></div>`).join('')}</div>${bonus ? `<p class="rl-sub" style="margin-top:8px">Habitude Muscu cochée ${bonus} jour${bonus > 1 ? 's' : ''}.</p>` : ''}${bloc(`Non importées (${rates.length})`, rates.map(r => ({ ...r.i, raison: r.msg })), i => `${ref(i)}${ref(i) ? ' : ' : ''}${i.raison}`, true)}${bloc(`Lignes en erreur (${er.length})`, er, i => `${ref(i)} : ${i.raison}`, true)}</section>`;
-    }).join('') + `${ko ? '<p class="rl-err">Tu peux relancer le même fichier : ce qui est déjà passé sera reconnu.</p>' : ''}<button type="button" class="rl-btn pri" id="imFin">Voir dans Bilan</button><button type="button" class="rl-btn" id="imEncore">Importer d’autres fichiers</button>`;
-    sh.body.scrollTop = 0; sh.body.querySelector('#imFin').onclick = sh.fermer; sh.body.querySelector('#imEncore').onclick = () => { sh.titre('Importer des données'); accueil(); };
-    await onDone?.();
+    }).join('') + `${ko ? '<p class="rl-err">Tu peux relancer le même fichier : ce qui est déjà passé sera reconnu.</p>' : ''}<button type="button" class="rl-btn pri" id="imFin">${seul ? 'Voir dans Finances' : 'Voir dans Bilan'}</button><button type="button" class="rl-btn" id="imEncore">Importer d’autres fichiers</button>`;
+    sh.body.scrollTop = 0; sh.body.querySelector('#imFin').onclick = sh.fermer; sh.body.querySelector('#imEncore').onclick = () => { sh.titre(TITRE); accueil(); };
+    await onDone?.(R.flatMap(r => r.faits).map(i => i.mois).filter(Boolean).sort().at(-1));
   };
   accueil();
 }

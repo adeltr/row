@@ -44,8 +44,10 @@ function showTip(text, x, y) {
   el.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
   el.style.top = (y - h - 14 < 50 ? y + 18 : y - h - 14) + 'px';
 }
-let active = null;
+let active = null, ancre = null; // ancre : l'élément montré et sa hauteur à ce moment-là
+const ancrer = el => { ancre = { el, y: el.getBoundingClientRect().top }; };
 function hide() {
+  ancre = null;
   if (tip) tip.classList.remove('show');
   if (active) { active.querySelector('.ios-scrub')?.remove(); active = null; }
 }
@@ -69,6 +71,7 @@ function scrub(svg, clientX) {
   g.setAttribute('x1', p.x); g.setAttribute('x2', p.x);
   g.setAttribute('y1', 0); g.setAttribute('y2', H);
   showTip(p.t, m.a * p.x + m.e, m.d * p.y + m.f);
+  ancrer(svg);
 }
 
 function onPoint(e) {
@@ -79,10 +82,12 @@ function onPoint(e) {
     if (active) hide();
     const r = t.getBoundingClientRect();
     showTip(t.dataset.tip, r.left + r.width / 2, r.top);
+    ancrer(t);
     return;
   }
   hide();
 }
 document.addEventListener('pointerdown', onPoint, { passive: true });
 document.addEventListener('pointermove', onPoint, { passive: true });
-window.addEventListener('scroll', hide, { passive: true });
+// L'annonce d'un défilement peut arriver après le toucher : on ne ferme que si le graphique a bougé
+window.addEventListener('scroll', () => { if (!ancre || !ancre.el.isConnected || Math.abs(ancre.el.getBoundingClientRect().top - ancre.y) > 4) hide(); }, { passive: true });
