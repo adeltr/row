@@ -2,9 +2,11 @@ import { supabase } from './supabase.js';
 import * as TZ from './tz.js';
 
 async function getUserId() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  return user.id;
+  // Session locale : pas de requête réseau de plus. La RLS vérifie le jeton côté serveur.
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (!session) throw new Error('Session expirée, reconnecte-toi');
+  return session.user.id;
 }
 
 // Colonnes ajoutées par la migration 20261215. Si la migration n'a pas encore

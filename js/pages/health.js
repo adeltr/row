@@ -274,7 +274,7 @@ _stackSheet.addEventListener('click',e=>{ if(e.target===_stackSheet) _stackSheet
 setInterval(renderStack, 60000);
 StackData.subscribeItems(renderStack);
 StackData.subscribeLogs(renderStack);
-await renderStack();
+await renderStack().catch(e => console.error('renderStack', e)); // ne bloque pas Eau et Nutrition ; réessayé chaque minute
 startTicker();
 
 // ════════════════════════════════════════════════════════════
@@ -603,11 +603,29 @@ async function initNutritionTab() {
   });
 }
 
+// Une coupure réseau passagère ne doit pas afficher d'erreur : 3 essais.
+async function nutRetry(load) {
+  for (let i = 0; ; i++) {
+    try { return await load(); }
+    catch (e) {
+      if (i === 2) throw e;
+      await new Promise(done => setTimeout(done, 600 * (i + 1)));
+    }
+  }
+}
+
+// Après une erreur, nouvel essai dès que le réseau ou l'app revient.
+function nutRetryAfterError() {
+  if (_nutProfileState === 'error' && !document.hidden) nutLoadProfile();
+}
+window.addEventListener('online', nutRetryAfterError);
+document.addEventListener('visibilitychange', nutRetryAfterError);
+
 async function nutLoadProfile() {
   nutSetProfileState('loading');
   try {
     const [profile, weighIns] = await Promise.all([
-      NutData.loadProfile(),
+      nutRetry(NutData.loadProfile),
       NutData.loadWeighIns(180).catch(e => { console.warn('weigh-ins', e); return []; }),
     ]);
     _nutWeighIns = weighIns;
@@ -615,8 +633,11 @@ async function nutLoadProfile() {
     // Une pesée plus récente que la dernière mise à jour du profil → elle devient le poids actuel.
     const last = weighIns[weighIns.length - 1];
     if (p && last && p.weight_updated_at && last.date > p.weight_updated_at) {
-      await NutData.syncProfileWeight();
-      p = await NutData.loadProfile();
+      // Étape secondaire : si elle échoue, le profil déjà chargé reste utilisable.
+      try {
+        await NutData.syncProfileWeight();
+        p = await NutData.loadProfile() || p;
+      } catch (e) { console.warn('syncProfileWeight', e); }
     }
     // Cible adaptative : traite les dimanches non encore calculés.
     if (p && NutData.isProfileComplete(p)) p = await NutData.runWeeklyAdaptiveCheck(p, weighIns);
