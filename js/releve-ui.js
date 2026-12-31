@@ -17,7 +17,7 @@ const ERREURS = {
 };
 
 /** taux : { CAD: 1.7, … } depuis le CHF, ou null s'ils n'ont pas pu être chargés. */
-export function ouvrirReleve({ taux, onDone }) {
+export function ouvrirReleve({ taux, chargerTaux, onDone }) {
   const bg = document.createElement('div');
   bg.className = 'rl-bg';
   bg.innerHTML = `<div class="rl" role="dialog" aria-modal="true" aria-labelledby="rlT"><div class="rl-top"><h2 id="rlT">Importer un relevé</h2><button type="button" class="rl-x" aria-label="Fermer">×</button></div><div class="rl-body" id="rlBody"></div><div class="rl-foot" id="rlFoot" hidden></div></div>`;
@@ -58,6 +58,7 @@ export function ouvrirReleve({ taux, onDone }) {
       } catch (e) { console.error('Relevé', e); err = `${f.name} : ${ERREURS[e.message] || ERREURS.illisible}`; }
     }
     if (!ops.length) { accueil(err || ERREURS.vide); return; }
+    if (!taux) taux = await chargerTaux?.();
     ops = classer(ops).sort((a, b) => a.date < b.date ? 1 : -1);
     try { await comparer(); } catch (e) { console.error(e); accueil('Connexion impossible : je ne peux pas vérifier les doublons. Réessaie dans un instant.'); return; }
     if (err) infos.push({ erreur: err });
@@ -102,8 +103,17 @@ export function ouvrirReleve({ taux, onDone }) {
     body.scrollTop = y;
     const n = dep.length + rev.length, a = abos.filter(x => x.on).length, bloc = devise !== 'CHF' && !taux;
     foot.hidden = false;
-    foot.innerHTML = `${bloc ? `<p class="rl-err">Le taux ${devise} n’a pas pu être chargé. Réessaie avec une connexion : sans lui, les montants seraient faux.</p>` : ''}<button type="button" class="rl-btn pri" id="rlGo"${(!n && !a) || bloc ? ' disabled' : ''}>Importer ${[n && pl(n, 'ligne'), a && pl(a, 'abonnement')].filter(Boolean).join(' et ') || ''}</button>`;
+    foot.innerHTML = `${bloc ? `<p class="rl-err">Le taux ${devise} n’a pas pu être chargé. Un VPN ou un bloqueur de publicité peut le couper. Sans lui, les montants seraient faux.</p><button type="button" class="rl-btn" id="rlTaux">Réessayer le taux</button>` : !n && !a ? `<p class="rl-sub">${ops.every(o => o.deja) ? 'Toutes ces opérations sont déjà dans All In.' : 'Coche au moins une ligne pour importer.'}</p>` : ''}<button type="button" class="rl-btn pri" id="rlGo"${(!n && !a) || bloc ? ' disabled' : ''}>Importer ${[n && pl(n, 'ligne'), a && pl(a, 'abonnement')].filter(Boolean).join(' et ') || ''}</button>`;
     foot.querySelector('#rlGo').onclick = importer;
+    foot.querySelector('#rlTaux')?.addEventListener('click', async e => {
+      e.target.disabled = true; e.target.textContent = 'Chargement du taux…';
+      taux = await chargerTaux?.();
+      if (taux) { // les doublons se comparent avec le taux ; on garde ce que tu as décoché
+        const coches = ops.map(o => o.on);
+        try { await comparer(); ops.forEach((o, i) => { o.on = o.on && coches[i]; }); } catch (x) { console.error(x); }
+      }
+      revue();
+    });
   }
 
   body.addEventListener('change', e => {

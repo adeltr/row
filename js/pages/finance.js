@@ -4,6 +4,7 @@ import { initUserMenu } from '../user-menu.js';
 import * as FinanceData from '../finance-data.js';
 import * as CfData from '../cashflow-data.js';
 import * as TZ from '../tz.js';
+import { chargerTaux } from '../taux.js';
 import * as Advisor from '../financial-advisor.js';
 await requireAuth();
 initUserMenu();
@@ -80,25 +81,14 @@ initUserMenu();
   let exchangeRates = { CHF: 1, USD: 1, EUR: 1, GBP: 1, CAD: 1, DZD: 1 };
   let ratesOk = false;
   async function loadExchangeRates() {
-    try {
-      const res = await fetch('https://open.er-api.com/v6/latest/CHF');
-      const data = await res.json();
-      if (data && data.rates && data.rates.CAD) {
-        ratesOk = true;
-        exchangeRates = {
-          CHF: 1,
-          USD: data.rates.USD || 1,
-          EUR: data.rates.EUR || 1,
-          GBP: data.rates.GBP || 1,
-          CAD: data.rates.CAD || 1,
-          DZD: data.rates.DZD || 1
-        };
-        renderAllNetWorth();
-        if (typeof renderSubs === 'function') renderSubs();
-        refreshCfSavings();
-        if (_cfInited) renderCfAll();
-      }
-    } catch (e) {}
+    const taux = await chargerTaux();
+    if (!taux) return;
+    ratesOk = true;
+    exchangeRates = taux;
+    renderAllNetWorth();
+    if (typeof renderSubs === 'function') renderSubs();
+    refreshCfSavings();
+    if (_cfInited) renderCfAll();
   }
 
   function fmtMoney(amountCHF) {
@@ -2225,10 +2215,11 @@ initUserMenu();
   };
   document.querySelectorAll('[data-releve]').forEach(b => b.addEventListener('click', async () => {
     window.haptic && window.haptic('light');
-    if (!ratesOk) await loadExchangeRates();
+    // La fenêtre s'ouvre tout de suite ; elle demande les taux elle-même s'ils manquent
     const { ouvrirReleve } = await import('../releve-ui.js');
     ouvrirReleve({
       taux: ratesOk ? exchangeRates : null,
+      chargerTaux: async () => { if (!ratesOk) await loadExchangeRates(); return ratesOk ? exchangeRates : null; },
       onDone: apresImport,
     });
   }));

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'allin-v15';
+const CACHE_NAME = 'allin-v16';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',
@@ -51,6 +51,7 @@ const SHELL_ASSETS = [
   '/js/import-csv.js',
   '/js/import-ui.js',
   '/js/releve-pdf.js',
+  '/js/taux.js',
   '/js/releve-ui.js',
   '/js/nutrition-data.js',
   '/js/objectives-data.js',
