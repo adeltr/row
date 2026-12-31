@@ -578,7 +578,7 @@ function nutSetProfileState(state, err) {
     box.innerHTML = '<span class="nut-spinner"></span><span>Chargement du profil… (modification bloquée)</span>';
   } else if (state === 'error') {
     box.hidden = false;
-    box.innerHTML = '<span>Profil non chargé — rien n’a été modifié.' + (err && err.message ? ' (' + nutEsc(err.message) + ')' : '') + '</span><button id="nutRetry">Réessayer</button>';
+    box.innerHTML = '<span>Profil non chargé, rien n’a été modifié. ' + nutExplain(err) + '</span><button id="nutRetry">Réessayer</button>';
     box.querySelector('#nutRetry').addEventListener('click', () => nutLoadProfile());
   } else {
     box.hidden = true;
@@ -603,15 +603,12 @@ async function initNutritionTab() {
   });
 }
 
-// Une coupure réseau passagère ne doit pas afficher d'erreur : 3 essais.
-async function nutRetry(load) {
-  for (let i = 0; ; i++) {
-    try { return await load(); }
-    catch (e) {
-      if (i === 2) throw e;
-      await new Promise(done => setTimeout(done, 600 * (i + 1)));
-    }
-  }
+// Message clair selon la cause (supabase-js réessaie déjà seul en cas de coupure).
+function nutExplain(e) {
+  const m = (e && e.message) || '';
+  if (/not authenticated|jwt|session/i.test(m)) return 'Ta session a expiré. <a href="auth.html">Reconnecte-toi</a>.';
+  if (!navigator.onLine || /fetch|network|load failed|timeout|abort/i.test(m)) return 'Vérifie ta connexion internet (un VPN peut bloquer Supabase).';
+  return 'Détail : ' + nutEsc([e && e.code, m].filter(Boolean).join(' · ') || 'inconnu') + '.';
 }
 
 // Après une erreur, nouvel essai dès que le réseau ou l'app revient.
@@ -625,22 +622,22 @@ async function nutLoadProfile() {
   nutSetProfileState('loading');
   try {
     const [profile, weighIns] = await Promise.all([
-      nutRetry(NutData.loadProfile),
+      NutData.loadProfile(),
       NutData.loadWeighIns(180).catch(e => { console.warn('weigh-ins', e); return []; }),
     ]);
     _nutWeighIns = weighIns;
     let p = profile;
-    // Une pesée plus récente que la dernière mise à jour du profil → elle devient le poids actuel.
-    const last = weighIns[weighIns.length - 1];
-    if (p && last && p.weight_updated_at && last.date > p.weight_updated_at) {
-      // Étape secondaire : si elle échoue, le profil déjà chargé reste utilisable.
-      try {
+    // Le profil est lu : ce qui suit n'est qu'une mise à jour. Si elle échoue, on garde le profil.
+    try {
+      // Une pesée plus récente que la dernière mise à jour du profil → elle devient le poids actuel.
+      const last = weighIns[weighIns.length - 1];
+      if (p && last && p.weight_updated_at && last.date > p.weight_updated_at) {
         await NutData.syncProfileWeight();
         p = await NutData.loadProfile() || p;
-      } catch (e) { console.warn('syncProfileWeight', e); }
-    }
-    // Cible adaptative : traite les dimanches non encore calculés.
-    if (p && NutData.isProfileComplete(p)) p = await NutData.runWeeklyAdaptiveCheck(p, weighIns);
+      }
+      // Cible adaptative : traite les dimanches non encore calculés.
+      if (p && NutData.isProfileComplete(p)) p = await NutData.runWeeklyAdaptiveCheck(p, weighIns) || p;
+    } catch (e) { console.warn('mise à jour du profil', e); p = p || profile; }
     _nutProfile = p;
     nutSetProfileState('ready');
     document.getElementById('nutLegacyBanner').hidden = !(p && !('calorie_adjust_kcal' in p)) && !NutData.isLegacySchema();

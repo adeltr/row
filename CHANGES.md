@@ -44,6 +44,13 @@ Aucune migration SQL à exécuter pour cette mise à jour.
 
 # Correctifs du 21 déc. 2026 — profil, pesées, natation, recherche, routine, UX
 
+## 31 décembre 2026 (3) — « Profil non chargé »
+
+- L'identité vient de la session gardée sur l'appareil : une réponse perdue du serveur de connexion ne bloque plus la page et ne déconnecte plus.
+- Le profil ne fait plus trois essais en plus de ceux de supabase-js : si Supabase est injoignable, le message arrive en quelques secondes au lieu d'un chargement sans fin.
+- Une mise à jour du profil qui échoue (poids récent, calcul du dimanche) n'empêche plus d'afficher le profil.
+- Message d'erreur en clair (connexion, VPN, session expirée).
+
 ## 31 décembre 2026 — saisie au passé, import CSV, Bilan par mois et par année
 
 **À exécuter une fois dans Supabase → SQL Editor : `supabase/migrations/20261231_saisie_import.sql`.** Ajoute `sleep_logs`, `daily_health`, `nutrition_days`, des colonnes `source`, et autorise une durée ou une distance vide. N'efface rien. Sans elle, l'app marche, mais ni sommeil, ni pas, ni import.
